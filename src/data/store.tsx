@@ -3,6 +3,7 @@ import { createContext, use, useEffect, useRef, useState, type ReactNode } from 
 import { AppState } from 'react-native';
 import type { ProductId } from './catalogue';
 import { branchOf } from './branches';
+import { load, save, wipe } from './vault';
 import { levelFor, missions } from './loyalty';
 import { MOST, NO_LIST, without, type Extra, type List } from './list';
 import { specialsEnd, START_DAY, thisMonth, today } from './calendar';
@@ -19,7 +20,7 @@ type Saved = { me: Me; home: string | null; hearts: ProductId[]; scanned: string
   /** Another branch for one day. */ away: { name: string; day: string } | null; /** What the points are being kept for. */ aim: Aim | null; /** Slips kept for a return, and the last day. */ keep: Record<string, string>;
   /** Months with every mission done. */ medals: string[]; /** Specials that ever had a heart, and the round they last had it in. */ watch: Partial<Record<ProductId, string>>; prefs: Prefs };
 export type Aim = { name: string; cents: number };
-export type Prefs = { large: boolean; light: boolean; payday: number; mute: Topic[] };
+export type Prefs = { large: boolean; light: boolean; payday: number; mute: Topic[]; /** Reminders from the phone itself. */ phone: boolean };
 /** The kinds of alert that can be turned off. */
 export type Topic = 'budget' | 'specials' | 'points' | 'slips';
 /** Specials saved this month, and the most saved at once. Finishing a shop clears the hearts, and shouldn't undo a mission or badge. */
@@ -27,7 +28,7 @@ type Wish = { month: string; ids: ProductId[]; most: number };
 /** The answers so far, and the step to come back to. The password is never part of it. */
 export type Draft = Me & { step: number; home: string | null; budget: number | null };
 
-const EMPTY: Saved = { me: NOBODY, home: null, hearts: [], scanned: [], budget: START, hidden: false, own: [], points: noPoints(START_DAY), linked: START_DAY, seen: 0, told: '', list: NO_LIST, wish: { month: '', ids: [], most: 0 }, used: [], away: null, aim: null, keep: {}, medals: [], watch: {}, prefs: { large: false, light: false, payday: 0, mute: [] } };
+const EMPTY: Saved = { me: NOBODY, home: null, hearts: [], scanned: [], budget: START, hidden: false, own: [], points: noPoints(START_DAY), linked: START_DAY, seen: 0, told: '', list: NO_LIST, wish: { month: '', ids: [], most: 0 }, used: [], away: null, aim: null, keep: {}, medals: [], watch: {}, prefs: { large: false, light: false, payday: 0, mute: [], phone: false } };
 const levelOf = (p: Points) => levelFor(lifetime(p)).n;
 /** An account as it should be today: older ones brought to the current shape, and the points moved on. */
 const current = (s: Partial<Saved>): Saved => { const all = { ...EMPTY, ...s }, points = upgraded(all.points, today()); return { ...all, prefs: { ...EMPTY.prefs, ...all.prefs }, me: { ...NOBODY, ...all.me }, seen: all.seen || levelOf(points), told: all.told || points.on, points: settle(points, today()) }; };
@@ -59,10 +60,10 @@ function useValue() {
 
   useEffect(() => {
     (async () => {
-      const [email, half, seen] = await Promise.all([get<string>(WHO), get<Draft>(DRAFT), get<boolean>(INTRO)]), mine = email ? await get<Saved>(at(email)) : null;
+      const [email, half, seen] = await Promise.all([get<string>(WHO), load<{ me?: Draft }>(DRAFT).then((d) => d?.me ?? (d as Draft | null)), get<boolean>(INTRO)]), mine = email ? await load<Saved>(at(email)) : null;
       setMet(!!seen);
       if (half) setDraftOnly({ ...BLANK, ...half, step: half.rhythm === undefined ? (NOW_AT[half.step] ?? half.step) : half.step });
-      if (email && mine) { setSaved(current(mine)); setWho(email); }
+      if (email && mine?.me) { setSaved(current(mine)); setWho(email); }
       loaded.current = true; setReady(true);
     })();
     return onNetwork(setNet);
@@ -72,15 +73,15 @@ function useValue() {
     const on = AppState.addEventListener('change', (state) => { if (state !== 'active') return; setDay(today()); setSaved((s) => { const points = settle(s.points, today()); return points === s.points ? s : { ...s, points }; }); });
     return () => on.remove();
   }, []);
-  useEffect(() => { if (loaded.current && who) put(at(who), saved); }, [saved, who]);
+  useEffect(() => { if (loaded.current && who) save(at(who), saved); }, [saved, who]);
 
   const away = saved.away?.day === today() ? saved.away.name : null, home = away ?? saved.home;
   const fresh = saved.me.joined === 'new' || preview === 'new', kept = preview === 'new' ? noPoints(today()) : saved.points, next = coming(kept)[0];
   // `pending` is the next amount to arrive, and `arrives` its day.
   const points = { ...kept, pending: next?.cents ?? 0, arrives: next?.date ?? '' };
   const setPoints = (f: (p: Points) => Points) => setSaved((s) => ({ ...s, points: f(s.points) }));
-  const setDraft = (d: Draft) => { setDraftOnly(d); put(DRAFT, d); };
-  const enter = (email: string, s: Saved) => { setSaved(s); setPreview('normal'); setWho(email); put(WHO, email); put(at(email), s); setDraftOnly(BLANK); AsyncStorage.removeItem(DRAFT).catch(() => {}); };
+  const setDraft = (d: Draft) => { setDraftOnly(d); save(DRAFT, { me: d }); };
+  const enter = (email: string, s: Saved) => { setSaved(s); setPreview('normal'); setWho(email); put(WHO, email); save(at(email), s); setDraftOnly(BLANK); wipe(DRAFT); };
   return {
     ready, met,
     /** The opening has played. It is for the first time only. */
@@ -107,16 +108,16 @@ function useValue() {
     slips: slipsWith(saved.scanned, saved.own, fresh ? null : saved.linked),
     /** Any password works for now. An address this phone knows opens its account, a new one starts the steps. */
     signIn: async (email: string) => {
-      const id = accountOf(email), mine = await get<Saved>(at(id));
-      if (mine) { enter(id, current(mine)); return true; }
+      const id = accountOf(email), mine = await load<Saved>(at(id));
+      if (mine?.me) { enter(id, current(mine)); return true; }
       setDraft({ ...BLANK, email: id, step: 2 }); return false;
     },
     signOut: () => { setWho(null); setSaved(EMPTY); setPreview('normal'); AsyncStorage.removeItem(WHO).catch(() => {}); },
     /** The last answer. Joining again with the same address keeps that account's slips and saved specials. */
     join: async (d: Draft) => {
-      const { step: _, home, budget, ...me } = d, was = await get<Saved>(at(me.email)), before = was ? null : await get<Partial<Saved>>(BEFORE);
+      const { step: _, home, budget, ...me } = d, was = await load<Saved>(at(me.email)), before = was ? null : await get<Partial<Saved>>(BEFORE);
       if (before) AsyncStorage.removeItem(BEFORE).catch(() => {});
-      const day = today(), fresh = me.joined === 'new' ? noPoints(day) : memberPoints(day), old = was?.me.joined === me.joined ? current(was) : null;
+      const day = today(), fresh = me.joined === 'new' ? noPoints(day) : memberPoints(day), old = was?.me?.joined === me.joined ? current(was) : null;
       const linkedPoints = old ? { points: old.points, seen: old.seen, told: old.told, linked: old.linked } : { points: fresh, seen: levelOf(fresh), told: day, linked: day };
       enter(me.email, { ...EMPTY, hearts: before?.hearts ?? [], own: before?.own ?? [], ...was, me: { ...me, card: me.card || newCard() }, home, budget: budget ?? suggested(me.house), ...linkedPoints });
     },
@@ -161,7 +162,7 @@ function useValue() {
     /** Puts a saved copy back, and signs in to its account. False when the file is something else. */
     restore: (text: string) => { const s = readCopy(text); if (!s) return false; enter(accountOf(s.me.email), current(s)); return true; },
     /** Takes the account and everything in it off this phone. */
-    erase: async () => { const id = who; setWho(null); setSaved(EMPTY); setPreview('normal'); setDraftOnly(BLANK); await Promise.all([WHO, DRAFT, LIGHT, ...(id ? [at(id)] : [])].map((k) => AsyncStorage.removeItem(k).catch(() => {}))); },
+    erase: async () => { const id = who; setWho(null); setSaved(EMPTY); setPreview('normal'); setDraftOnly(BLANK); await Promise.all([...[WHO, LIGHT].map((k) => AsyncStorage.removeItem(k).catch(() => {})), wipe(DRAFT), ...(id ? [wipe(at(id))] : [])]); },
     drop: (ids: string[]) => { setDropped({ hearts: saved.hearts, list: saved.list }); setSaved((s) => ({ ...s, hearts: s.hearts.filter((x) => !ids.includes(x)), list: without(s.list, ids) })); },
     undoDrop: () => { if (dropped) setSaved((s) => ({ ...s, hearts: [...new Set([...dropped.hearts, ...s.hearts])], list: { extras: [...dropped.list.extras, ...s.list.extras.filter((e) => !dropped.list.extras.some((d) => d.id === e.id))], got: [...new Set([...dropped.list.got, ...s.list.got])], qty: { ...dropped.list.qty, ...s.list.qty } } })); setDropped(null); },
     setPreview,

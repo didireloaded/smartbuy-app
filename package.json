@@ -7,14 +7,19 @@
     "@expo/metro-runtime": "~58.0.19",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.5",
+    "expo-brightness": "~58.0.3",
     "expo-camera": "~58.0.15",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
+    "expo-image-picker": "~58.0.10",
+    "expo-keep-awake": "~58.0.4",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.18",
+    "expo-notifications": "~58.1.12",
     "expo-router": "~58.1.2",
+    "expo-secure-store": "~58.0.4",
     "expo-status-bar": "~58.0.6",
     "lucide-react-native": "^1.95.0",
     "react": "19.3.0",
@@ -46,7 +51,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test:pages": "node tools/pages/run.mjs",
-    "test": "node --test tools/read-slip.test.mjs tools/calendar.test.mjs tools/list.test.mjs tools/slip-image.test.mjs tools/budget.test.mjs tools/offers.test.mjs tools/price-check.test.mjs tools/plan.test.mjs tools/smart.test.mjs"
+    "test": "node --test tools/read-slip.test.mjs tools/calendar.test.mjs tools/list.test.mjs tools/slip-image.test.mjs tools/budget.test.mjs tools/offers.test.mjs tools/price-check.test.mjs tools/plan.test.mjs tools/smart.test.mjs tools/reminders.test.mjs tools/vault.test.mjs"
   },
   "private": true
 }

@@ -8,17 +8,18 @@ import { ChevronRight, CreditCard, Download, Minus, Plus, Trash2, Upload, User }
 import { Block, Button, doneFeel, Header, Round, Row, s, T, Tap, tapFeel } from '@/ui/kit';
 import { Swap } from '@/ui/motion';
 import { Page } from '@/ui/page';
+import { allow, canRemind } from '@/ui/remind';
 import { Toggle } from '@/ui/toggle';
 const TOPICS: [Topic, string, string][] = [['budget', 'Budget', 'When you’re close to it or over it'], ['specials', 'Specials and offers', 'Saved items, competitions and new rounds'], ['points', 'Points', 'What’s coming and what ends soon'], ['slips', 'Slips', 'Prices to check and returns']];
 const Title = ({ children }: { children: string }) => <T size="title" strong accessibilityRole="header" style={{ paddingLeft: space.xs, marginBottom: space.s }}>{children}</T>;
 export default function SettingsPage() {
-  const { prefs, setPrefs, copy, restore, erase } = useStore(), [said, setSaid] = useState(''), [bad, setBad] = useState(false), [found, setFound] = useState<string | null>(null), [sure, setSure] = useState(false);
+  const { prefs, setPrefs, copy, restore, erase } = useStore(), [said, setSaid] = useState(''), [bad, setBad] = useState(false), [found, setFound] = useState<string | null>(null), [sure, setSure] = useState(false), [no, setNo] = useState(false);
   const day = prefs.payday, step = (n: number) => () => { tapFeel(); setPrefs({ payday: Math.min(31, Math.max(0, day + n)) }); };
   const choose = () => openCopy().then((t) => { if (t !== null) { setSaid(''); setFound(t); } });
   const put = () => { const ok = restore(found!); setFound(null); setBad(!ok); setSaid(ok ? 'Your copy is back.' : 'That file isn’t a SmartBuy copy. Nothing was changed.'); if (ok) doneFeel(); };
   return (
     <Page dark header={<Header title="Settings" />}>
-      <View><Title>Alerts</Title><Block>{TOPICS.map(([k, name, note]) => <Toggle key={k} label={name} note={note} on={!prefs.mute.includes(k)} set={(on) => setPrefs({ mute: on ? prefs.mute.filter((x) => x !== k) : [...prefs.mute, k] })} />)}</Block></View>
+      <View><Title>Alerts</Title><Block>{canRemind ? <Toggle label="Remind me on this phone" note={no ? 'Turn on notifications for SmartBuy in your phone’s settings first' : 'At most one a day, at 09:00'} on={prefs.phone} set={(phone) => { setNo(false); if (!phone) setPrefs({ phone }); else allow().then((ok) => { if (ok) setPrefs({ phone: true }); else setNo(true); }); }} /> : null}{TOPICS.map(([k, name, note]) => <Toggle key={k} label={name} note={note} on={!prefs.mute.includes(k)} set={(on) => setPrefs({ mute: on ? prefs.mute.filter((x) => x !== k) : [...prefs.mute, k] })} />)}</Block></View>
       <View><Title>Reading and data</Title><Block>
         <Toggle label="Larger text" on={prefs.large} set={(large) => setPrefs({ large })} />
         <Toggle label="Use less data" note="Leaves out product photos" on={prefs.light} set={(light) => setPrefs({ light })} />

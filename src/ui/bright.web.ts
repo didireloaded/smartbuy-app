@@ -1,7 +1,7 @@
 import { useIsFocused } from 'expo-router';
 import { useEffect } from 'react';
 /** Keeps the screen on while a barcode is showing. A browser can't change the brightness. Older ones, and pages without https, can't do this either and just carry on. */
-export function useBright() {
+export function useBright(_full = true) {
   const here = useIsFocused();
   useEffect(() => {
     if (!here || !('wakeLock' in navigator)) return;

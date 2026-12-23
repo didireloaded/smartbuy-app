@@ -280,3 +280,11 @@ Rules in `src/data/price-check.ts`, `plan.ts`, `smart.ts`, `compare.ts` and `lis
 - `/settings`: alerts by kind, larger text, less data, payday, a copy of the data (web only, holds the card number), delete account. `/lost` calls or writes the email.
 - Page tests: build, serve on 8098, then `npm run test:pages` (add names to run only some). Needs Google Chrome.
 - Checked in headless Chrome at 393x852 and 320x640. NOT RUN: Safari, any phone, real till slips, a real scanner.
+
+## Phone features (23 December 2026)
+Five Expo packages, approved by the owner: expo-brightness, expo-keep-awake, expo-secure-store, expo-image-picker, expo-notifications.
+- `src/ui/bright.ts`: till and offer pages turn the screen up and keep it on. Shop mode only keeps it on. Both go back when the page closes or the app is put away.
+- `src/data/vault.ts`: name, card number, birthday, mobile, email and a half-finished sign-up go into Keychain or Keystore. Slips, lists and the photo stay in ordinary app storage, and the name of each account's entry there still holds the email address. Older accounts move over at the next save.
+- `src/data/reminders.ts` and `src/ui/remind.ts`: planned by the phone itself, at most one a day at 09:00, never with an amount. Off until the member turns on "Remind me on this phone" in Settings. New specials or offers from Woermann Brock still need a server.
+- The web app keeps its own versions (`*.web.ts`) and works as before.
+- NOT RUN: any phone. There is no Xcode on this Mac.

@@ -44,6 +44,21 @@
           "recordAudioAndroid": false,
           "microphonePermission": false
         }
+      ],
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Used to choose your profile photo. It stays on this phone.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#e10020"
+        }
       ]
     ],
     "experiments": {

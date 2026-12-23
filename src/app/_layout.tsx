@@ -9,6 +9,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { StoreProvider, useStore } from '@/data/store';
 import { color } from '@/theme';
 import { Look } from '@/ui/look';
+import { Reminders } from '@/ui/reminders';
 import { Root as Shell } from '@/ui/root';
 import { backed, Stack, useMoves } from '@/ui/stack';
 import { warm } from '@/ui/warm';
@@ -40,7 +41,7 @@ function Screens() {
       <Stack.Screen name="arrived" options={{ ...backed, presentation: web ? 'card' : 'fullScreenModal', animation: 'fade' }} />
       <Stack.Screen name="level-up" options={{ ...backed, presentation: web ? 'card' : 'fullScreenModal', animation: 'fade' }} />
       </Stack.Protected>
-    </Stack></Look>
+    </Stack><Reminders /></Look>
   );
 }
 export default function Root() {

@@ -12,7 +12,7 @@ import { Swap } from '@/ui/motion';
 import { Page } from '@/ui/page';
 /** The list for one hand and a trolley: one aisle at a time, the whole row is the tick, and the way on is under the thumb. The screen stays awake. */
 export default function Shop() {
-  useBright();
+  useBright(false);
   const { hearts, list, tick } = useStore(), items = itemsOf(products, hearts, list), walk = byWalk(items, aisles), sum = sums(items);
   // Starts at the first aisle with something left in it.
   const [at, setAt] = useState(() => Math.max(0, walk.findIndex((a) => a.items.some((i) => !i.got)))), here = walk[Math.min(at, walk.length - 1)], last = at >= walk.length - 1;
