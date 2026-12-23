@@ -1,23 +1,25 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import { CalendarDays, CalendarClock, ChevronLeft, ChevronRight, Minus, Plus, ReceiptText, ScanLine, TriangleAlert } from '@/ui/icons';
+import { router, useIsFocused } from 'expo-router';
+import { PiggyBank, CalendarDays, CalendarClock, ChevronLeft, ChevronRight, Minus, Plus, ReceiptText, ScanLine, TriangleAlert } from '@/ui/icons';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { money, product, rand, type Aisle } from '@/data/catalogue';
-import { art, compare } from '@/data/loyalty';
+import { week } from '@/data/plan';
+import { art, compare, levelFor } from '@/data/loyalty';
 import { pace, warning } from '@/data/budget';
 import { addMonths, dayName, lastMonths, listed, monthName, thisMonth, today } from '@/data/calendar';
 import { byAisle, forecast, habits, inMonth, saved, spent, type Item } from '@/data/slips';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
 import { Columns, HalfRing, MonthChart, NotchSheet, StripeBar } from '@/ui/charts';
-import { Block, Button, Empty, Face, Failed, Figure, Meter, Note, openProduct, Round, s, T, Tag, Tap, tapFeel, Waiting } from '@/ui/kit';
+import { Block, Button, Empty, Face, Failed, Figure, Meter, Note, openProduct, Round, Row, s, T, Tag, Tap, tapFeel, Waiting } from '@/ui/kit';
 import { Swap } from '@/ui/motion';
 import { Page } from '@/ui/page';
+import { Suri } from '@/ui/suri';
 
 const PAINT: Record<Aisle, string> = { Fresh: '#e10020', Bakery: '#ffffff', Butchery: '#ff9aa6', Pantry: '#8b8b93', Household: '#ffd9dd' };
 export default function Spending() {
-  const { slips, preview, budget, setBudget, me } = useStore(), [m, setM] = useState(5), [aisle, setAisle] = useState<Aisle | ''>(''), narrow = useWindowDimensions().width < 360;
+  const { slips, preview, budget, setBudget, me, prefs, lifetime } = useStore(), focused = useIsFocused(), wk = week(slips, budget, prefs.payday, today()), last = addMonths(thisMonth(), -1), [m, setM] = useState(5), [aisle, setAisle] = useState<Aisle | ''>(''), narrow = useWindowDimensions().width < 360;
   const MONTHS = lastMonths(6).map((k) => [k, monthName(k)] as const), month = MONTHS[m], here = inMonth(slips, month[0]), sum = spent(here), before = m ? spent(inMonth(slips, MONTHS[m - 1][0])) : 0, off = saved(here), warn = m === 5 ? warning(pace(slips, budget, me.rhythm, today()), money) : null;
   const parts = byAisle(here), most = habits(slips), guess = forecast(slips), next = guess.cents, soonest = monthName(addMonths(thisMonth(), 1)), change = before ? Math.round((sum / before - 1) * 100) : 0;
   const soon = most.filter((x) => x.times > 2).sort((a, b) => a.next.localeCompare(b.next)).slice(0, 3), peers = compare(slips), top = Math.max(...peers.map(([, c]) => c));
@@ -54,7 +56,7 @@ export default function Spending() {
 
         <NotchSheet button={<Tap onPress={scan} accessibilityLabel="Scan a till slip" style={p.scan}><Plus size={24} strokeWidth={1.75} color={color.white} /></Tap>}>
           <View style={{ gap: space.m }}>
-            <T size="title" strong tint={color.white}>{month[1]} budget</T>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: -space.s }}><T size="title" strong tint={color.white} style={{ flex: 1 }}>{month[1]} budget</T>{m === 5 && sum ? <Suri n={levelFor(lifetime).n} size={92} mood={warn ? 'worried' : 'happy'} on={focused} /> : null}</View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
               <View style={{ flex: 1 }}><T size="large" strong tint={color.white} style={s.num} numberOfLines={1} adjustsFontSizeToFit>{rand(Math.round(sum / 100) * 100)}<T size="title" strong tint={color.blush}> / {rand(budget)}</T></T></View>
               <Tap onPress={() => { tapFeel(); setBudget(budget - 5000); }} accessibilityLabel="Lower the budget by N$50" style={p.step}><Minus size={20} strokeWidth={1.75} color={color.white} /></Tap>
@@ -75,6 +77,14 @@ export default function Spending() {
             ))}
           </View>
         </NotchSheet>
+
+        {m < 5 ? null : wk ? <Block style={{ borderRadius: radius.card, padding: space.edge, gap: space.m }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline' }}><T size="title" strong accessibilityRole="header" style={{ flex: 1 }}>This week</T><T soft>Until {dayName(wk.end)}</T></View>
+          <View><T size="large" strong tint={wk.left < 0 ? color.rose : undefined} style={s.num}>{money(Math.abs(wk.left))}</T><T soft>{wk.left < 0 ? 'over' : 'left'} of {money(wk.plan)}</T></View>
+          <Meter part={wk.plan ? wk.sum / wk.plan : 1} label={`${money(wk.sum)} of ${money(wk.plan)} this week`} />
+          <T size="small" soft>{wk.toPayday} {wk.toPayday === 1 ? 'day' : 'days'} to payday. {wk.left < 0 ? 'The weeks after this one get a little less.' : 'What you don’t spend moves to the weeks after.'}</T>
+        </Block> : <Block><Row icon={PiggyBank} label="Plan by the week" note="Set your payday" onPress={() => router.push('/settings')} /></Block>}
+        {m === 5 && inMonth(slips, last).length ? <Block><Row icon={CalendarDays} label={`${monthName(last)} review`} note="What went up, and one thing to try" onPress={() => router.push('/review')} /></Block> : null}
 
         <Block style={{ borderRadius: radius.card, padding: space.edge, gap: space.l }}>
           <T size="title" strong accessibilityRole="header">Where it goes</T>

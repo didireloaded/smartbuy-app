@@ -21,7 +21,7 @@ import { OfferList } from '@/ui/offer-list';
 const STEP = 76, VIEWS = [['all', 'Specials'], ['offers', 'Offers'], ['win', 'Win']] as const;
 type View_ = (typeof VIEWS)[number][0];
 export default function Specials() {
-  const { aisle = '', view = 'all' } = useLocalSearchParams<{ aisle?: string; view?: View_ }>(), { home, shop, preview, points, me } = useStore();
+  const { aisle = '', view = 'all' } = useLocalSearchParams<{ aisle?: string; view?: View_ }>(), { home, mine, away, setAway, shop, preview, points, me } = useStore();
   // The aisles the member buys from most sit first, and so do their specials.
   const PICKS = ['', 'Combos', ...me.likes, ...aisles.filter((a) => !me.likes.includes(a))] as (Aisle | '' | 'Combos')[], place_ = PICKS.indexOf(aisle as Aisle);
   const [q, setQ] = useState(''), [focused, setFocused] = useState(false), row = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -70,7 +70,7 @@ export default function Specials() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, paddingLeft: space.xs }}>
             <T size="title" strong accessibilityLiveRegion="polite" style={{ flex: 1 }}>{only || !found.length ? `${deals.length} ${deals.length === 1 ? 'combo' : 'combos'}` : `${found.length} ${found.length === 1 ? 'special' : 'specials'}`}</T><Tag back={color.rose} tint={color.text}>{daysLeftText()}</Tag>
           </View>
-          <Tap onPress={() => router.push('/store')} accessibilityLabel={`Prices for ${place}. Change branch`} style={f.store}><MapPin size={20} strokeWidth={1.75} color={color.white} /><View style={{ flex: 1, paddingVertical: space.s }}><T strong>{place}</T>{around.length ? <T size="small" soft>{`and ${around.length} ${around.length === 1 ? 'branch' : 'branches'} nearby`}</T> : null}</View><T strong tint={color.rose}>Change</T></Tap>
+          <Tap onPress={() => (away ? setAway(null) : router.push('/store'))} accessibilityLabel={away ? `Prices for ${place}, only today. Go back to ${mine ?? 'all branches'}` : `Prices for ${place}. Change branch`} style={f.store}><MapPin size={20} strokeWidth={1.75} color={color.white} /><View style={{ flex: 1, paddingVertical: space.s }}><T strong>{place}</T>{away ? <T size="small" soft>Only for today</T> : around.length ? <T size="small" soft>{`and ${around.length} ${around.length === 1 ? 'branch' : 'branches'} nearby`}</T> : null}</View><T strong tint={color.rose}>{away ? 'Go back' : 'Change'}</T></Tap>
           <Swap k={aisle} style={{ gap: space.l }}>
             {shown.length ? <View style={{ gap: space.s }}>{only || q ? null : <Section title="Combos" onAll={() => pick('Combos')} />}{shown.map((c) => <ComboCard key={c.id} c={c} />)}</View> : null}
             {only ? null : <Grid items={found} />}

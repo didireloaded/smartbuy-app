@@ -4,9 +4,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dayName, today, until } from '@/data/calendar';
+import { dayName, lastDay, thisMonth, today, until } from '@/data/calendar';
 import { offers, product, rand, STAMPS, stampCards, tiles, treats } from '@/data/catalogue';
-import { fitAt, offerKey, stampKey, stampsOn, usedOn } from '@/data/offers';
+import { birthdayKey, birthdayNow, fitAt, offerKey, stampKey, stampsOn, usedOn } from '@/data/offers';
 import { useStore } from '@/data/store';
 import { color, space } from '@/theme';
 import { Button, doneFeel, Empty, goBack, Round, T } from '@/ui/kit';
@@ -16,14 +16,14 @@ import { Barcode, Facts, RedBack, Slip } from '@/ui/ticket';
 /** One ticket. `free` is the full stamp card it was earned with. The app isn't linked to the till, so the member says when it has been scanned. */
 export default function Offer() {
   useBright();
-  const { id, free } = useLocalSearchParams<{ id: string; free?: string }>(), { top, bottom } = useSafeAreaInsets(), { home, used, fresh, markUsed, undoUsed } = useStore();
+  const { id, free } = useLocalSearchParams<{ id: string; free?: string }>(), { top, bottom } = useSafeAreaInsets(), { home, used, fresh, me, markUsed, undoUsed } = useStore();
   // On a short phone the picture gives way, so the whole barcode shows without scrolling.
   const short = useWindowDimensions().height < 740, pic = short ? 116 : 212, over = short ? 44 : 96;
   // Marked during this visit. Only then can it be taken back, for a tap by mistake.
   const [just, setJust] = useState(false);
-  const o = offers.find((x) => x.id === id), p = product(id), stamps = stampCards.find((c) => c.id === free), gift = !!stamps && treats.some((t) => t === id), full = !!stamps && stampsOn(stamps, used, fresh) >= STAMPS;
+  const o = offers.find((x) => x.id === id), p = product(id), stamps = stampCards.find((c) => c.id === free), party = free === 'birthday' && birthdayNow(me.birth), gift = (!!stamps || party) && treats.some((t) => t === id), full = party ? !used.some((u) => u.key === birthdayKey()) : !!stamps && stampsOn(stamps, used, fresh) >= STAMPS;
   if (!p || (free ? !gift || (!full && !just) : !o)) return <View style={{ flex: 1, justifyContent: 'center', padding: space.edge }}><Empty title={gift ? 'This stamp card isn’t full' : 'This offer has ended'} text={gift ? 'Collect seven stamps for a free item.' : 'Look for new ones under your card.'} action="Go back" onPress={goBack} /></View>;
-  const code = gift ? 'SB-FREE-ITEM' : o!.code, key = gift ? stampKey(stamps!.id) : offerKey(o!.id), on = gift ? (just ? today() : '') : usedOn(used, o!.id), fit = fitAt(p.id, home);
+  const code = party ? 'SB-BIRTHDAY' : gift ? 'SB-FREE-ITEM' : o!.code, key = party ? birthdayKey() : gift ? stampKey(stamps!.id) : offerKey(o!.id), on = gift ? (just ? today() : '') : usedOn(used, o!.id), fit = fitAt(p.id, home);
   return (
     <View style={{ flex: 1, backgroundColor: color.red, paddingTop: top + space.s, paddingHorizontal: space.edge }}>
       <RedBack /><StatusBar style="light" />
@@ -38,10 +38,10 @@ export default function Offer() {
             <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: space.s, paddingVertical: space.l, borderTopWidth: 1, borderColor: color.line }}>
               <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: color.black, alignItems: 'center', justifyContent: 'center' }}><Check size={24} strokeWidth={2.5} color={color.white} /></View>
               <T size="title" strong>Used on {dayName(on)}</T>
-              <T soft style={{ textAlign: 'center' }}>{gift ? 'Seven stamps came off your card.' : 'Each offer works once.'}</T>
+              <T soft style={{ textAlign: 'center' }}>{party ? 'Happy birthday from Suri.' : gift ? 'Seven stamps came off your card.' : 'Each offer works once.'}</T>
             </View>
           ) : <>
-            <Facts items={[...(gift ? [['For', `${STAMPS} stamps`] as [string, string]] : []), ['Until', until()], ['Use', 'Once']]} />
+            <Facts items={[...(gift && !party ? [['For', `${STAMPS} stamps`] as [string, string]] : []), ['Until', party ? dayName(lastDay(thisMonth())) : until()], ['Use', 'Once']]} />
             {fit.line ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s }}><MapPin size={20} strokeWidth={1.75} color={fit.fit === 'here' ? color.text : color.redDown} /><T strong tint={fit.fit === 'here' ? undefined : color.redDown} style={{ flexShrink: 1 }}>{fit.line}</T></View> : null}
             <View style={{ gap: space.s }}><Barcode text={code} height={80} /><T size="small" soft style={{ textAlign: 'center' }}>{code}</T></View>
           </>}

@@ -1,0 +1,15 @@
+const seed=async(o)=>{await go('/');await ev(`localStorage.setItem('smartbuy:who','"t@t"');localStorage.setItem('smartbuy:member:t@t',${JSON.stringify(JSON.stringify({...ME(),...o}))})`)};
+
+const [W,H]=[+process.argv[4],+process.argv[5]];await size(W,H);const S=n=>shot('v'+W+'_'+n),T=async(n=900)=>(await body(n)).replace(/ \| /g,'|');
+const fit=()=>ev(`return [document.documentElement.scrollWidth-innerWidth,[...document.querySelectorAll('[role=button],[role=link],button')].filter(e=>{const r=e.getBoundingClientRect();return vis(e)&&r.width&&(r.width<44||r.height<44)}).map(e=>e.getAttribute('aria-label')||e.innerText)]`);
+const names=()=>ev(`return [...document.querySelectorAll('[aria-label]')].filter(vis).map(e=>e.getAttribute('aria-label')).filter(x=>/ off /.test(x))`);
+for(const [k,h] of [['none',null],['super','Katutura'],['express','Havana'],['fresh','Ae//Gams'],['suresave','Dar es Salaam']])await step(k,async()=>{await seed({home:h});await go('/specials?view=offers');await wait(500);await S(k);const a=await names(),f=await fit();await go('/alerts');return [a,f,(await T()).match(/N\$[0-9]+ off [^|]*/)?.[0]??'no offer line']});
+await step('away',async()=>{await seed({home:'Havana'});await go('/offer/coffee');await wait(400);await S('away');return [await T(300),await fit()]});
+await step('use',async()=>{await seed({home:'Katutura'});await go('/specials?view=offers');await hit('N$5 off',900);await S('ticket');await hit('I’ve used it',700);await S('used');const a=await T(300);await hit('Not used after all',500);const b=await T(300);await hit('I’ve used it',500);await hit('Done',900);await S('list');return [a,b,await at(),await names()]});
+await step('again',async()=>{await go('/offer/bread');const a=await T(300);await go('/product/bread');return [a,(await T()).match(/off with an offer.[^|]*/)?.[0]]});
+await step('allUsed',async()=>{for(const i of ['coffee','boerewors']){await go('/offer/'+i);await hit('I’ve used it',400)}await go('/card');await hit('Offers',700);await S('all');const n=await names();await go('/alerts');return [n,(await T()).match(/N\$[0-9]+ off [^|]*/)?.[0]??'no offer line']});
+await step('stamps',async()=>{await go('/stamps');await hit('Farm loaf',300);await hit('Get free',900);const a=await at();await S('gift');await hit('I’ve used it',600);await S('giftUsed');const b=await T(300);await hit('Done',900);await S('stamps');const c=(await T(300)),d=await at();await go('/offer/bread?free=bakery');const e=await T(200);await go('/rewards');const f=(await T(1500)).match(/Stamp cards.[^|]*/)?.[0];await go('/card');return [a,b,c,d,e,f,(await T(1500)).match(/Bakery stamps.[^|]*/)?.[0]]});
+await step('links',async()=>{const o=[];for(const u of ['/offer/bread?free=1','/offer/bread?free=fresh','/offer/rice','/offer/coffee?free=bakery'])
+{await go(u);o.push((await T(90)))}return o});
+await step('newMember',async()=>{await seed({home:'Katutura',me:{...ME().me,joined:'new'}});await go('/offer/bread?free=bakery');return T(120)});
+R.errors=errs;console.log(JSON.stringify(R,null,1));ws.close();ch.kill();

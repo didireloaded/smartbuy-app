@@ -8,6 +8,7 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { cut, group, groceries, money, photos, tiles, type Product, type ProductId } from '@/data/catalogue';
 import { useStore } from '@/data/store';
 import { color, font, radius, space } from '@/theme';
+import { Look } from '@/ui/look';
 import { OUT, useFill } from '@/ui/motion';
 
 export const tapFeel = () => { if (Platform.OS !== 'web') Haptics.selectionAsync(); };
@@ -22,8 +23,8 @@ const sizes = {
   large: { fontSize: 32, lineHeight: 38 }, hero: { fontSize: 44, lineHeight: 52 },
 };
 export function T({ size = 'body', strong, soft, tint, style, ...p }: TextProps & { size?: keyof typeof sizes; strong?: boolean; soft?: boolean; tint?: string }) {
-  const dark = use(Dark), big = size === 'large' || size === 'hero';
-  return <Text maxFontSizeMultiplier={big ? 1.3 : 1.6} {...p} style={[sizes[size], { fontFamily: strong ? (big ? font.figure : font.strong) : font.regular, letterSpacing: big ? -0.6 : 0, color: tint ?? (dark ? (soft ? color.mist : color.white) : soft ? color.soft : color.text) }, style]} />;
+  const dark = use(Dark), { large } = use(Look), big = size === 'large' || size === 'hero', grow = !large ? 1 : big ? 1.08 : 1.18, z = sizes[size];
+  return <Text maxFontSizeMultiplier={big ? 1.3 : 1.6} {...p} style={[{ fontSize: z.fontSize * grow, lineHeight: Math.round(z.lineHeight * grow) }, { fontFamily: strong ? (big ? font.figure : font.strong) : font.regular, letterSpacing: big ? -0.6 : 0, color: tint ?? (dark ? (soft ? color.mist : color.white) : soft ? color.soft : color.text) }, style]} />;
 }
 
 const APress = Animated.createAnimatedComponent(Pressable);
@@ -115,10 +116,11 @@ export function Price({ p, big }: { p: Product; big?: boolean }) {
 }
 export const openProduct = (id: ProductId) => router.push({ pathname: '/product/[id]', params: { id } });
 export function ProductCard({ p }: { p: Product }) {
+  const { light } = use(Look);
   return (
     <View style={{ flex: 1 }}>
       <Tap accessibilityRole="link" accessibilityLabel={`${p.name}, ${p.size}, ${money(p.now)}, was ${money(p.was)}`} onPress={() => openProduct(p.id)}>
-        <View style={s.tile}><Image source={tiles[p.id]} contentFit="contain" transition={150} style={{ width: '100%', height: '100%' }} accessible={false} /><View style={{ position: 'absolute', left: space.s, bottom: space.s }}><Tag back={color.red} tint={color.white}>{`-${cut(p)}%`}</Tag></View></View>
+        <View style={[s.tile, light && { aspectRatio: 1.8 }]}>{light ? <ShoppingBasket size={28} strokeWidth={1.75} color={color.red} /> : <Image source={tiles[p.id]} contentFit="contain" transition={150} style={{ width: '100%', height: '100%' }} accessible={false} />}<View style={{ position: 'absolute', left: space.s, bottom: space.s }}><Tag back={color.red} tint={color.white}>{`-${cut(p)}%`}</Tag></View></View>
         <View style={{ paddingHorizontal: space.xs, marginTop: space.s }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s }}><T strong style={{ flex: 1 }}>{p.name}</T><T size="small" soft>{p.size}</T></View><Price p={p} /></View>
       </Tap>
       <View style={{ position: 'absolute', top: space.xs, right: space.xs }}><HeartButton id={p.id} name={p.name} /></View>
@@ -131,7 +133,7 @@ export function Grid({ items }: { items: Product[] }) {
 }
 /** A product on a white circle, or a basket when there is no photo of it. */
 export function Face({ id, size = 60 }: { id: string; size?: number }) {
-  const pic = (tiles as Record<string, number | undefined>)[id];
+  const { light } = use(Look), pic = light ? undefined : (tiles as Record<string, number | undefined>)[id];
   return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{pic ? <Image source={pic} contentFit="contain" style={{ width: size * 0.9, height: size * 0.9 }} accessible={false} /> : <ShoppingBasket size={size * 0.4} strokeWidth={1.75} color={color.red} />}</View>;
 }
 /** An icon on a circle. */

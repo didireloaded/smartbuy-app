@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router, useIsFocused } from 'expo-router';
-import { Bell, Coins, Eye, EyeOff, Gift, ListChecks, PiggyBank, Plus, ScanBarcode, Send, Ticket, TriangleAlert, type LucideIcon } from '@/ui/icons';
+import { Cake, Bell, Coins, Eye, EyeOff, Gift, ListChecks, PiggyBank, Plus, ScanBarcode, Send, Ticket, TriangleAlert, type LucideIcon } from '@/ui/icons';
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { dayName, monthName, today } from '@/data/calendar';
@@ -11,7 +11,7 @@ import { itemsOf, sums } from '@/data/list';
 import { competitions, entries } from '@/data/loyalty';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
-import { sorted } from '@/data/offers';
+import { birthdayKey, birthdayNow, sorted } from '@/data/offers';
 import { Block, Failed, Figure, Note, Row, s, Section, T, Tap, Waiting } from '@/ui/kit';
 import { Avatar } from '@/ui/member-card';
 import { Pop, PullPage, ShowPanel } from '@/ui/pull-page';
@@ -35,6 +35,7 @@ export default function Home() {
   useEffect(() => { if (!here) return; if (landed) router.push('/arrived'); else if (risen) { sawRise(); router.push('/level-up'); } }, [here, landed, risen, sawRise]);
   // One line at most, and only when there is something to say: money first, then the list, then what they asked for help with.
   const word: [LucideIcon, string, string, () => void] | null = warn ? [TriangleAlert, ...warn, () => router.navigate('/spending')]
+    : birthdayNow(me.birth) && !used.some((u) => u.key === birthdayKey()) ? [Cake, 'Your birthday treat', 'Pick something free', () => router.push('/birthday')]
     : toGet ? [ListChecks, 'Shopping list', `${toGet} to get`, () => router.push('/list')]
     : me.goal === 'budget' ? [PiggyBank, hidden ? `${monthName(day)} budget` : `${money(month.left)} left for ${monthName(day)}`, hidden ? 'Amount hidden' : `Of ${rand(budget)}`, () => router.navigate('/spending')]
     : me.goal === 'points' ? [Coins, points.pending && !hidden ? `${money(points.pending)} arrives ${dayName(points.arrives)}` : points.pending ? `Points arrive ${dayName(points.arrives)}` : 'Earn your next points', points.pending ? 'From your shopping' : 'Scan your card when you pay', () => (points.pending ? router.push('/points') : router.navigate('/card'))]

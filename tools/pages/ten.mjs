@@ -1,0 +1,23 @@
+const seed=async(o)=>{await go('/');await ev(`localStorage.setItem('smartbuy:who','"t@t"');localStorage.setItem('smartbuy:member:t@t',${JSON.stringify(JSON.stringify({...ME(),...o}))})`)};
+
+const W=+(process.argv[4]||393), H=+(process.argv[5]||852), goal=process.argv[6]||'Keep to a budget'; await size(W,H); const S=n=>shot('t'+W+'_'+n), T=async(n=300)=>(await body(n)).replace(/ \| /g,'|');
+const small=()=>ev(`return [document.documentElement.scrollWidth-innerWidth,[...document.querySelectorAll('[role=button],[role=checkbox],[role=radio],button')].filter(e=>{const r=e.getBoundingClientRect();return vis(e)&&r.width&&(r.width<44||r.height<44)}).map(e=>e.getAttribute('aria-label')||e.innerText)]`);
+await go('/');await ev('localStorage.clear()');
+const next=async(n)=>{await wait(500);await S(n);const a=await small();if(a[0]||a[1].length)(R.small??={})[n]=a;await hit('Continue',900);return at()};
+await step('1',async()=>{await go('/join/1');await hit('Continue',300);const e=await T(160);await type('Email','new@b');await type('Password','x');return [e,await next(1)]});
+await step('2',async()=>{await hit('Continue',300);const e1=await T(400);await type('First name','Maria');await hit('Continue',300);const e2=await T(400);await type('Surname','Shikongo');await type('Mobile number','081 234 5678');return [e1.includes('Enter your first name'),e2.includes('Enter your mobile'),await next(2)]});
+await step('3',async()=>{await hit('Continue',300);const e=(await T(400)).includes('Choose one');await hit('No, I');return [e,await next(3)]});
+await step('4',async()=>{await hit('60 or older');await hit('December');return next(4)});
+await step('5',async()=>{await hit('A family');await hit('A baby');await hit('Pets');return next(5)});
+await step('6',async()=>{await hit(goal);return next(6)});
+await step('7',async()=>{await hit('Fresh');await hit('Butchery');return next(7)});
+await step('8',async()=>{await hit('No meat');await hit('No dairy');return next(8)});
+await step('resume',async()=>{await go('/');await wait(500);await S('resume');return T(200)});
+await step('9',async()=>{await go('/join/9');await hit('Katutura');return next(9)});
+await step('10',async()=>{await hit('Every week');await wait(300);await S('10');const t=await T(300);R.small10=await small();await hit('Finish',1500);await S('ready');return [t,await T(500)]});
+await step('home',async()=>{await hit('Open SmartBuy',1500);await S('home');return T(500)});
+await step('list',async()=>{await go('/list');await wait(400);const a=await T(300);await hit('Add Nappies',400);await S('ideas');return [a,await T(300)]});
+await step('wors',async()=>{await go('/product/boerewors');await wait(300);return T(120)});
+await step('details',async()=>{await go('/details');await S('details');const a=await T(700);await hit('Left out',900);await hit('No nuts');await hit('Save',900);return [a,await at(),(await T(700)).match(/No meat[^|]*/)?.[0]]});
+await step('budgetEdit',async()=>{await hit('You shop|')},0).catch(()=>{});
+delete R.budgetEdit;R.errors=errs;console.log(JSON.stringify(R,null,1));ws.close();ch.kill();

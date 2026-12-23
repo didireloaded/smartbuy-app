@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { monthName, thisMonth } from '@/data/calendar';
 import { router } from 'expo-router';
-import { ArrowLeft, Bell, CircleHelp, Coins, CreditCard, ListChecks, Info, MapPin, ReceiptText, LogOut, ScanLine, Send, Smartphone, Store, User } from '@/ui/icons';
+import { Settings, ArrowLeft, Bell, CircleHelp, Coins, CreditCard, ListChecks, Info, MapPin, ReceiptText, LogOut, ScanLine, Send, Smartphone, Store, User } from '@/ui/icons';
 import { StyleSheet, View } from 'react-native';
 import { money } from '@/data/catalogue';
 import { art, levelFor } from '@/data/loyalty';
@@ -14,7 +14,7 @@ import { Avatar } from '@/ui/member-card';
 import { Page } from '@/ui/page';
 import { Suri } from '@/ui/suri';
 export default function Profile() {
-  const { home, balance, preview, lifetime, slips, hearts, list, budget, me, signOut } = useStore(), install = useInstall(), lv = levelFor(lifetime), month = spent(inMonth(slips, thisMonth())), known = preview !== 'loading' && preview !== 'error';
+  const { mine, balance, preview, lifetime, slips, hearts, list, budget, me, signOut } = useStore(), install = useInstall(), lv = levelFor(lifetime), month = spent(inMonth(slips, thisMonth())), known = preview !== 'loading' && preview !== 'error';
   return (
     <Page dark glow gap={space.s} header={<View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.edge, paddingTop: space.s }}><Round icon={ArrowLeft} label="Back" onPress={goBack} /><Round icon={ScanLine} label="Scan a till slip or QR code" onPress={() => router.push('/scan')} /></View>}>
       <View style={{ alignItems: 'center', marginTop: -space.m, marginBottom: space.m }}>
@@ -41,16 +41,17 @@ export default function Profile() {
         <Row icon={ListChecks} label="Shopping list" value={hearts.length + list.extras.length ? `${hearts.length + list.extras.length}` : undefined} onPress={() => router.push('/list')} />
         <Row icon={ReceiptText} label="Till slips" value={`${slips.length}`} onPress={() => router.push('/slips')} />
         <Row icon={Bell} label="Alerts" onPress={() => router.push('/alerts')} />
-        <Row icon={MapPin} label="My branch" note={home ?? 'All branches'} onPress={() => router.push('/store')} />
+        <Row icon={MapPin} label="My branch" note={mine ?? 'All branches'} onPress={() => router.push('/store')} />
       </Block>
       <Block style={{ borderRadius: radius.card, padding: space.xs }}>
         <Row icon={Info} label="How SmartBuy works" onPress={() => router.push('/about')} />
         <Row icon={Store} label="The stores" note="Branches, price promise, contacts" onPress={() => router.push('/stores')} />
-        <Row icon={CreditCard} label="Lost or damaged card" onPress={() => router.push({ pathname: '/help', params: { q: 'lost' } })} />
+        <Row icon={CreditCard} label="Lost or stolen card" onPress={() => router.push('/lost')} />
         <Row icon={CircleHelp} label="Help" onPress={() => router.push('/help')} />
       </Block>
       <Block style={{ borderRadius: radius.card, padding: space.xs }}>
         <Row icon={User} label="Your details" note="Name, number and what you buy" onPress={() => router.push('/details')} />
+        <Row icon={Settings} label="Settings" note="Alerts, text size, payday, your data" onPress={() => router.push('/settings')} />
         {install ? <Row icon={Smartphone} label="Add to home screen" onPress={install} /> : null}
         <Row icon={LogOut} label="Sign out" onPress={signOut} />
       </Block>

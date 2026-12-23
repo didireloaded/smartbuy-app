@@ -1,17 +1,17 @@
 import { Image } from 'expo-image';
 import { dayName } from '@/data/calendar';
 import { router } from 'expo-router';
-import { ChevronRight, History, Maximize2 } from '@/ui/icons';
+import { Target, ChevronRight, History, Maximize2 } from '@/ui/icons';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { money, STAMPS, stampCards } from '@/data/catalogue';
+import { rand, money, STAMPS, stampCards } from '@/data/catalogue';
 import { levelFor } from '@/data/loyalty';
 import { stampsOn } from '@/data/offers';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
 import { EntryRow } from '@/ui/entry';
-import { Dark, Block, Button, Empty, Failed, Figure, Meter, Note, Pills, pts, Round, s, T, TabTitle, Tag, Tap, Waiting } from '@/ui/kit';
+import { Dark, Block, Button, Empty, Failed, Figure, Meter, Note, Pills, pts, Round, Row, s, T, TabTitle, Tag, Tap, Waiting } from '@/ui/kit';
 import { Swap } from '@/ui/motion';
 import { Page } from '@/ui/page';
 import { OfferList } from '@/ui/offer-list';
@@ -19,7 +19,7 @@ import { Barcode, CardBack } from '@/ui/ticket';
 
 const VIEWS = [['card', 'Card'], ['offers', 'Offers'], ['log', 'Activity']] as const;
 export default function CardScreen() {
-  const { balance, points, preview, lifetime, me, fresh, used } = useStore(), [view, setView] = useState<(typeof VIEWS)[number][0]>('card'), known = preview !== 'loading' && preview !== 'error', lv = levelFor(lifetime);
+  const { balance, points, preview, lifetime, me, fresh, used, aim } = useStore(), [view, setView] = useState<(typeof VIEWS)[number][0]>('card'), known = preview !== 'loading' && preview !== 'error', lv = levelFor(lifetime);
   const have = stampsOn(stampCards[0], used, fresh), R = 42, LEN = 2 * Math.PI * R;
   return (
     <Page dark tab gap={space.s}>
@@ -50,6 +50,10 @@ export default function CardScreen() {
               <ChevronRight size={18} strokeWidth={1.75} color={color.mist} />
             </Block>
           </Tap>
+          {aim ? <Tap onPress={() => router.push('/aim')} accessibilityLabel={`Saving for ${aim.name}, ${money(balance)} of ${rand(aim.cents)}`}><Block style={{ padding: space.edge, gap: space.m, borderRadius: radius.card }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s }}><T size="title" strong style={{ flex: 1 }}>{aim.name}</T><T style={s.num}>{rand(aim.cents)}</T></View>
+            <Meter part={balance / aim.cents} label={`${money(balance)} of ${rand(aim.cents)}`} /><T soft>{balance >= aim.cents ? 'You have enough points. Enjoy it.' : `${money(aim.cents - balance)} to go`}</T>
+          </Block></Tap> : <Block><Row icon={Target} label="Save up for something" note="Keep your points for a braai or a big shop" onPress={() => router.push('/aim')} /></Block>}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
             <Three name="Earned" value={money(points.earned)} note="Use by 31 May" />{points.bonus ? <Three name="Bonus" value={money(points.bonus)} note={`Use by ${dayName(points.bonusEnds ?? points.on)}`} /> : null}<Three name="Bought" value={money(points.bought)} note="No end date" /><Three name="Coming" value={money(points.pending)} note={points.pending ? dayName(points.arrives) : 'Nothing yet'} hot={!!points.pending} />
           </View>

@@ -12,7 +12,7 @@ let html = readFileSync(join(dist, 'index.html'), 'utf8');
 const start = `<script>
       if ('serviceWorker' in navigator) window.addEventListener('load', function () {
         navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
-          var c = navigator.connection; if (c && c.saveData) return;
+          var c = navigator.connection; if (c && c.saveData || localStorage.getItem('smartbuy:light') === 'true') return;
           (window.requestIdleCallback || function (f) { setTimeout(f, 4000); })(function () { r.active && r.active.postMessage('rest'); });
         }).catch(function () {});
       });

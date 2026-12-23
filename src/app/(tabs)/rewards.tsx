@@ -1,12 +1,11 @@
 import { Image } from 'expo-image';
-import { dayName, monthName, thisMonth } from '@/data/calendar';
+import { dayName, lastDay, monthName, thisMonth } from '@/data/calendar';
 import { router, useIsFocused } from 'expo-router';
-import { ChevronRight, CircleHelp, Lock } from '@/ui/icons';
+import { Check, ChevronRight, CircleHelp, Lock } from '@/ui/icons';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { group, money, STAMPS, stampCards } from '@/data/catalogue';
+import { group, money } from '@/data/catalogue';
 import { art, badges, levelFor, LEVELS, missions, type Goal } from '@/data/loyalty';
 import { inMonth, saved } from '@/data/slips';
-import { stampsOn } from '@/data/offers';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
 import { LevelRing } from '@/ui/charts';
@@ -17,7 +16,7 @@ import { Suri } from '@/ui/suri';
 
 const go = (g: Goal) => (g.id === 'hearts' ? router.navigate('/specials') : router.push('/scan'));
 export default function Rewards() {
-  const { lifetime, points, slips, savedNow, savedMost, budget, preview, fresh, used } = useStore(), ready = stampCards.some((c) => stampsOn(c, used, fresh) >= STAMPS), { width } = useWindowDimensions(), size = Math.min(width - 48, 330), here = useIsFocused(), month = monthName(thisMonth());
+  const { lifetime, points, slips, savedNow, savedMost, budget, preview, medals } = useStore(), { width } = useWindowDimensions(), size = Math.min(width - 48, 330), here = useIsFocused(), month = monthName(thisMonth());
   const lv = levelFor(lifetime), all = missions(slips, savedNow), open = all.filter((m) => m.have < m.need), now = open[0], rest = all.filter((m) => m !== now), got = badges(slips, savedMost, budget, lifetime).flatMap((g) => g.items).sort((a, b) => +(b.have >= b.need) - +(a.have >= a.need));
   const off = saved(inMonth(slips, thisMonth()));
   return (
@@ -43,7 +42,8 @@ export default function Rewards() {
         </Tap>
 
         <View style={{ gap: space.s }}>
-          <Section title={`${month} missions`} />
+          <Section title={`${month} medal`} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.xs, marginTop: -space.s, marginBottom: space.xs }}><View style={{ flexDirection: 'row', gap: space.xs }}>{all.map((m) => <View key={m.id} style={[b.dot, { backgroundColor: m.have >= m.need ? color.red : color.coal2 }]}>{m.have >= m.need ? <Check size={14} strokeWidth={3} color={color.white} /> : null}</View>)}</View><T soft style={{ flex: 1 }}>{medals.includes(thisMonth()) ? 'Yours to keep' : `Finish all three by ${dayName(lastDay(thisMonth()))}`}</T></View>
           {now ? (
             <View style={b.mission}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><View style={{ flex: 1 }}><T size="title" strong tint={color.white}>{now.name}</T><T tint={color.white}>{now.what}</T></View><Image source={now.art} contentFit="contain" style={{ width: 92, height: 92 }} accessible={false} /></View>
@@ -59,7 +59,7 @@ export default function Rewards() {
         <View style={{ gap: space.s }}><Section title="Your badges" all={`All ${got.length}`} onAll={() => router.push('/badges')} /><View style={{ flexDirection: 'row', gap: space.s }}>{got.slice(0, 3).map((g) => <Badge key={g.id} g={g} />)}</View></View>
 
         <View style={{ flexDirection: 'row', gap: space.s }}>
-          <Tap onPress={() => router.push('/stamps')} accessibilityLabel="Stamp cards" style={[b.half, { backgroundColor: color.coal }]}><Image source={art.gift} contentFit="contain" style={{ width: 84, height: 84 }} accessible={false} /><View><T size="title" strong tint={color.white}>Stamp cards</T><T tint={color.mist}>{fresh ? 'None started' : ready ? 'One free item ready' : `${Math.max(...stampCards.map((c) => stampsOn(c, used, fresh)))} of ${STAMPS} stamps`}</T></View></Tap>
+          <Tap onPress={() => router.push('/badges')} accessibilityLabel={`${medals.length} month medals`} style={[b.half, { backgroundColor: color.coal }]}><Image source={art.star} contentFit="contain" style={{ width: 84, height: 84 }} accessible={false} /><View><T size="title" strong tint={color.white}>{medals.length ? `${medals.length} ${medals.length === 1 ? 'medal' : 'medals'}` : 'No medals yet'}</T><T tint={color.mist}>One for each full month</T></View></Tap>
           <Tap onPress={() => router.navigate('/spending')} accessibilityLabel={`Saved on specials in ${month}, ${money(off)}`} style={[b.half, { backgroundColor: color.blush }]}><Image source={art.trophy} contentFit="contain" style={{ width: 84, height: 84 }} accessible={false} /><View><Figure cents={off} size="title" tint={color.text} /><T tint={color.text}>saved in {month}</T></View></Tap>
         </View>
       </>}
@@ -69,5 +69,6 @@ export default function Rewards() {
 const b = StyleSheet.create({
   next: { width: 76, height: 76, borderRadius: 38, backgroundColor: color.blush, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   mission: { backgroundColor: color.red, borderRadius: radius.card, borderCurve: 'continuous', padding: space.edge, gap: space.m },
+  dot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   half: { flex: 1, minHeight: 184, borderRadius: radius.card, borderCurve: 'continuous', padding: space.l, justifyContent: 'space-between' },
 });

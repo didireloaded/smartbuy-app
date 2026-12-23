@@ -10,7 +10,7 @@ import { groupsOf, SearchBar } from '@/ui/branches';
 import { Page } from '@/ui/page';
 /** Pick the branch you use, or look through one brand's branches when `brand` is set. */
 export default function YourBranch() {
-  const { brand } = useLocalSearchParams<{ brand?: string }>(), look = brands.find((x) => x.id === brand), { home, setHome } = useStore(), [q, setQ] = useState(''), groups = groupsOf(q, look);
+  const { brand } = useLocalSearchParams<{ brand?: string }>(), look = brands.find((x) => x.id === brand), { mine: home, setHome } = useStore(), [q, setQ] = useState(''), groups = groupsOf(q, look);
   const choose = (name: string | null) => { tapFeel(); setHome(name); goBack(); };
   const more = (name: string) => router.push({ pathname: '/branch/[name]', params: { name } });
   const row = (name: string | null, title: string, note: string) => { const on = home === name; return look && name ? (

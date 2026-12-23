@@ -1,3 +1,5 @@
+import { use } from 'react';
+import { Look } from '@/ui/look';
 import { alsoAt } from '@/data/branches';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -17,7 +19,7 @@ import { Block, Button, Dot, doneFeel, Empty, Failed, Figure, goBack, HeartButto
 
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>(), p = product(id), { home, shop, preview, hearts, heart, slips, me, used } = useStore();
-  const { width, height } = useWindowDimensions(), { top, bottom } = useSafeAreaInsets(), still = useReducedMotion(), HERO = Math.min(width, height * 0.44);
+  const { width, height } = useWindowDimensions(), { top, bottom } = useSafeAreaInsets(), still = useReducedMotion(), { light } = use(Look), HERO = Math.min(width, height * 0.44);
   const ref = useAnimatedRef<Animated.ScrollView>(), y = useScrollOffset(ref);
   // The photo sinks behind the sheet as it scrolls, and grows when pulled down.
   const hero = useAnimatedStyle(() => ({ transform: still ? [] : [{ translateY: interpolate(y.get(), [0, HERO], [0, HERO * 0.4], Extrapolation.CLAMP) }, { scale: interpolate(y.get(), [-HERO, 0], [1.5, 1], Extrapolation.CLAMP) }] }));
@@ -31,7 +33,7 @@ export default function ProductScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: color.page }}>
       <Animated.ScrollView ref={ref} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
-        <View style={{ height: HERO + top, backgroundColor: color.tile }}><Animated.View style={[{ flex: 1, paddingTop: top + space.xxl, paddingBottom: space.xxl }, hero]}>{known ? <Image source={large[p.id]} contentFit="contain" transition={150} accessible={false} style={{ flex: 1 }} /> : null}</Animated.View></View>
+        <View style={{ height: HERO + top, backgroundColor: color.tile }}><Animated.View style={[{ flex: 1, paddingTop: top + space.xxl, paddingBottom: space.xxl }, hero]}>{known && !light ? <Image source={large[p.id]} contentFit="contain" transition={150} accessible={false} style={{ flex: 1 }} /> : null}</Animated.View></View>
         <View style={d.sheet}>
           {preview === 'loading' ? <Waiting rows /> : preview === 'error' ? <Failed what="This special" /> : <>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: space.xs }}><View style={{ flex: 1 }}><T size="large" strong accessibilityRole="header">{p.name}</T><T size="title" soft>{p.size}</T></View><Tag back={color.rose}>{daysLeftText()}</Tag></View>

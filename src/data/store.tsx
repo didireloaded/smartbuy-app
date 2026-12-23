@@ -3,9 +3,9 @@ import { createContext, use, useEffect, useRef, useState, type ReactNode } from 
 import { AppState } from 'react-native';
 import type { ProductId } from './catalogue';
 import { branchOf } from './branches';
-import { levelFor } from './loyalty';
-import { NO_LIST, without, type Extra, type List } from './list';
-import { START_DAY, thisMonth, today } from './calendar';
+import { levelFor, missions } from './loyalty';
+import { MOST, NO_LIST, without, type Extra, type List } from './list';
+import { specialsEnd, START_DAY, thisMonth, today } from './calendar';
 import { accountOf, newCard, NOBODY, START, suggested, type Me } from './member';
 import { online, onNetwork } from './network';
 import { arrivedSince, coming, lifetime, memberPoints, noPoints, settle, upgraded, type Points } from './points';
@@ -15,23 +15,43 @@ import { scannedKey, slipsWith, type OwnSlip, type Slip } from './slips';
 export type Preview = 'normal' | 'loading' | 'offline' | 'error' | 'new';
 export type { Entry } from './points';
 /** `seen` is the level the member has been shown, and `told` the day up to which arriving points have been. `linked` is the day the card was linked. The history it brings along runs up to that day. */
-type Saved = { me: Me; home: string | null; hearts: ProductId[]; scanned: string[]; budget: number; hidden: boolean; own: OwnSlip[]; points: Points; linked: string; seen: number; told: string; list: List; wish: Wish; used: Used[] };
+type Saved = { me: Me; home: string | null; hearts: ProductId[]; scanned: string[]; budget: number; hidden: boolean; own: OwnSlip[]; points: Points; linked: string; seen: number; told: string; list: List; wish: Wish; used: Used[];
+  /** Another branch for one day. */ away: { name: string; day: string } | null; /** What the points are being kept for. */ aim: Aim | null; /** Slips kept for a return, and the last day. */ keep: Record<string, string>;
+  /** Months with every mission done. */ medals: string[]; /** Specials that ever had a heart, and the round they last had it in. */ watch: Partial<Record<ProductId, string>>; prefs: Prefs };
+export type Aim = { name: string; cents: number };
+export type Prefs = { large: boolean; light: boolean; payday: number; mute: Topic[] };
+/** The kinds of alert that can be turned off. */
+export type Topic = 'budget' | 'specials' | 'points' | 'slips';
 /** Specials saved this month, and the most saved at once. Finishing a shop clears the hearts, and shouldn't undo a mission or badge. */
 type Wish = { month: string; ids: ProductId[]; most: number };
 /** The answers so far, and the step to come back to. The password is never part of it. */
 export type Draft = Me & { step: number; home: string | null; budget: number | null };
 
-const EMPTY: Saved = { me: NOBODY, home: null, hearts: [], scanned: [], budget: START, hidden: false, own: [], points: noPoints(START_DAY), linked: START_DAY, seen: 0, told: '', list: NO_LIST, wish: { month: '', ids: [], most: 0 }, used: [] };
+const EMPTY: Saved = { me: NOBODY, home: null, hearts: [], scanned: [], budget: START, hidden: false, own: [], points: noPoints(START_DAY), linked: START_DAY, seen: 0, told: '', list: NO_LIST, wish: { month: '', ids: [], most: 0 }, used: [], away: null, aim: null, keep: {}, medals: [], watch: {}, prefs: { large: false, light: false, payday: 0, mute: [] } };
 const levelOf = (p: Points) => levelFor(lifetime(p)).n;
 /** An account as it should be today: older ones brought to the current shape, and the points moved on. */
-const current = (s: Partial<Saved>): Saved => { const all = { ...EMPTY, ...s }, points = upgraded(all.points, today()); return { ...all, me: { ...NOBODY, ...all.me }, seen: all.seen || levelOf(points), told: all.told || points.on, points: settle(points, today()) }; };
+const current = (s: Partial<Saved>): Saved => { const all = { ...EMPTY, ...s }, points = upgraded(all.points, today()); return { ...all, prefs: { ...EMPTY.prefs, ...all.prefs }, me: { ...NOBODY, ...all.me }, seen: all.seen || levelOf(points), told: all.told || points.on, points: settle(points, today()) }; };
+const savedThisMonth = (s: Saved) => new Set([...s.hearts, ...(s.wish.month === thisMonth() ? s.wish.ids : [])]).size;
+const slipsOf = (s: Saved) => slipsWith(s.scanned, s.own, s.me.joined === 'new' ? null : s.linked);
+/** The month's medal, given the moment its last mission is done, and never taken back. */
+const award = (s: Saved): Saved => (!s.medals.includes(thisMonth()) && missions(slipsOf(s), savedThisMonth(s)).every((m) => m.have >= m.need) ? { ...s, medals: [...s.medals, thisMonth()] } : s);
 // Joining used to have nine steps. A sign-up left half done then goes on at the same question.
 const NOW_AT: Record<number, number> = { 3: 2, 4: 3, 5: 4, 6: 5, 8: 9, 9: 10 };
 export const BLANK: Draft = { ...NOBODY, step: 1, home: null, budget: null };
 // One entry per account, so two people can use the same phone. BEFORE is where the app kept things before it had accounts.
-const WHO = 'smartbuy:who', DRAFT = 'smartbuy:draft', INTRO = 'smartbuy:intro', BEFORE = 'smartbuy-concept', at = (email: string) => `smartbuy:member:${email}`;
+const LIGHT = 'smartbuy:light', WHO = 'smartbuy:who', DRAFT = 'smartbuy:draft', INTRO = 'smartbuy:intro', BEFORE = 'smartbuy-concept', at = (email: string) => `smartbuy:member:${email}`;
 const get = async <V,>(key: string): Promise<V | null> => { try { const raw = await AsyncStorage.getItem(key); return raw ? (JSON.parse(raw) as V) : null; } catch { return null; } };
 const put = (key: string, value: unknown) => { AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {}); };
+
+/** A copy can come from anywhere, so its shape is checked before it is trusted. */
+function readCopy(text: string): Saved | null {
+  try {
+    const f = JSON.parse(text) as { app?: string; saved?: Partial<Saved> }, s = f.saved, list = (v: unknown) => v === undefined || Array.isArray(v), plain = (v: unknown) => v === undefined || (typeof v === 'object' && v !== null && !Array.isArray(v));
+    if (f.app !== 'smartbuy' || !s || !plain(s.me) || !s.me?.email || typeof s.me.email !== 'string' || typeof s.me.first !== 'string' || typeof s.me.card !== 'string') return null;
+    if (![s.hearts, s.scanned, s.own, s.used, s.medals].every(list) || ![s.points, s.list, s.wish, s.keep, s.watch, s.prefs].every(plain) || typeof s.budget !== 'number' || typeof s.points?.on !== 'string' || !s.points.by || !Array.isArray(s.points.log) || !Array.isArray(s.list?.extras)) return null;
+    current(s as Saved); return s as Saved;
+  } catch { return null; }
+}
 
 function useValue() {
   const [ready, setReady] = useState(false), [who, setWho] = useState<string | null>(null), [saved, setSaved] = useState(EMPTY), [draft, setDraftOnly] = useState(BLANK), [met, setMet] = useState(true);
@@ -54,6 +74,7 @@ function useValue() {
   }, []);
   useEffect(() => { if (loaded.current && who) put(at(who), saved); }, [saved, who]);
 
+  const away = saved.away?.day === today() ? saved.away.name : null, home = away ?? saved.home;
   const fresh = saved.me.joined === 'new' || preview === 'new', kept = preview === 'new' ? noPoints(today()) : saved.points, next = coming(kept)[0];
   // `pending` is the next amount to arrive, and `arrives` its day.
   const points = { ...kept, pending: next?.cents ?? 0, arrives: next?.date ?? '' };
@@ -64,12 +85,19 @@ function useValue() {
     ready, met,
     /** The opening has played. It is for the first time only. */
     meet: () => { setMet(true); put(INTRO, true); },
-    ...saved, points, draft, setDraft, fresh, balance: points.earned + points.bonus + points.bought,
+    ...saved, points, draft,
+    /** The branch that counts today, and the one that is really theirs. */
+    home, mine: saved.home, away,
+    setAway: (name: string | null) => setSaved((s) => ({ ...s, away: name && name !== s.home ? { name, day: today() } : null })),
+    setAim: (aim: Aim | null) => setSaved((s) => ({ ...s, aim })),
+    setKeep: (id: string, by: string | null) => setSaved((s) => { const { [id]: _, ...rest } = s.keep; return { ...s, keep: by ? { ...rest, [id]: by } : rest }; }),
+    setPrefs: (patch: Partial<Prefs>) => { if (patch.light !== undefined) put(LIGHT, patch.light); setSaved((s) => ({ ...s, prefs: { ...s.prefs, ...patch } })); },
+    setDraft, fresh, balance: points.earned + points.bonus + points.bought,
     /** Without a connection the pages say so by themselves. */
     preview: preview === 'normal' && !net ? 'offline' as const : preview,
     member: who !== null,
     /** The kind of store the member's branch is. It decides which specials apply. */
-    shop: branchOf(saved.home)?.kind ?? null,
+    shop: branchOf(home)?.kind ?? null,
     /** Points earned over time. It sets the level and never goes down. */
     lifetime: lifetime(kept),
     /** Points became usable that the member hasn't been shown. Home opens /arrived for them once. */
@@ -93,9 +121,9 @@ function useValue() {
       enter(me.email, { ...EMPTY, hearts: before?.hearts ?? [], own: before?.own ?? [], ...was, me: { ...me, card: me.card || newCard() }, home, budget: budget ?? suggested(me.house), ...linkedPoints });
     },
     update: (patch: Partial<Me>) => setSaved((s) => ({ ...s, me: { ...s.me, ...patch } })),
-    setHome: (home: string | null) => setSaved((s) => ({ ...s, home })),
-    addSlip: (slip: Slip) => setSaved((s) => (s.scanned.some((x) => x.split('@')[0] === slip.id) ? s : { ...s, scanned: [...s.scanned, scannedKey(slip)] })),
-    addOwn: (slip: OwnSlip) => setSaved((s) => (s.own.some((o) => o.id === slip.id) ? s : { ...s, own: [...s.own, slip] })),
+    setHome: (home: string | null) => setSaved((s) => ({ ...s, home, away: null })),
+    addSlip: (slip: Slip) => setSaved((s) => (s.scanned.some((x) => x.split('@')[0] === slip.id) ? s : award({ ...s, scanned: [...s.scanned, scannedKey(slip)] }))),
+    addOwn: (slip: OwnSlip) => setSaved((s) => (s.own.some((o) => o.id === slip.id) ? s : award({ ...s, own: [...s.own, slip] }))),
     removeOwn: (id: string) => setSaved((s) => ({ ...s, own: s.own.filter((o) => o.id !== id) })),
     setBudget: (budget: number) => setSaved((s) => ({ ...s, budget: Math.min(1000000, Math.max(5000, budget)) })),
     /** Handed in at the till, or not after all. */
@@ -103,11 +131,11 @@ function useValue() {
     undoUsed: (key: string) => setSaved((s) => { const i = s.used.map((u) => u.key).lastIndexOf(key); return i < 0 ? s : { ...s, used: s.used.filter((_, k) => k !== i) }; }),
     hide: () => setSaved((s) => ({ ...s, hidden: !s.hidden })),
     /** What the missions and badges count. */
-    savedNow: new Set([...saved.hearts, ...(saved.wish.month === thisMonth() ? saved.wish.ids : [])]).size, savedMost: Math.max(saved.wish.most, saved.hearts.length),
+    savedNow: savedThisMonth(saved), savedMost: Math.max(saved.wish.most, saved.hearts.length),
     heart: (id: ProductId) => setSaved((s) => {
       if (s.hearts.includes(id)) return { ...s, hearts: s.hearts.filter((x) => x !== id), list: without(s.list, [id]) };
       const month = thisMonth(), ids = s.wish.month === month ? s.wish.ids : [];
-      return { ...s, hearts: [...s.hearts, id], wish: { month, ids: ids.includes(id) ? ids : [...ids, id], most: Math.max(s.wish.most, s.hearts.length + 1) } };
+      return award({ ...s, hearts: [...s.hearts, id], watch: { ...s.watch, [id]: specialsEnd() }, wish: { month, ids: ids.includes(id) ? ids : [...ids, id], most: Math.max(s.wish.most, s.hearts.length + 1) } });
     }),
     tick: (id: string) => setSaved((s) => ({ ...s, list: { ...s.list, got: s.list.got.includes(id) ? s.list.got.filter((x) => x !== id) : [...s.list.got, id] } })),
     setQty: (id: string, n: number) => setSaved((s) => ({ ...s, list: { ...s.list, qty: { ...s.list.qty, [id]: Math.min(99, Math.max(1, n)) } } })),
@@ -116,6 +144,24 @@ function useValue() {
       const same = s.list.extras.find((x) => x.name.toLowerCase() === e.name.toLowerCase()), id = same?.id ?? `own-${Date.now()}-${s.list.extras.length}`;
       return { ...s, list: { got: s.list.got.filter((x) => x !== id), extras: same ? s.list.extras : [...s.list.extras, { ...e, id }], qty: { ...s.list.qty, [id]: Math.min(99, (same ? s.list.qty[id] ?? 1 : 0) + qty) } } };
     }),
+    /** Several things at once: a usual shop, a braai, a list someone sent. What is already there keeps the larger number. */
+    addMany: (things: { id?: ProductId; name: string; aisle: Extra['aisle']; qty: number }[]) => setSaved((s) => {
+      const hearts = [...s.hearts], extras = [...s.list.extras], qty = { ...s.list.qty }, got = new Set(s.list.got), watch = { ...s.watch };
+      things.forEach((t, i) => {
+        let id: string | undefined = t.id;
+        if (t.id) { if (!hearts.includes(t.id)) hearts.push(t.id); watch[t.id] = specialsEnd(); }
+        else { const same = extras.find((x) => x.name.toLowerCase() === t.name.toLowerCase()); id = same?.id; if (!same && extras.length < MOST) { id = `own-${Date.now()}-${extras.length}-${i}`; extras.push({ id, name: t.name, aisle: t.aisle }); } }
+        if (id) { got.delete(id); const n = Math.min(99, Math.max(t.qty, qty[id] ?? 1)); if (n > 1) qty[id] = n; }
+      });
+      const month = thisMonth(), ids = [...new Set([...(s.wish.month === month ? s.wish.ids : []), ...hearts])];
+      return award({ ...s, hearts, watch, list: { extras, qty, got: [...got] }, wish: { month, ids, most: Math.max(s.wish.most, hearts.length) } });
+    }),
+    /** Everything this phone keeps about the member, to save somewhere safe. */
+    copy: () => JSON.stringify({ app: 'smartbuy', version: 1, saved }),
+    /** Puts a saved copy back, and signs in to its account. False when the file is something else. */
+    restore: (text: string) => { const s = readCopy(text); if (!s) return false; enter(accountOf(s.me.email), current(s)); return true; },
+    /** Takes the account and everything in it off this phone. */
+    erase: async () => { const id = who; setWho(null); setSaved(EMPTY); setPreview('normal'); setDraftOnly(BLANK); await Promise.all([WHO, DRAFT, LIGHT, ...(id ? [at(id)] : [])].map((k) => AsyncStorage.removeItem(k).catch(() => {}))); },
     drop: (ids: string[]) => { setDropped({ hearts: saved.hearts, list: saved.list }); setSaved((s) => ({ ...s, hearts: s.hearts.filter((x) => !ids.includes(x)), list: without(s.list, ids) })); },
     undoDrop: () => { if (dropped) setSaved((s) => ({ ...s, hearts: [...new Set([...dropped.hearts, ...s.hearts])], list: { extras: [...dropped.list.extras, ...s.list.extras.filter((e) => !dropped.list.extras.some((d) => d.id === e.id))], got: [...new Set([...dropped.list.got, ...s.list.got])], qty: { ...dropped.list.qty, ...s.list.qty } } })); setDropped(null); },
     setPreview,

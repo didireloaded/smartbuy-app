@@ -1,5 +1,5 @@
 import { alsoAt, branchOf, takesPoints } from './branches';
-import { specialsEnd } from './calendar';
+import { specialsEnd, thisMonth } from './calendar';
 import { offers, product, STAMPS, stampCards, type ProductId } from './catalogue';
 export type Offer = (typeof offers)[number];
 export type StampCard = (typeof stampCards)[number];
@@ -7,6 +7,9 @@ export type StampCard = (typeof stampCards)[number];
 export type Used = { key: string; on: string };
 /** An offer can be used once in each round of offers, so the key holds the day the round ends. */
 export const offerKey = (id: string) => `${id}@${specialsEnd()}`;
+/** One treat a year, in the member's birthday month. */
+export const birthdayKey = () => `birthday@${thisMonth().slice(0, 4)}`;
+export const birthdayNow = (birth: number) => !!birth && birth === +thisMonth().slice(5);
 export const stampKey = (card: string) => `stamps:${card}`;
 /** The day it was used, or nothing. */
 export const usedOn = (used: Used[], id: string) => used.find((u) => u.key === offerKey(id))?.on ?? '';

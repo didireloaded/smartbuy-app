@@ -2,7 +2,9 @@ import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { LEVELS } from '@/data/loyalty';
+import { color } from '@/theme';
 import { Tap, tapFeel } from '@/ui/kit';
 
 /** One pose: sideways and up as a part of Suri's height, lean in degrees, width, height, and a turn on the spot. */
@@ -32,15 +34,20 @@ const MOVES: [number, Pose[]][] = [
   [1500, [[0, 0, 13, 1, 0.94], [0, 0, 13, 1, 0.94], [0, 0, 0, 0.98, 1.03]]],                            // Royalty: bows
   [1700, [DIP, [0, 0.14, 0, 1, 1, 180], [0, 0, 0, 1.06, 0.92, 360], [0, 0, 12, 1, 1, 360], [0, 0, 12, 1, 1, 360]]], // Legend: jumps, spins and bows
 ];
+/** Not a level's own move: how the month is going. */
+const MOODS: Record<'happy' | 'worried', [number, Pose[]]> = {
+  happy: [1100, [...hop(0.1, -5), ...hop(0.1, 5)]],
+  worried: [1500, [[-0.015, 0, -6, 1.01, 0.95], [0.015, 0, 4, 1.01, 0.95], [-0.015, 0, -6, 1.01, 0.95], [0.015, 0, 4, 1.01, 0.95]]],
+};
 const frame = ([x, y, lean = 0, w = 1, h = 1, turn = 0]: Pose, size: number) => ({ transform: [{ perspective: 900 }, { translateX: x * size }, { translateY: -y * size }, { rotate: `${lean}deg` }, { rotateY: `${turn}deg` }, { scaleX: w }, { scaleY: h }] });
 /** Suri in the outfit of level `n`, doing that level's own move: once when shown, and again on every tap. `wait` holds the first one back, and `on` is false while the page is hidden. */
-export function Suri({ n, size, wait = 350, tap = true, on = true, style }: { n: number; size: number; wait?: number; tap?: boolean; on?: boolean; style?: StyleProp<ViewStyle> }) {
-  const still = useReducedMotion(), [go, setGo] = useState(0), [ms, poses] = MOVES[n - 1], level = LEVELS[n - 1];
+export function Suri({ n, size, wait = 350, tap = true, on = true, mood, style }: { mood?: 'happy' | 'worried'; n: number; size: number; wait?: number; tap?: boolean; on?: boolean; style?: StyleProp<ViewStyle> }) {
+  const still = useReducedMotion(), [go, setGo] = useState(0), [ms, poses] = mood ? MOODS[mood] : MOVES[n - 1], level = LEVELS[n - 1];
   useEffect(() => { if (still || !on) return; const t = setTimeout(() => setGo((g) => g || 1), wait); return () => clearTimeout(t); }, [still, wait, n, on]);
   // Taken off when it ends, because a browser plays it again each time a hidden page comes back.
   useEffect(() => { if (!go) return; const t = setTimeout(() => setGo(0), ms + 60); return () => clearTimeout(t); }, [go, ms]);
   const all = [REST, ...poses, REST], last = poses.at(-1)?.[5] ? 360 : 0;
   const keys = Object.fromEntries(all.map((p, i) => [`${Math.round((i / (all.length - 1)) * 1000) / 10}%`, frame(i === all.length - 1 && last ? [0, 0, 0, 1, 1, last] : p, size)]));
-  const body = <Animated.View key={go} style={[{ width: size, height: size, transformOrigin: '50% 92%' }, go ? { animationName: keys, animationDuration: ms, animationTimingFunction: cubicBezier(0.45, 0, 0.3, 1) } : null]}><Image source={level.suri} contentFit="contain" style={{ width: size, height: size }} accessible={false} /></Animated.View>;
-  return tap && !still ? <Tap onPress={() => { tapFeel(); setGo((g) => g + 1); }} accessibilityLabel={`Suri, ${level.name}. Play the move`} style={style}>{body}</Tap> : <View style={style}>{body}</View>;
+  const body = <Animated.View key={go} style={[{ width: size, height: size, transformOrigin: '50% 92%' }, go ? { animationName: keys, animationDuration: ms, animationTimingFunction: cubicBezier(0.45, 0, 0.3, 1) } : null]}><Image source={level.suri} contentFit="contain" style={{ width: size, height: size }} accessible={false} />{mood === 'worried' ? <Svg width={size * 0.13} height={size * 0.18} viewBox="0 0 13 18" style={{ position: 'absolute', top: size * 0.12, right: size * 0.16 }}><Path d="M6.5 0C9 5 13 8 13 12a6.5 6 0 0 1-13 0C0 8 4 5 6.5 0Z" fill={color.white} /></Svg> : null}</Animated.View>;
+  return tap && !still ? <Tap onPress={() => { tapFeel(); setGo((g) => g + 1); }} accessibilityLabel={`Suri, ${mood ?? level.name}. Play the move`} style={style}>{body}</Tap> : <View style={style}>{body}</View>;
 }
