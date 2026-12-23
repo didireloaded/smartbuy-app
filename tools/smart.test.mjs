@@ -32,6 +32,20 @@ test('answers match the slips', () => {
   assert.match(ask('When did I last buy coffee?').title, /19 December/); assert.match(ask('what did I pay for rice last time').text, /N\$46\.99/); assert.match(ask('when did I buy caviar').title, /No caviar/);
   assert.match(ask('How many points do I have?').title, /146\.20/); assert.match(ask('how much budget is left').title, /left for December/);
 });
+test('the price of one thing, bought before or only on special', () => {
+  for (const q of ['How much is bread?', 'how much was bread', 'What is the price of bread?', 'What does bread cost?', 'How much was bread last time?', 'is bread cheaper now']) { const a = ask(q); assert.match(a.title, /^N\$\d+\.\d\d last time$/, q); assert.match(a.text, /^Farm loaf, 19 December at .+\. On special now for N\$21\.99\.$/, q); assert.ok(a.rows.length > 1, q); }
+  assert.match(ask('How much was coffee?').title, /^N\$89\.99 last time$/);
+  assert.equal(ask('Is bread on special?').title, 'N$21.99 on special'); assert.match(ask('Is bread on special?').text, /^Farm loaf, 800 g, until 6 January\. You paid N\$\d+\.\d\d last time\.$/);
+  assert.equal(ask('Is bread on special?', { here: () => false }).title, 'Not on special now'); assert.doesNotMatch(ask('How much is bread?', { here: () => false }).text, /special/);
+  assert.deepEqual([ask('How much is coffee?', { slips: [] }).title, ask('How much is coffee?', { slips: [] }).text], ['N$89.99 on special', 'Coffee beans, 250 g, until 6 January.']);
+  assert.match(ask('How much is caviar?').title, /^No caviar/); assert.match(ask('How much is caviar?', { slips: [] }).title, /no slips/);
+  // With a month in it, the question is about what was spent.
+  assert.match(ask('how much was meat last month').title, /on butchery$/); assert.match(ask('What went up in price?').title, /cost more/);
+});
+test('the last shop', () => {
+  for (const q of ['How much was my last shop?', 'What did my last shop cost?', 'Where did I shop last?', 'When was my last shop?', 'show my latest slip']) { const a = ask(q); assert.ok(a.title.startsWith(`${money(total(slips[0]))} at `), `${q} ${a.title}`); assert.equal(a.rows.length, slips[0].lines.length, q); }
+  assert.match(ask('How much was my last shop?', { slips: [] }).title, /no slips/); assert.equal(ask('How much did I spend at the shops last month?').title, ask('how much did i spend in november').title);
+});
 test('plans stay inside the amount', () => {
   for (const n of [50, 200, 500, 800, 5000]) { const a = ask(`Plan groceries for N$${n}`); if (a.add) assert.ok(a.add.reduce((k, x) => k + x.price * x.qty, 0) <= n * 100, `${n}`); assert.equal(new Set(a.add?.map((x) => x.id)).size, a.add?.length ?? 0); }
   assert.match(ask('plan groceries for N$5').title, /less than anything/); assert.ok(ask('What can I buy for N$1,000 this week?').add.length > 3);

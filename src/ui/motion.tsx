@@ -21,11 +21,6 @@ export const useFill = (from: object) => {
   const on = useOnce(900);
   return !on ? null : { animationName: { from: { transform: [from] } }, animationDuration: 600, animationDelay: 120, animationTimingFunction: OUT, animationFillMode: 'backwards' } as const;
 };
-/** One part of a page that comes up into place, a little after the part above it. */
-export const Rise = ({ i, children, style }: { i: number; children: ReactNode; style?: StyleProp<ViewStyle> }) => {
-  const on = useOnce(600 + i * 50);
-  return <Animated.View style={[style, !on ? null : { animationName: { from: { opacity: 0, transform: [{ translateY: 18 }] } }, animationDuration: 380, animationDelay: i * 50, animationTimingFunction: OUT, animationFillMode: 'backwards' }]}>{children}</Animated.View>;
-};
 const SETTLE = ZoomIn.duration(320).easing(Easing.bezier(0.23, 1, 0.32, 1)).withInitialValues({ transform: [{ scale: 0.9 }] });
 /** The picture on a "done" page settles into place. Only for something the member just finished. */
 export const Land = ({ children }: { children: ReactNode }) => <Animated.View entering={SETTLE}>{children}</Animated.View>;

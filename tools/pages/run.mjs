@@ -2,7 +2,7 @@
 // Needs Google Chrome, and `npm run build:web` served on 8098 (or BASE=...). Name tests to run only those: npm run test:pages -- list ocr
 import { spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpus, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), out = mkdtempSync(join(tmpdir(), 'smartbuy-pages-')), start = readFileSync(join(here, 'start.mjs'), 'utf8');
@@ -14,7 +14,9 @@ const ALL = [
   ...['a', 'b', 'c'].flatMap((part) => [['more', 'normal', ...big, part], ['more', 'reduce', ...small, part]]),
   ['smart', 'normal', ...big], ['smart', 'reduce', ...small],
   ['join', 'normal'], ['join', 'reduce'], ['ten', 'normal'], ['feat', 'normal'], ['list', 'normal'], ['new', 'normal'], ['last', 'normal'], ['photo', 'normal'], ['stamps', 'normal'], ['pwa', 'normal'],
-  ['walk', 'normal', '0'], ['walk', 'normal', '1'], ['walk', 'normal', '2'], ['dates', 'normal', '2026-12-23'], ['dates', 'normal', '2027-01-15'], ['arr', 'normal', '2027-01-15'],
+  ['walk', 'normal', 'large', '0'], ['walk', 'normal', 'large', '1'], ['walk', 'normal', 'large', '2'], ['walk', 'normal', 'member', '0'], ['walk', 'normal', 'member', '1'], ['walk', 'normal', 'member', '2'], ['walk', 'normal', 'new', '0'], ['walk', 'normal', 'new', '1'], ['walk', 'normal', 'out', '0'],
+  ['contrast', 'normal', '0'], ['contrast', 'normal', '1'], ['contrast', 'normal', '2'], ['contrast', 'normal', '3'],
+  ['first', 'normal', 'a'], ['first', 'normal', 'b'], ['first', 'normal', 'c'], ['first', 'normal', 'd'], ['midnight', 'normal'], ['dates', 'normal', '2026-12-23'], ['dates', 'normal', '2027-01-15'], ['arr', 'normal', '2027-01-15'],
   ...[big, small].flatMap((s) => [['warn', 'normal', ...s], ['off', 'normal', ...s], ['con', 'normal', ...s], ['pull', 'normal', ...s]]),
   // Alone and last: it times frames, so nothing else may be busy.
   ['motion', 'normal'],
@@ -29,5 +31,5 @@ const run = ([name, mode, ...rest]) => new Promise((done) => {
   const stop = () => { try { process.kill(-p.pid, 'SIGKILL'); } catch {} }, late = setTimeout(stop, 100000);
   p.on('exit', () => { clearTimeout(late); stop(); writeFileSync(join(dir, 'result.txt'), said); const ok = /"errors":\s*\[\]/.test(said) && !/"ERR |undefined is not/.test(said); if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} ${id} ${((Date.now() - t) / 1000).toFixed(0)}s${ok ? '' : `\n     ${said.match(/"[^"]*":\s*"ERR [^"]{0,200}/g)?.join('\n     ') ?? said.slice(-400)}`}`); done(); });
 });
-const queue = jobs.filter(([n]) => n !== 'motion'); await Promise.all(Array.from({ length: 5 }, async () => { while (queue.length) await run(queue.shift()); })); for (const j of jobs.filter(([n]) => n === 'motion')) await run(j);
+const queue = jobs.filter(([n]) => n !== 'motion'); await Promise.all(Array.from({ length: Math.min(7, Math.max(2, cpus().length - 3)) }, async () => { while (queue.length) await run(queue.shift()); })); for (const j of jobs.filter(([n]) => n === 'motion')) await run(j);
 console.log(`${jobs.length - bad} of ${jobs.length} passed. Pictures and results: ${out}`); process.exit(bad ? 1 : 0);

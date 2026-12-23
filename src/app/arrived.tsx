@@ -46,7 +46,7 @@ export default function Arrived() {
   if (!any) return <Redirect href="/points" />;
   const names = listed(months.map((m) => monthName(m.month))), to = fresh ? show.balance : cents, last = months[months.length - 1];
   return (
-    <Page dark glow gap={space.l} header={<View style={{ paddingHorizontal: space.edge, paddingTop: space.s }}><Round icon={X} label="Close" onPress={goBack} /></View>}
+    <Page glow gap={space.l} header={<View style={{ paddingHorizontal: space.edge, paddingTop: space.s }}><Round icon={X} label="Close" onPress={goBack} /></View>}
       footer={<View style={{ gap: space.s }}>{risen ? <Button label="See your new level" onPress={() => { sawRise(); router.replace('/level-up'); }} /> : <Button label="Done" onPress={goBack} />}{fresh ? <Button plain label="My points" onPress={() => router.replace('/points')} /> : null}</View>}>
       <T size="large" strong accessibilityRole="header" style={{ textAlign: 'center' }}>{fresh ? `Your ${names} points are here` : `Your ${names} points`}</T>
       <View>

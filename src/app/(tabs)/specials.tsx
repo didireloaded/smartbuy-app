@@ -1,30 +1,32 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ListChecks, MapPin, Search as Glass, X } from '@/ui/icons';
+import { ListChecks, MapPin } from '@/ui/icons';
 import Animated from 'react-native-reanimated';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { aislePhoto, aisles, combos, groceries, likedFirst, product, products, type Aisle } from '@/data/catalogue';
 import { alsoAt, nearby } from '@/data/branches';
 import { art, competitions, entries } from '@/data/loyalty';
 import { daysLeftText } from '@/data/calendar';
 import { against } from '@/data/member';
 import { useStore } from '@/data/store';
-import { color, font, radius, space } from '@/theme';
+import { color, radius, space } from '@/theme';
+import { SearchBar } from '@/ui/field';
 import { Empty, Failed, Grid, Note, Photo, Pills, Round, Section, T, TabTitle, Tag, Tap, tapFeel, Waiting } from '@/ui/kit';
+import { useGrow } from '@/ui/look';
 import { ComboCard } from '@/ui/combo';
 import { Swap } from '@/ui/motion';
 import { Page } from '@/ui/page';
 import { SpecialRow } from '@/ui/special';
 import { OfferList } from '@/ui/offer-list';
 
-const STEP = 76, VIEWS = [['all', 'Specials'], ['offers', 'Offers'], ['win', 'Win']] as const;
+const VIEWS = [['all', 'Specials'], ['offers', 'Offers'], ['win', 'Win']] as const;
 type View_ = (typeof VIEWS)[number][0];
 export default function Specials() {
   const { aisle = '', view = 'all' } = useLocalSearchParams<{ aisle?: string; view?: View_ }>(), { home, mine, away, setAway, shop, preview, points, me } = useStore();
   // The aisles the member buys from most sit first, and so do their specials.
   const PICKS = ['', 'Combos', ...me.likes, ...aisles.filter((a) => !me.likes.includes(a))] as (Aisle | '' | 'Combos')[], place_ = PICKS.indexOf(aisle as Aisle);
-  const [q, setQ] = useState(''), [focused, setFocused] = useState(false), row = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [q, setQ] = useState(''), row = useRef<ComponentRef<typeof ScrollView>>(null);
   // The id is the everyday word, so "bread" finds the Farm loaf.
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const match = likedFirst(products.filter((p) => (!aisle || p.aisle === aisle) && words.every((w) => `${p.name} ${p.id} ${p.aisle}`.toLowerCase().includes(w))), me.likes).sort((a, b) => Number(!!against(a.id, me.avoid)) - Number(!!against(b.id, me.avoid))), found = match.filter((p) => shop === null || p.at.includes(shop));
@@ -35,10 +37,12 @@ export default function Specials() {
   const pick = (a: string) => router.setParams({ aisle: a });
   // A new search covers every aisle. Picking an aisle afterwards narrows it.
   const type = (v: string) => { if (!q && v && aisle) pick(''); setQ(v); };
+  // From one aisle to the next. The names need more room when the text is larger, up to where they stop growing.
+  const step = Math.round(68 * Math.min(useGrow(), 1.42)) + space.s;
   // Another page can open this one on an aisle that sits off the right edge.
-  useEffect(() => { row.current?.scrollTo({ x: Math.max(0, (place_ - 1) * STEP), animated: false }); }, [place_, view]);
+  useEffect(() => { row.current?.scrollTo({ x: Math.max(0, (place_ - 1) * step), animated: false }); }, [place_, step, view]);
   return (
-    <Page dark tab gap={space.l}>
+    <Page tab gap={space.l}>
       <TabTitle right={<Round icon={ListChecks} label="Shopping list" onPress={() => router.push('/list')} />}>Specials</TabTitle>
       <Pills items={VIEWS} on={view} pick={(v) => router.setParams({ view: v })} />
       {preview === 'offline' ? <Note>You’re offline. Prices are from your last visit.</Note> : null}
@@ -53,14 +57,10 @@ export default function Specials() {
           </Tap>
         ))}
       </View> : <>
-        <View style={[f.bar, { borderColor: focused ? color.white : color.coal }]}>
-          <Glass size={20} strokeWidth={1.75} color={color.mist} />
-          <TextInput value={q} onChangeText={type} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} placeholder="Search" placeholderTextColor={color.mist} accessibilityLabel="Search specials" returnKeyType="search" autoCorrect={false} style={[f.input, NO_BOX]} />
-          {q ? <Tap onPress={() => setQ('')} accessibilityLabel="Clear search" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><X size={20} strokeWidth={1.75} color={color.mist} /></Tap> : null}
-        </View>
+        <SearchBar value={q} onChange={type} label="Search specials" placeholder="Bread, coffee, soap" />
         <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginHorizontal: -space.edge, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: space.edge, gap: space.s }}>
           {PICKS.map((a) => { const on = aisle === a; return (
-            <Tap key={a} onPress={() => { tapFeel(); pick(a); }} accessibilityLabel={a || 'All aisles'} accessibilityState={{ selected: on }} style={{ alignItems: 'center', gap: space.xs, width: STEP - space.s }}>
+            <Tap key={a} onPress={() => { tapFeel(); pick(a); }} accessibilityLabel={a || 'All aisles'} accessibilityState={{ selected: on }} style={{ alignItems: 'center', gap: space.xs, width: step - space.s }}>
               <Animated.View style={[f.circle, on && { borderColor: color.red, backgroundColor: color.blush }, BLEND]}>{a === 'Combos' ? <Image source={art.basket} contentFit="contain" style={{ width: 48, height: 48 }} accessible={false} /> : a ? <Photo id={aislePhoto[a]} style={{ width: 42, height: 42 }} /> : <Image source={groceries} contentFit="contain" style={{ width: 50, height: 42 }} accessible={false} />}</Animated.View>
               <T size="small" strong={on} soft={!on} numberOfLines={1} maxFontSizeMultiplier={1.2}>{a || 'All'}</T>
             </Tap>
@@ -78,17 +78,13 @@ export default function Specials() {
             {only || q || aisle || near.length || !around.length ? null : <T soft style={{ paddingHorizontal: space.xs }}>{`${home} has every special that’s on at the branches nearby.`}</T>}
           </Swap>
           <T size="small" soft style={{ paddingHorizontal: space.xs }}>While stocks last.</T>
-        </> : <Empty title="No specials found" text={shop === null ? 'Try a shorter word or another aisle.' : `Nothing matches at ${home}. Try another branch or aisle.`} action="Show all specials" onPress={() => { setQ(''); pick(''); }} />}
+        </> : <Empty pic={art.tag} title="No specials found" text={shop === null ? 'Try a shorter word or another aisle.' : `Nothing matches at ${home}. Try another branch or aisle.`} action="Show all specials" onPress={() => { setQ(''); pick(''); }} />}
       </>}</Swap>
     </Page>
   );
 }
-// Browsers draw their own box round a focused field. The whole bar shows it here instead.
 const BLEND = { transitionProperty: ['borderColor', 'backgroundColor'], transitionDuration: 160 };
-const NO_BOX = { outlineStyle: 'none' } as object;
 const f = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 52, borderRadius: 26, borderWidth: 1.5, backgroundColor: color.coal, paddingLeft: space.l, paddingRight: space.xs },
-  input: { flex: 1, height: 48, fontFamily: font.regular, fontSize: 16, color: color.white },
   circle: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, borderColor: color.tile, backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center' },
   store: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 52, borderRadius: 26, backgroundColor: color.coal, paddingHorizontal: space.l },
 });

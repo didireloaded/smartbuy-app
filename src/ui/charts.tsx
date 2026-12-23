@@ -25,7 +25,7 @@ export function MonthChart({ data, on, pick }: { data: { name: string; cents: nu
       const tip = Math.max(38, Math.min(w - 38, P[on][0]));
       return <>
         <Svg width={w} height={H - FOOT} style={{ position: 'absolute' }}>
-          {Array.from({ length: Math.floor(w / 6) }, (_, i) => { const px = i * 6 + 3; return <Line key={i} x1={px} x2={px} y1={H - FOOT} y2={level(px) + 7} stroke={Math.floor(px / col) === on ? color.red : '#4b4b51'} strokeWidth={1.5} />; })}
+          {Array.from({ length: Math.floor(w / 6) }, (_, i) => { const px = i * 6 + 3; return <Line key={i} x1={px} x2={px} y1={H - FOOT} y2={level(px) + 7} stroke={Math.floor(px / col) === on ? color.red : color.dim} strokeWidth={1.5} />; })}
           <Path d={line} fill="none" stroke={color.white} strokeWidth={2.5} />
           <Line x1={P[on][0]} x2={P[on][0]} y1={34} y2={P[on][1]} stroke={color.white} strokeWidth={1} />
           <Circle cx={P[on][0]} cy={P[on][1]} r={6} fill={color.red} stroke={color.white} strokeWidth={2.5} />
@@ -78,14 +78,14 @@ export function HalfRing({ items, on, children }: { items: Slice[]; on: string; 
   );
 }
 /** One arc for each level, open at the bottom. */
-export function LevelRing({ level, part, of, size, dark, children }: { level: number; part: number; of: number; size: number; dark?: boolean; children: ReactNode }) {
+export function LevelRing({ level, part, of, size, children }: { level: number; part: number; of: number; size: number; children: ReactNode }) {
   const c = size / 2, r = c - 8, A = 118, SPAN = 304, gap = of > 10 ? 6.5 : 7, one = SPAN / of;
   return (
     <View style={{ width: size, height: size, alignSelf: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
         {Array.from({ length: of }, (_, i) => {
           const a = A + i * one + gap / 2, b = A + (i + 1) * one - gap / 2, done = i + 1 < level || (i + 1 === of && level === of) ? 1 : i + 1 === level ? part : 0;
-          return [<Path key={`b${i}`} d={arc(c, r, a, b)} stroke={dark ? color.coal2 : color.blush} strokeWidth={11} strokeLinecap="round" fill="none" />, done ? <Path key={i} d={arc(c, r, a, a + (b - a) * done)} stroke={color.red} strokeWidth={11} strokeLinecap="round" fill="none" /> : null];
+          return [<Path key={`b${i}`} d={arc(c, r, a, b)} stroke={color.coal2} strokeWidth={11} strokeLinecap="round" fill="none" />, done ? <Path key={i} d={arc(c, r, a, a + (b - a) * done)} stroke={color.red} strokeWidth={11} strokeLinecap="round" fill="none" /> : null];
         })}
       </Svg>
       {children}
@@ -128,14 +128,14 @@ export function PriceGraph({ points, normal }: { points: Paid[]; normal: number 
           onStartShouldSetResponder={() => true} onMoveShouldSetResponder={(e) => e.nativeEvent.touches.length < 2} onResponderGrant={(e) => touch(e.nativeEvent.locationX)} onResponderMove={(e) => touch(e.nativeEvent.locationX)} style={{ width: w, height: H }}>
           <View pointerEvents="none" style={StyleSheet.absoluteFill}>
             <Svg width={w} height={H - FOOT}>
-              {Array.from({ length: Math.floor(w / 6) }, (_, i) => { const px = i * 6 + 3; return px < xs[0] || px > xs[end] ? null : <Line key={i} x1={px} x2={px} y1={H - FOOT} y2={level(px) + 7} stroke={Math.abs(px - xs[on]) < 13 ? color.red : '#c9c9cf'} strokeWidth={1.5} />; })}
-              <Line x1={0} x2={w} y1={y(normal)} y2={y(normal)} stroke={color.soft} strokeWidth={1.25} strokeDasharray="4 5" />
-              <Path d={line} fill="none" stroke={color.text} strokeWidth={2.5} strokeLinecap="round" />
-              <Line x1={xs[on]} x2={xs[on]} y1={46} y2={ys[on]} stroke={color.text} strokeWidth={1} />
-              {xs.map((x, i) => (i === on ? null : <Circle key={i} cx={x} cy={ys[i]} r={3.5} fill={color.text} />))}
+              {Array.from({ length: Math.floor(w / 6) }, (_, i) => { const px = i * 6 + 3; return px < xs[0] || px > xs[end] ? null : <Line key={i} x1={px} x2={px} y1={H - FOOT} y2={level(px) + 7} stroke={Math.abs(px - xs[on]) < 13 ? color.red : color.dim} strokeWidth={1.5} />; })}
+              <Line x1={0} x2={w} y1={y(normal)} y2={y(normal)} stroke={color.mist} strokeWidth={1.25} strokeDasharray="4 5" />
+              <Path d={line} fill="none" stroke={color.white} strokeWidth={2.5} strokeLinecap="round" />
+              <Line x1={xs[on]} x2={xs[on]} y1={46} y2={ys[on]} stroke={color.white} strokeWidth={1} />
+              {xs.map((x, i) => (i === on ? null : <Circle key={i} cx={x} cy={ys[i]} r={3.5} fill={color.white} />))}
               <Circle cx={xs[on]} cy={ys[on]} r={7} fill={color.red} stroke={color.white} strokeWidth={2.5} />
             </Svg>
-            <View style={{ position: 'absolute', top: 0, left: tip, width: W, height: 46, borderRadius: 16, backgroundColor: color.black, alignItems: 'center', justifyContent: 'center' }}><T strong tint={color.white} maxFontSizeMultiplier={1.1}>{money(at.price)}</T><T size="small" tint={color.mist} numberOfLines={1} maxFontSizeMultiplier={1.1}>{at.label}, {at.place}</T></View>
+            <View style={{ position: 'absolute', top: 0, left: tip, width: W, height: 46, borderRadius: 16, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' }}><T strong tint={color.text} maxFontSizeMultiplier={1.1}>{money(at.price)}</T><T size="small" tint={color.soft} numberOfLines={1} maxFontSizeMultiplier={1.1}>{at.label}, {at.place}</T></View>
             <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between' }}><T size="small" soft maxFontSizeMultiplier={1.2}>{points[0].label}</T><T size="small" strong maxFontSizeMultiplier={1.2}>Today</T></View>
           </View>
         </View>

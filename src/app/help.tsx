@@ -1,11 +1,11 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
-import { Ban, CalendarClock, Coins, CreditCard, Hourglass, MapPin, RotateCcw, ScanBarcode, Send, ShoppingBasket, UserPlus, Users, UserX, Wallet, WifiOff, Zap, type LucideIcon } from '@/ui/icons';
+import { Ban, CalendarClock, Coins, CreditCard, EyeOff, Hourglass, MapPin, ReceiptText, RotateCcw, ScanBarcode, ScanLine, Send, ShoppingBasket, Smartphone, UserPlus, Users, UserX, Wallet, WifiOff, Zap, type LucideIcon } from '@/ui/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { LEVELS } from '@/data/loyalty';
 import { color, radius, space } from '@/theme';
-import { Block, Dot, Header, s, T, Tap } from '@/ui/kit';
+import { Block, Dot, Header, s, T, Tap, Title } from '@/ui/kit';
 import { Contact } from '@/ui/contact';
 import { Caret, Swap } from '@/ui/motion';
 import { Page } from '@/ui/page';
@@ -35,6 +35,13 @@ const GROUPS: [string, QA[]][] = [
     ['active', 'How soon does my card work?', 'Most cards work straight away. Some are checked first by the SmartBuy Support Office, open Monday to Friday from 08:00 to 17:00.', Zap],
     ['balance', 'Where can I check my points?', 'Here in the app, on the SmartBuy member portal, or ask a cashier at a participating store.', Wallet],
   ]],
+  ['This app', [
+    ['slip', 'How do I add a till slip?', 'Tap the plus on Home and take a photo of the slip. The words are read on your phone. You can also paste the text of a slip.', ScanLine],
+    ['spent', 'Where do the amounts on Spending come from?', 'Only from the till slips you add. A shop without a slip isn’t counted.', ReceiptText],
+    ['soon', 'How does it know what I need?', 'It looks at how often you buy something. After you’ve bought it three times, it works out when you may run out.', CalendarClock],
+    ['hide', 'Can I hide my amounts?', 'Yes. Pull down on Home and tap the eye. Your points and budget stay covered until you tap it again. The Spending page always shows amounts.', EyeOff],
+    ['kept', 'Where is my information kept?', 'Only on this phone. If you lose the phone or clear the app, it’s gone. You can delete everything in Settings.', Smartphone],
+  ]],
 ];
 export default function Help() {
   const { q } = useLocalSearchParams<{ q?: string }>(), [open, setOpen] = useState(q ?? 'worth');
@@ -44,9 +51,9 @@ export default function Help() {
     <Page header={<Header title="Help" />}>
       <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: color.red, borderRadius: radius.card, borderCurve: 'continuous', paddingLeft: space.edge, overflow: 'hidden' }}><View style={{ flex: 1, paddingVertical: space.edge }}><T size="title" strong tint={color.white}>Suri has the answers</T><T tint={color.white}>Or ask any cashier at your store</T></View><Image source={LEVELS[1].suri} contentFit="contain" style={{ width: 140, height: 140, marginBottom: -space.l }} accessible={false} /></View>
       {groups.map(([name, qa]) => <View key={name} style={{ gap: space.s }}>
-        <T size="title" strong accessibilityRole="header" style={{ paddingLeft: space.xs }}>{name}</T>
+        <Title>{name}</Title>
         {qa.map(([id, ask, answer, icon]) => { const on = open === id; return (
-          <Block key={id}><Tap onPress={() => setOpen(on ? '' : id)} accessibilityState={{ expanded: on }} style={s.row}><Dot icon={icon} /><T strong style={{ flex: 1 }}>{ask}</T><Caret open={on} tint={color.soft} /></Tap><Swap k={on ? 1 : 0}>{on ? <T soft style={{ paddingLeft: 68, paddingRight: space.l, paddingBottom: space.l }}>{answer}</T> : null}</Swap></Block>
+          <Block key={id}><Tap onPress={() => setOpen(on ? '' : id)} accessibilityState={{ expanded: on }} style={s.row}><Dot icon={icon} /><T strong style={{ flex: 1 }}>{ask}</T><Caret open={on} tint={color.mist} /></Tap><Swap k={on ? 1 : 0}>{on ? <T soft style={{ paddingLeft: 68, paddingRight: space.l, paddingBottom: space.l }}>{answer}</T> : null}</Swap></Block>
         ); })}
       </View>)}
       <Contact />

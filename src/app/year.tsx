@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
 import { monthName, today } from '@/data/calendar';
 import { money } from '@/data/catalogue';
-import { levelFor } from '@/data/loyalty';
+import { art, levelFor } from '@/data/loyalty';
 import { year } from '@/data/smart';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
@@ -14,11 +14,11 @@ import { Suri } from '@/ui/suri';
 /** The year on one page. Amounts stay covered until they are asked for, and never go into what is shared. */
 export default function Year() {
   const { slips, lifetime } = useStore(), here = useIsFocused(), [show, setShow] = useState(false), now = today(), y = now.slice(5) <= '01-31' ? `${+now.slice(0, 4) - 1}` : now.slice(0, 4), r = year(slips, y) ?? year(slips, now.slice(0, 4)), cash = (c: number) => (show ? money(c) : 'N$ ••••');
-  if (!r) return <Page dark header={<Header title="Your year" />}><Empty title="No slips yet" text="Your year fills up as you add till slips." action="Scan a till slip" onPress={() => router.push('/scan')} /></Page>;
+  if (!r) return <Page header={<Header title="Your year" />}><Empty pic={art.calendar} title="No slips yet" text="Your year fills up as you add till slips." action="Scan a till slip" onPress={() => router.push('/scan')} /></Page>;
   const share = () => { const message = `My ${r.year} at the shops: ${r.shops} trips, mostly to ${r.branch}. I bought ${r.top.map((x) => `${x.name.toLowerCase()} ${x.units} times`).join(', ')}.`; if (Platform.OS === 'web' && !('share' in navigator)) { window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener'); return; } Share.share({ message }).catch(() => {}); };
   const rise = r.now - r.then;
   return (
-    <Page dark glow gap={space.l} header={<Header title={`Your ${r.year}`} sub={`${r.shops} ${r.shops === 1 ? 'shop' : 'shops'}, mostly at ${r.branch}`} right={<Round icon={show ? EyeOff : Eye} label={show ? 'Hide amounts' : 'Show amounts'} onPress={() => { tapFeel(); setShow(!show); }} />} />} footer={<Button icon={Send} label="Share without amounts" onPress={share} />}>
+    <Page glow gap={space.l} header={<Header title={`Your ${r.year}`} sub={`${r.shops} ${r.shops === 1 ? 'shop' : 'shops'}, mostly at ${r.branch}`} right={<Round icon={show ? EyeOff : Eye} label={show ? 'Hide amounts' : 'Show amounts'} onPress={() => { tapFeel(); setShow(!show); }} />} />} footer={<Button icon={Send} label="Share without amounts" onPress={share} />}>
       <Suri n={levelFor(lifetime).n} size={190} mood="happy" on={here} style={{ alignSelf: 'center' }} />
       <View style={v.red}><T tint={color.white}>What you bought most</T>{r.top.map((x) => <View key={x.id} accessible style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><Face id={x.id} size={52} /><T size="title" strong tint={color.white} style={{ flex: 1 }}>{x.name}</T><T size="title" tint={color.white} style={s.num}>{x.units}</T></View>)}</View>
       <View style={{ flexDirection: 'row', gap: space.s }}>

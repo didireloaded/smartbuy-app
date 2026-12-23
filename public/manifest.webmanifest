@@ -18,6 +18,7 @@
   ],
   "shortcuts": [
     { "name": "Use card", "url": "/till", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Shopping list", "url": "/list", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Specials", "url": "/specials", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Scan a slip", "url": "/scan", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]

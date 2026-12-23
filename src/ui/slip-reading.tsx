@@ -44,7 +44,7 @@ export function SlipReading({ slip, footer, counted, read, check }: { slip: Read
   }, [still]);
   const lit = (part: number) => (step >= 5 ? null : { animationName: { from: { opacity: 0.35 }, to: { opacity: 1 } }, animationDuration: 200, animationDelay: part * SWEEP, animationFillMode: 'both' } as const);
   return (
-    <Page dark glow gap={space.m} header={<Header title={step < 6 ? 'Reading your slip' : 'Here’s your slip'} />} footer={footer}>
+    <Page glow gap={space.m} header={<Header title={step < 6 ? 'Reading your slip' : 'Here’s your slip'} />} footer={footer}>
       <Dark value={false}>
         <View style={{ marginHorizontal: space.l }}>
           <Torn up />

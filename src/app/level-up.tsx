@@ -33,11 +33,11 @@ export default function LevelUp() {
   const before = useAnimatedStyle(() => ({ opacity: 1 - swap.get() })), after = useAnimatedStyle(() => ({ opacity: swap.get(), transform: [{ scale: pop.get() }] })), ring = useAnimatedStyle(() => ({ opacity: swap.get() }));
   const suri = [StyleSheet.absoluteFill, { top: size * 0.06, left: size * 0.12, right: size * 0.12, bottom: size * 0.18 }];
   return (
-    <Page dark glow header={<View style={{ paddingHorizontal: space.edge, paddingTop: space.s }}><Round icon={X} label="Close" onPress={goBack} /></View>} footer={<View style={{ gap: space.s }}><Button label="See my rewards" onPress={() => { router.dismissAll(); router.navigate('/rewards'); }} /><Button plain label="All levels" onPress={() => router.replace('/levels')} /></View>}>
+    <Page glow header={<View style={{ paddingHorizontal: space.edge, paddingTop: space.s }}><Round icon={X} label="Close" onPress={goBack} /></View>} footer={<View style={{ gap: space.s }}><Button label="See my rewards" onPress={() => { router.dismissAll(); router.navigate('/rewards'); }} /><Button plain label="All levels" onPress={() => router.replace('/levels')} /></View>}>
       <View style={{ width: size, height: size, alignSelf: 'center' }}>
         {still ? null : <View pointerEvents="none" style={StyleSheet.absoluteFill}>{Array.from({ length: 16 }, (_, i) => <Bit key={i} i={i} go={go} reach={size * 0.52} />)}</View>}
-        <Animated.View style={[StyleSheet.absoluteFill, before]}><LevelRing dark level={to - 1} part={1} of={LEVELS.length} size={size}>{null}</LevelRing></Animated.View>
-        <Animated.View style={[StyleSheet.absoluteFill, ring]}><LevelRing dark level={to} part={0.06} of={LEVELS.length} size={size}>{null}</LevelRing></Animated.View>
+        <Animated.View style={[StyleSheet.absoluteFill, before]}><LevelRing level={to - 1} part={1} of={LEVELS.length} size={size}>{null}</LevelRing></Animated.View>
+        <Animated.View style={[StyleSheet.absoluteFill, ring]}><LevelRing level={to} part={0.06} of={LEVELS.length} size={size}>{null}</LevelRing></Animated.View>
         <Animated.View style={[suri, before]}><Image source={old.suri} contentFit="contain" style={{ flex: 1 }} accessible={false} /></Animated.View>
         <Animated.View style={[suri, after]}><Suri n={to} size={size * 0.76} wait={1000} /></Animated.View>
       </View>

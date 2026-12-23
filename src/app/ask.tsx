@@ -8,7 +8,7 @@ import { levelFor } from '@/data/loyalty';
 import { answer, isSpecial, QUESTIONS } from '@/data/smart';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
-import { TypeIn } from '@/ui/type-in';
+import { Input } from '@/ui/field';
 import { ArrowUp } from '@/ui/icons';
 import { Block, Button, doneFeel, Face, Header, Round, s, T, Tap, tapFeel } from '@/ui/kit';
 import { Swap } from '@/ui/motion';
@@ -21,7 +21,7 @@ export default function Ask() {
   const ask = (q: string) => { if (!q.trim()) return; tapFeel(); setAsked(q.trim()); setText(''); };
   const add = () => { doneFeel(); addMany(a!.add!.map((x) => ({ id: isSpecial(x.id) ? x.id : undefined, name: x.name, aisle: x.aisle, qty: x.qty }))); router.push('/list'); };
   return (
-    <Page top={asked} dark glow gap={space.l} header={<Header title="Ask" sub="Answers from your own slips" />} footer={<View style={{ flexDirection: 'row', gap: space.s, alignItems: 'flex-end' }}><TypeIn label="Your question" value={text} onChangeText={setText} onSubmitEditing={() => ask(text)} returnKeyType="send" submitBehavior="submit" maxLength={120} placeholder="How much was coffee last time?" /><Round icon={ArrowUp} label="Ask" off={!text.trim()} onPress={() => ask(text)} /></View>}>
+    <Page top={asked} glow gap={space.l} header={<Header title="Ask" sub="Answers from your own slips" />} footer={<View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}><Input flex pill accessibilityLabel="Your question" value={text} onChangeText={setText} onSubmitEditing={() => ask(text)} returnKeyType="send" submitBehavior="submit" maxLength={120} placeholder="How much is coffee?" /><Round icon={ArrowUp} label="Ask" off={!text.trim()} onPress={() => ask(text)} /></View>}>
       <Swap k={asked || 'none'} style={{ gap: space.l }}>{a ? <View accessibilityLiveRegion="polite" style={{ gap: space.m }}>
         <T soft style={k.mine}>{asked}</T>
         <View style={k.card}><T size="large" strong tint={color.white} accessibilityRole="header">{a.title}</T>{a.text ? <T tint={color.white}>{a.text}</T> : null}</View>

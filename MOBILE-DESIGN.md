@@ -6,7 +6,7 @@ Unofficial concept, sample data. Never publish without the owner's approval. Sta
 SmartBuy is not a shop. Members use it to see specials, offers and competitions, scan QR codes and till slips, show their card, and follow their points. It should feel like a money app. Direction approved by the owner 2026-12-22.
 
 - References (owner's images): "Good day, John" for Home, Card and the round navigation; "Hello, Alex" for Spending and Profile; the mascot game for Rewards.
-- Colour: red #e10020 for the one main card, near-black #141416 pages for Home, Spending, Profile and Scan, white pages with grey blocks elsewhere, blush for the featured row.
+- Colour: red #e10020 for the one main card. Every page is near-black #141416 since 24 December, see the last section. Blush marks what is chosen or earned.
 - Type: Manrope 400, 600, and 700 for figures. Sizes 13, 15, 19, 32, 44.
 - Mascot: Suri the meerkat, six levels, made in Blender with `tools/mascot.py`. Original artwork.
 - Real facts come from woermannbrock.com/smartbuy (read 2026-12-22). A slip never adds points, because SmartBuy can't add points after a purchase.
@@ -288,3 +288,52 @@ Five Expo packages, approved by the owner: expo-brightness, expo-keep-awake, exp
 - `src/data/reminders.ts` and `src/ui/remind.ts`: planned by the phone itself, at most one a day at 09:00, never with an amount. Off until the member turns on "Remind me on this phone" in Settings. New specials or offers from Woermann Brock still need a server.
 - The web app keeps its own versions (`*.web.ts`) and works as before.
 - NOT RUN: any phone. There is no Xcode on this Mac.
+
+## One dark look, the big S and first steps (24 December 2026)
+Owner: make it easier to use without a server, make the front end look good, let the big S be the S of SmartBuy, and line it up with the opening. They were away while this was built, so the choices below are mine.
+
+**Direction (unslop):**
+1. Product: helps shoppers in Namibia spend less, before, during and after a shop.
+2. Character: quick, warm, plain about money.
+3. World: the till, with its slips, barcodes and stamps.
+4. Moments: the S printing like a slip, Suri's ring, the card.
+5. Signature: the torn edge of a till slip.
+
+**Look**
+- Every page is night `#141416`. Coal is what sits on it. White is only for paper: the till page, slips, tickets, the barcode, product photos.
+- Blush marks what is chosen or earned. A red pill changes the view. The white disc is the page you are on.
+- One text field (`src/ui/field.tsx`), one `Chip`, one `Treat`, one `Tick`, one `Title`. Empty pages use the app's own drawings.
+- What isn't reached yet is always the quiet colour. Suri's ring had it the other way round, so a new member's ring looked finished.
+
+**Logo:** the slip S is the first letter of SmartBuy. `Brand` is the whole name and `Mark` the S alone (`src/ui/logo.tsx`, outlines in `logo-art.ts`). The files and the script that draws them are in the logo folder in ANTI AI SLOP. The earlier version, with the S beside the full name, is kept there in `Earlier, S beside SmartBuy`. No trademark search has been done.
+
+**Opening:** the S prints, moves over and becomes the first letter, and the other letters come out from behind it. A tap tears the red away, and the name stops exactly where the welcome page has it. The welcome page is now `/` itself.
+
+**Easier to use**
+- New members get three first steps on Home: branch, list, first slip. A step is ticked by the thing itself being there, and opens again when it is taken away. The card can be put away for good.
+- Alerts are grouped: do first, for you, at the shops. A red dot shows only for the member's own things, and goes once they have looked.
+- Hiding amounts covers Home, Card, Profile, Points, the till, the savings goal and alerts. Spending always shows them, and Help says so. Ask, Slips and Send points show the amounts they are about.
+- A saved slip can be edited. Signing out takes two taps. A branch shows its specials and the member's visits. The shopping list is always on Home.
+- Back from Home leaves the app. Before, the ten joining pages were still behind it and Back seemed to do nothing.
+- Ask answers what one thing costs: "How much is bread?" gives the last price paid and today's special. "How much was my last shop?" gives the latest slip. A question with a month in it is still about what was spent. Tests: `tools/smart.test.mjs`.
+- Larger text and narrow phones: `useTight` (`src/ui/look.ts`) says when words have little room. Pages then leave out a small picture or stack two things, so no word is split over two lines.
+
+**When something goes wrong**
+- `src/data/fit.ts` repairs a damaged account part by part, so one bad piece can't stop the app or take the rest with it.
+- A page that breaks shows a message and a way back (`src/ui/oops.tsx`).
+- Two windows with the same account keep each other up to date. A full phone is reported on Home, and saving is tried again when the member comes back.
+- An app left open over midnight moves on when the member comes back. The compiler lets a page remember the dates it worked out, so `src/ui/each-day.tsx` starts every page afresh on a new day. The greeting follows the hour.
+
+**Speed**
+- The React Compiler is on. Six ordinary taps took about a quarter less script time (694 to 555 ms, and 751 to 509 ms in a second round) in headless Chrome with the processor slowed six times.
+- It adds 18 KB to the first visit: 4.3 instead of 4.2 seconds at 1.6 Mbit/s with the processor slowed four times. Later visits open from the phone.
+- Leaving unused code out of the web build was tried and dropped: 15 KB, through an option Expo calls unstable.
+
+**Checked, 24 December 2026**
+- PASS: types, lint, 68 rule tests, expo-doctor 20 of 20, iPhone and Android bundles.
+- PASS: 53 of 53 page tests on the final build, in headless Chrome at 393x852 and 320x640. New ones: every page with normal and larger text, for cut-off or split words, anything sticking out of its card, small targets, unnamed controls and leftover wording (`walk`), contrast measured against the real pixels (`contrast`), first steps, alerts and repair (`first`), an app left open over midnight (`midnight`).
+- NOT RUN: any phone, Safari, screen readers, real till slips, a real scanner.
+
+**Known limits**
+- `expo-splash-screen` isn't installed, so an installed phone app would show white before the red opening. It needs the owner's OK to download. Plain red `#e10020` is the one to use.
+- Eleven made-up products carry the whole app. Real prices need Woermann Brock.

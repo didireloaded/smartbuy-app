@@ -90,5 +90,3 @@ export function entries(id: string, log: Entry[]) {
   const c = competitions().find((x) => x.id === id);
   return c ? log.filter((e) => e.what === 'Shopping' && e.date >= c.from && e.date <= c.to && (id === 'trolley' || (e.specials ?? 0) > 1)).length : 0;
 }
-/** Made-up figures, so the comparison has something to show. */
-export const compare = (slips: Slip[]) => [['You', spent(inMonth(slips, addMonths(thisMonth(), -1)))], ['Khomas', 52400], ['Erongo', 49800], ['All members', 47100]] as [string, number][];

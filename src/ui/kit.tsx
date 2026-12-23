@@ -1,14 +1,14 @@
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { ArrowLeft, ChevronRight, Heart, ShoppingBasket, type LucideIcon } from '@/ui/icons';
+import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, Heart, Plus, ShoppingBasket, type LucideIcon } from '@/ui/icons';
 import { createContext, use, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
-import { cut, group, groceries, money, photos, tiles, type Product, type ProductId } from '@/data/catalogue';
+import { cut, group, money, photos, tiles, type Product, type ProductId } from '@/data/catalogue';
 import { useStore } from '@/data/store';
 import { color, font, radius, space } from '@/theme';
-import { Look } from '@/ui/look';
+import { LARGER, Look } from '@/ui/look';
 import { OUT, useFill } from '@/ui/motion';
 
 export const tapFeel = () => { if (Platform.OS !== 'web') Haptics.selectionAsync(); };
@@ -23,7 +23,7 @@ const sizes = {
   large: { fontSize: 32, lineHeight: 38 }, hero: { fontSize: 44, lineHeight: 52 },
 };
 export function T({ size = 'body', strong, soft, tint, style, ...p }: TextProps & { size?: keyof typeof sizes; strong?: boolean; soft?: boolean; tint?: string }) {
-  const dark = use(Dark), { large } = use(Look), big = size === 'large' || size === 'hero', grow = !large ? 1 : big ? 1.08 : 1.18, z = sizes[size];
+  const dark = use(Dark), { large } = use(Look), big = size === 'large' || size === 'hero', grow = !large ? 1 : big ? 1.08 : LARGER, z = sizes[size];
   return <Text maxFontSizeMultiplier={big ? 1.3 : 1.6} {...p} style={[{ fontSize: z.fontSize * grow, lineHeight: Math.round(z.lineHeight * grow) }, { fontFamily: strong ? (big ? font.figure : font.strong) : font.regular, letterSpacing: big ? -0.6 : 0, color: tint ?? (dark ? (soft ? color.mist : color.white) : soft ? color.soft : color.text) }, style]} />;
 }
 
@@ -75,6 +75,19 @@ export function Pills<K extends string>({ items, on, pick }: { items: readonly (
     </View>
   );
 }
+/** One short answer out of a few. Blush means chosen, here and on every other choice in the app. `many` allows more than one, and `add` puts something on a list and is done. */
+export function Chip({ on = false, label, name, onPress, many, add, style }: { on?: boolean; label: string; name?: string; onPress: () => void; many?: boolean; add?: boolean; style?: StyleProp<ViewStyle> }) {
+  const I = on ? Check : Plus;
+  return (
+    <Tap accessibilityRole={add ? 'button' : many ? 'checkbox' : 'radio'} accessibilityState={add ? undefined : { checked: on }} accessibilityLabel={name ?? label} onPress={() => { tapFeel(); onPress(); }} style={[s.chip, { backgroundColor: on ? color.blush : color.coal2, borderColor: on ? color.red : color.coal2 }, style]}>
+      {many || add ? <I size={16} strokeWidth={2.5} color={on ? color.red : color.mist} /> : null}<T strong tint={on ? color.text : color.white} numberOfLines={1} maxFontSizeMultiplier={1.3}>{label}</T>
+    </Tap>
+  );
+}
+/** The round box on a list: empty, or ticked in red. */
+export const Tick = ({ on }: { on: boolean }) => <View style={[s.tick, on && { backgroundColor: color.red, borderColor: color.red }]}>{on ? <Check size={16} strokeWidth={3} color={color.white} /> : null}</View>;
+/** The name over a block. */
+export const Title = ({ children }: { children: ReactNode }) => <T size="title" strong accessibilityRole="header" style={{ paddingLeft: space.xs }}>{children}</T>;
 export const Tag = ({ children, back, tint }: { children: string; back?: string; tint?: string }) => { const dark = use(Dark); return <View style={[s.tag, { backgroundColor: back ?? (dark ? color.coal2 : color.tile) }]}><T size="small" strong tint={tint} maxFontSizeMultiplier={1.3}>{children}</T></View>; };
 /** A section title with "See all" beside it. */
 export function Section({ title, all, onAll }: { title: string; all?: string; onAll?: () => void }) {
@@ -88,9 +101,9 @@ export function Section({ title, all, onAll }: { title: string; all?: string; on
 }
 /** Progress towards something that ends. `part` is 0 to 1. `held` starts it where it is, for a bar that carries on from the page before. */
 export const Meter = ({ part, back, fill, label, held }: { part: number; held?: boolean; back?: string; fill?: string; label: string }) => { const dark = use(Dark), still = useReducedMotion(), fills = useFill({ translateX: '-100%' }); return <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(Math.min(1, part) * 100) }} style={{ height: 8, borderRadius: 4, backgroundColor: back ?? (dark ? color.coal2 : '#dcdce0'), overflow: 'hidden' }}><Animated.View style={[{ height: 8, borderRadius: 4, backgroundColor: fill ?? color.red, transform: [{ translateX: `${(Math.max(0, Math.min(1, part)) - 1) * 100}%` }], transitionProperty: 'transform', transitionDuration: still ? 0 : 300, transitionTimingFunction: OUT }, held ? null : fills]} /></View>; };
-/** The SmartBuy logo in white, for photos and red. An S made from one till slip. Not Woermann Brock's logo. `height` is in points. */
-export const Brand = ({ height = 36 }: { height?: number }) => <Image source={require('../../assets/logo-white.png')} contentFit="contain" style={{ width: height * 726 / 146, height }} accessible accessibilityRole="header" accessibilityLabel="SmartBuy" />;
-export const goBack =() => (router.canGoBack() ? router.back() : router.replace('/home'));
+export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+/** From signing in or joining to Home. Those pages are taken away first, or Back would pass each of them again. */
+export const enterHome = () => { if (router.canDismiss()) router.dismissAll(); router.replace('/home'); };
 export function Header({ title, sub, right }: { title: string; sub?: string; right?: ReactNode }) {
   return (
     <View style={{ paddingHorizontal: space.edge, paddingTop: space.s, paddingBottom: space.s, gap: space.m }}>
@@ -99,11 +112,13 @@ export function Header({ title, sub, right }: { title: string; sub?: string; rig
     </View>
   );
 }
-export const TabTitle = ({ children, right }: { children: string; right?: ReactNode }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: 48, paddingLeft: space.xs }}><T size="large" strong accessibilityRole="header" style={{ flex: 1 }}>{children}</T>{right}</View>;
+export const TabTitle = ({ children, sub, right }: { children: string; sub?: string; right?: ReactNode }) => <View style={{ paddingLeft: space.xs }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: 48 }}><T size="large" strong accessibilityRole="header" style={{ flex: 1 }}>{children}</T>{right}</View>{sub ? <T size="title" soft>{sub}</T> : null}</View>;
 export function HeartButton({ id, name }: { id: ProductId; name: string }) {
   const { hearts, heart } = useStore(), on = hearts.includes(id);
   return <Round icon={Heart} white fill={on} label={on ? `Take ${name} off your list` : `Add ${name} to your list`} onPress={() => { tapFeel(); heart(id); }} />;
 }
+/** Covers or shows amounts on every page but Spending, which is about nothing else. */
+export function Cover() { const { hidden, hide } = useStore(); return <Round icon={hidden ? Eye : EyeOff} label={hidden ? 'Show amounts' : 'Hide amounts'} onPress={() => { tapFeel(); hide(); }} />; }
 export const Photo = ({ id, style }: { id: keyof typeof photos; style?: object }) => <Image source={photos[id]} contentFit="contain" transition={150} style={style} accessible={false} />;
 
 export function Price({ p, big }: { p: Product; big?: boolean }) {
@@ -127,26 +142,36 @@ export function ProductCard({ p }: { p: Product }) {
     </View>
   );
 }
+/** A product to pick as a gift. */
+export function Treat({ id, name, on, onPress }: { id: ProductId; name: string; on: boolean; onPress: () => void }) {
+  return (
+    <Tap accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={name} onPress={() => { tapFeel(); onPress(); }} style={{ flex: 1, gap: space.s }}>
+      <View style={[s.tile, { borderWidth: 2, borderColor: on ? color.red : color.tile, backgroundColor: on ? color.blush : color.tile }]}><Image source={tiles[id]} draggable={false} contentFit="contain" style={{ width: '100%', height: '100%' }} accessible={false} />{on ? <View style={{ position: 'absolute', top: space.xs, right: space.xs }}><Tick on /></View> : null}</View>
+      <T strong style={{ textAlign: 'center' }}>{name}</T>
+    </Tap>
+  );
+}
 export function Grid({ items }: { items: Product[] }) {
   const rows = Array.from({ length: Math.ceil(items.length / 2) }, (_, i) => items.slice(i * 2, i * 2 + 2));
   return <View style={{ gap: space.edge }}>{rows.map((r) => <View key={r[0].id} style={{ flexDirection: 'row', gap: space.s }}>{r.map((p) => <ProductCard key={p.id} p={p} />)}{r.length < 2 ? <View style={{ flex: 1 }} /> : null}</View>)}</View>;
 }
 /** A product on a white circle, or a basket when there is no photo of it. */
-export function Face({ id, size = 60 }: { id: string; size?: number }) {
+export function Face({ id, size = 60, back = color.tile }: { id: string; size?: number; back?: string }) {
   const { light } = use(Look), pic = light ? undefined : (tiles as Record<string, number | undefined>)[id];
-  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{pic ? <Image source={pic} contentFit="contain" style={{ width: size * 0.9, height: size * 0.9 }} accessible={false} /> : <ShoppingBasket size={size * 0.4} strokeWidth={1.75} color={color.red} />}</View>;
+  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: back, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{pic ? <Image source={pic} contentFit="contain" style={{ width: size * 0.9, height: size * 0.9 }} accessible={false} /> : <ShoppingBasket size={size * 0.4} strokeWidth={1.75} color={color.red} />}</View>;
 }
 /** An icon on a circle. */
 export function Dot({ icon: I, back, tint }: { icon: LucideIcon; back?: string; tint?: string }) { const dark = use(Dark); return <View style={[s.dot, { backgroundColor: back ?? (dark ? color.coal2 : color.white) }]}><I size={20} strokeWidth={1.75} color={tint ?? (dark ? color.white : color.text)} /></View>; }
 /** One round-cornered block holding rows. */
 export const Block = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => { const dark = use(Dark); return <View style={[s.block, { backgroundColor: dark ? color.coal : color.tile }, style]}>{children}</View>; };
-export function Row({ label, note, value, onPress, icon }: { label: string; note?: string; value?: string; onPress?: () => void; icon?: LucideIcon }) {
+export function Row({ label, note, value, onPress, icon, fresh }: { label: string; note?: string; value?: string; onPress?: () => void; icon?: LucideIcon; /** Not looked at before. */ fresh?: boolean }) {
   const dark = use(Dark);
-  const inner = <>{icon ? <Dot icon={icon} /> : null}<View style={{ flex: 1 }}><T strong={!!icon}>{label}</T>{note ? <T size="small" soft>{note}</T> : null}</View>{value ? <T strong={!onPress} soft={!!onPress} style={s.num}>{value}</T> : null}{onPress ? <ChevronRight size={18} strokeWidth={1.75} color={dark ? color.mist : color.soft} /> : null}</>;
-  return onPress ? <Tap onPress={onPress} style={s.row}>{inner}</Tap> : <View accessible style={s.row}>{inner}</View>;
+  const inner = <>{icon ? <Dot icon={icon} /> : null}<View style={{ flex: 1 }}><T strong={!!icon}>{label}</T>{note ? <T size="small" soft>{note}</T> : null}</View>{value ? <T strong={!onPress} soft={!!onPress} style={s.num}>{value}</T> : null}{fresh ? <View style={s.fresh} /> : null}{onPress ? <ChevronRight size={18} strokeWidth={1.75} color={dark ? color.mist : color.soft} /> : null}</>;
+  return onPress ? <Tap onPress={onPress} accessibilityLabel={fresh ? [`New: ${label}`, note, value].filter(Boolean).join(', ') : undefined} style={s.row}>{inner}</Tap> : <View accessible style={s.row}>{inner}</View>;
 }
-export function Empty({ title, text, action, onPress, picture }: { title: string; text: string; action?: string; onPress?: () => void; picture?: boolean }) {
-  return <View style={s.empty}>{picture ? <Image source={groceries} contentFit="contain" style={{ width: 220, height: 168, marginBottom: space.l }} accessible={false} /> : null}<T size="title" strong style={{ textAlign: 'center' }}>{title}</T><T soft style={{ textAlign: 'center', marginBottom: space.l }}>{text}</T>{action && onPress ? <Button label={action} onPress={onPress} style={{ alignSelf: 'stretch' }} /> : null}</View>;
+/** Nothing here yet: what belongs here, and the way to it. Alone on a page it sits in the middle of the room that is left. */
+export function Empty({ title, text, action, onPress, pic }: { title: string; text: string; action?: string; onPress?: () => void; /** One of the drawings in `art`. */ pic?: number }) {
+  return <View style={s.empty}>{pic ? <Image source={pic} contentFit="contain" style={{ width: 176, height: 176, marginBottom: space.s }} accessible={false} /> : null}<T size="title" strong style={{ textAlign: 'center' }}>{title}</T><T soft style={{ textAlign: 'center', maxWidth: 320 }}>{text}</T>{action && onPress ? <Button label={action} onPress={onPress} style={{ alignSelf: 'stretch', marginTop: space.l }} /> : null}</View>;
 }
 export const Note = ({ children }: { children: string }) => <Block style={{ padding: space.l }}><T soft>{children}</T></Block>;
 /** Quiet shapes in the place of the real content while it loads. */
@@ -168,7 +193,10 @@ export const s = StyleSheet.create({
   tag: { minHeight: 26, borderRadius: 13, paddingHorizontal: 10, justifyContent: 'center', alignSelf: 'flex-start' },
   tile: { aspectRatio: 1, borderRadius: radius.tile, borderCurve: 'continuous', backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.m },
-  empty: { alignItems: 'center', gap: space.s, paddingVertical: 40 },
+  empty: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space.s, paddingTop: space.l, paddingBottom: 40 },
+  chip: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s, borderRadius: 24, borderWidth: 2, paddingHorizontal: space.l },
+  tick: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: color.control, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   block: { borderRadius: radius.tile, borderCurve: 'continuous', overflow: 'hidden' },
+  fresh: { width: 10, height: 10, borderRadius: 5, backgroundColor: color.red },
 });

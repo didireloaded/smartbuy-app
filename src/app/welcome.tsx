@@ -9,7 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { photos } from '@/data/catalogue';
 import { useStore } from '@/data/store';
 import { color, space } from '@/theme';
-import { Brand, Button, T, Tap, tapFeel } from '@/ui/kit';
+import { Button, T, Tap, tapFeel } from '@/ui/kit';
+import { Brand } from '@/ui/logo';
 import { Opening } from '@/ui/opening';
 
 const OPENS = 760;
@@ -27,6 +28,8 @@ export default function Welcome() {
   // The photo settles into place, once.
   const near = useSharedValue(still ? 1 : shut ? 1.16 : 1.06), settle = useAnimatedStyle(() => ({ transform: [{ scale: near.get() }] }));
   useEffect(() => { if (!shut) near.set(withTiming(1, { duration: 900, easing: Easing.bezier(0.23, 1, 0.32, 1) })); }, [near, shut]);
+  // The opening carries its own name to this spot. This one shows as soon as the other has landed on it, so there is no gap when the opening goes.
+  const brand = useAnimatedStyle(() => ({ opacity: still ? o.get() : o.get() < 1 ? 0 : 1 }));
   const tear = () => {
     if (opening.current) return;
     opening.current = true; tapFeel(); meet();
@@ -41,7 +44,7 @@ export default function Welcome() {
       <Animated.View style={[StyleSheet.absoluteFill, settle]}><Image source={photos.welcome} contentFit="cover" contentPosition={{ left: '60%', top: '0%' }} style={{ flex: 1 }} accessible={false} /></Animated.View>
       <LinearGradient colors={['rgba(23,18,16,0.36)', 'rgba(23,18,16,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 110 }} />
       <ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', paddingTop: top + space.l, paddingHorizontal: space.edge }}>
-        <View style={{ alignItems: 'center', opacity: shut ? 0 : 1 }}><Brand /></View>
+        <Animated.View style={[{ alignItems: 'center' }, brand]}><Brand /></Animated.View>
         <View style={{ paddingTop: 160, paddingBottom: bottom + space.m }}>
           {/* The shade follows the words, so they stay readable at any height. */}
           <LinearGradient colors={['rgba(23,18,16,0)', 'rgba(23,18,16,0.5)', 'rgba(23,18,16,0.84)', '#171210']} locations={[0, 0.36, 0.66, 1]} style={{ position: 'absolute', top: 0, left: -space.edge, right: -space.edge, bottom: 0 }} />

@@ -2,7 +2,7 @@ import { Barcode, ShoppingCart, User } from '@/ui/icons';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { color, radius, space } from '@/theme';
-import { Block, Button, Header, Row, T } from '@/ui/kit';
+import { Block, Button, Header, Row, T, Title } from '@/ui/kit';
 import { Page } from '@/ui/page';
 // From the shelf price policy on woermannbrock.com, read on 23 December 2026.
 export default function Promise_() {
@@ -13,7 +13,7 @@ export default function Promise_() {
         <View style={p.rest}><T tint={color.white}>Buying more of the same? Pay the lower of the two prices for the rest.</T></View>
       </View>
       <View style={{ gap: space.s }}>
-        <T size="title" strong accessibilityRole="header" style={{ paddingLeft: space.xs }}>When it counts</T>
+        <Title>When it counts</Title>
         <Block>
           <Row icon={Barcode} label="The barcodes match" note="On the product, the shelf and the till" />
           <Row icon={ShoppingCart} label="The items are already at the till" note="You can’t go back for more at the lower price" />

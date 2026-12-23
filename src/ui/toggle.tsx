@@ -8,7 +8,7 @@ export function Toggle({ label, note, on, set }: { label: string; note?: string;
   const still = useReducedMotion();
   return (
     <Tap accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={note ? `${label}. ${note}` : label} onPress={() => { tapFeel(); set(!on); }} style={[s.row, { paddingHorizontal: space.l }]}>
-      <View style={{ flex: 1 }}><T>{label}</T>{note ? <T size="small" soft>{note}</T> : null}</View>
+      <View style={{ flex: 1 }}><T strong>{label}</T>{note ? <T size="small" soft>{note}</T> : null}</View>
       <Animated.View style={[t.track, { backgroundColor: on ? color.red : color.control, transitionProperty: 'backgroundColor', transitionDuration: 160 }]}><Animated.View style={[t.knob, { transform: [{ translateX: on ? 20 : 0 }], transitionProperty: 'transform', transitionDuration: still ? 0 : 160, transitionTimingFunction: OUT }]} /></Animated.View>
     </Tap>
   );

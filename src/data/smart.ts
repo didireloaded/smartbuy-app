@@ -1,7 +1,7 @@
 // What the member's own slips say about the week ahead, and answers to plain questions. Everything here is worked out on the phone from slips, the list, the budget and the specials. Nothing is guessed.
 import { budgetAfter } from './budget';
 import { addDays, addMonths, dayName, monthName, monthOf, specialsEnd } from './calendar';
-import { aisles, product, type Aisle, type Product, type ProductId } from './catalogue';
+import { aisles, product, products, type Aisle, type Product, type ProductId } from './catalogue';
 import { sums, type Item as Wanted } from './list';
 import { against, type Avoid } from './member';
 import { guessAisle } from './read-slip';
@@ -51,16 +51,25 @@ function when(q: string, now: string): [string, string, string, boolean] {
   if (/(this|past|last) week/.test(q)) return [addDays(now, -6), now, 'in the last seven days', true];
   return [`${m}-01`, now, `in ${monthName(m)}`, /this month/.test(q)];
 }
-const STOP = /\b(how|much|many|what|when|did|do|does|have|i|my|me|we|on|for|the|a|an|of|in|spend|spent|spending|cost|costs|pay|paid|buy|bought|last|this|past|month|week|year|time|is|was|are|it|to|at|price|prices|total|all|so|far|show|each)\b/g;
-/** The product or aisle a question names. */
-function about(q: string, slips: Slip[]): { name: string; has: (l: Slip['lines'][number]) => boolean } | null {
+const STOP = /\b(how|much|many|what|when|did|do|does|have|i|my|me|we|on|for|the|a|an|of|in|spend|spent|spending|cost|costs|pay|paid|buy|bought|last|this|past|month|week|year|time|is|was|are|it|to|at|price|prices|total|all|so|far|show|each|shop|shops|shopped|slip|slips|trip|visit|where|latest|now|today|still|cheap|cheaper|special|specials|deal|deals|sale|any)\b/g;
+/** The product or aisle a question names. `one` is a product, by its name or by what people call it: a farm loaf is bread. */
+type Named = { name: string; one?: boolean; has: (l: { p: Pick<Product, 'name' | 'aisle'> }) => boolean };
+function about(q: string, slips: Slip[]): Named | null {
   const words = q.replace(new RegExp(MONTHS.join('|'), 'g'), ' ').replace(/[^\p{L}\s-]/gu, ' ').replace(STOP, ' ').split(/\s+/).filter((w) => w.length > 2 && !/^(groceries|grocery|shopping|everything|food)$/.test(w)).map((w) => w.replace(/(?<=\w{3})(?:es|s)$/, ''));
   if (!words.length) return null;
-  const names = [...new Set(slips.flatMap((s) => s.lines.map((l) => l.p.name)))].filter((n) => words.every((w) => n.toLowerCase().includes(w)));
-  if (names.length) return { name: names.length === 1 ? names[0].toLowerCase() : words.join(' '), has: (l) => names.includes(l.p.name) };
+  const known = [...slips.flatMap((s) => s.lines.map((l) => l.p)), ...products], names = [...new Set(known.filter((p) => { const all = `${p.name} ${product(p.id) ? p.id : ''}`.toLowerCase(); return words.every((w) => all.includes(w)); }).map((p) => p.name))];
+  if (names.length) return { name: names.length === 1 ? names[0].toLowerCase() : words.join(' '), one: true, has: (l) => names.includes(l.p.name) };
   const own = aisles.find((a) => a.toLowerCase().startsWith(words[0])), kind = own ?? (/^(meat|beef|chicken|braai)$/.test(words[0]) ? 'Butchery' : /^(fruit|vegetable|veg|vegg?ie)$/.test(words[0]) ? 'Fresh' : guessAisle(words.join(' ')));
   // Words nobody knows would land in Pantry, so that only counts when it was asked for.
   return kind !== 'Pantry' || own ? { name: `${kind.toLowerCase()}`, has: (l) => l.p.aisle === kind } : { name: words.join(' '), has: () => false };
+}
+/** What one thing costs: the last price paid, today's special at their branch, or both. */
+function priceOf(x: Named, deals: boolean, { slips, money, now, here }: Ground, none: Answer): Answer {
+  const bought = slips.flatMap((s) => s.lines.filter(x.has).map((l) => ({ s, l }))), last = bought[0], deal = products.find((p) => here(p) && (last ? p.id === last.l.p.id : x.one && x.has({ p })));
+  const more: Partial<Answer> = last ? { rows: bought.slice(0, 5).map(({ s, l }) => ({ name: l.p.name, note: `${dayName(s.date)}, ${placeOf(s)}`, value: money(l.price), id: l.p.id })), go: '/slips', label: 'See the slips' } : {};
+  if (deal && (deals || !last)) return { title: `${money(deal.now)} on special`, text: `${deal.name}, ${deal.size}, until ${dayName(specialsEnd(now))}.${last ? ` You paid ${money(last.l.price)} last time.` : ''}`, ...more };
+  if (!last) return slips.length ? { title: `No ${x.name} on your slips`, text: 'Only things on your slips or on special can be found.' } : none;
+  return { title: deals ? 'Not on special now' : `${money(last.l.price)} last time`, text: `${last.l.p.name}, ${dayName(last.s.date)} at ${placeOf(last.s)}.${deal ? ` On special now for ${money(deal.now)}.` : ''}`, ...more };
 }
 /** A question in ordinary words. What it can't answer it says, with nothing made up. */
 export function answer(question: string, g: Ground): Answer {
@@ -81,6 +90,8 @@ export function answer(question: string, g: Ground): Answer {
     for (const x of all) if (!picks.some((p) => p.id === x.id) && cost + x.price * x.qty <= most) { picks.push(x); cost += x.price * x.qty; }
     return picks.length ? { title: `${picks.length} things for about ${money(cost)}`, text: 'From what you buy most, what runs out soonest first. Prices are today’s special, or the last you paid.', rows: rowsOf(picks, money), add: picks } : { title: 'That’s less than anything you usually buy', text: 'Try a larger amount.' };
   }
+  const x = about(q, slips), dated = when(q, now)[3], deals = /\bspecial|\bdeal|\bsale\b/.test(q);
+  if (x?.one && deals) return priceOf(x, true, g, none);
   if (/worth|special|deal|on sale|this week.*buy|buy.*this week|need|run(ning)? (out|low)/.test(q)) {
     if (!slips.length) return none; const d = due(slips, now, g.avoid, g.here, names).filter((x) => x.off || /need|run/.test(q)), { off } = dueSum(d);
     return d.length ? { title: off ? `Save ${money(off)} on what you usually buy` : 'You may need these soon', text: 'You’re likely to run out of these before the specials end, or soon after.', rows: rowsOf(d, money), add: d } : { title: 'Nothing you need is on special right now', text: 'Your usual things are on your list already, or you bought them not long ago.' };
@@ -98,12 +109,18 @@ export function answer(question: string, g: Ground): Answer {
     const rows = byAisle(here).map(([a, n], i) => ({ a, d: n - was[i][1] })).filter((x) => x.d).sort((x, y) => (diff >= 0 ? y.d - x.d : x.d - y.d)).slice(0, 4);
     return { title: diff === 0 ? 'You’ve spent the same' : `You’ve spent ${money(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'}`, text: `${monthName(m)} so far, against the same days in ${monthName(prev)}. ${here.length} ${here.length === 1 ? 'shop' : 'shops'}, and ${last.length} before.`, rows: rows.map((x) => ({ name: x.a, value: `${x.d > 0 ? '+' : '-'}${money(Math.abs(x.d))}` })), go: '/slips', label: 'See the slips' };
   }
+  if (!x && !dated && /\b(last|latest)\b/.test(q) && /\b(shop|slip|trip|visit)/.test(q)) {
+    const s = slips[0]; if (!s) return none;
+    return { title: `${money(total(s))} at ${placeOf(s)}`, text: `Your last shop, ${dayName(s.date)}.`, rows: s.lines.map((l) => ({ name: l.qty > 1 ? `${l.qty} × ${l.p.name}` : l.p.name, value: money(paid(l)), id: l.p.id })), go: '/slips', label: 'See the slips' };
+  }
+  // A question with a month in it is about what was spent, further down.
+  if (x && !dated && /how much (is|are|was|were|does|do|did)\b|\bprices?\b|\bcosts?\b|\bcheap/.test(q) && !/spen[dt]|cost me/.test(q)) return priceOf(x, false, g, none);
   if (/when|last time|last bought|last buy/.test(q) || (/(pay|paid|cost)/.test(q) && !/spen[dt]/.test(q))) {
-    const x = about(q, slips), hit = x && slips.flatMap((s) => s.lines.filter(x.has).map((l) => ({ s, l }))).slice(0, 5); if (!slips.length) return none;
+    const hit = x && slips.flatMap((s) => s.lines.filter(x.has).map((l) => ({ s, l }))).slice(0, 5); if (!slips.length) return none;
     if (x) return hit!.length ? { title: `Last bought on ${dayName(hit![0].s.date)}`, text: `${money(hit![0].l.price)} at ${placeOf(hit![0].s)}.`, rows: hit!.map(({ s, l }) => ({ name: l.p.name, note: `${dayName(s.date)}, ${placeOf(s)}`, value: money(l.price), id: l.p.id })), go: '/slips', label: 'See the slips' } : { title: `No ${x.name} on your slips`, text: 'Only things on slips you’ve added can be found.' };
   }
   if (/spen[dt]|cost me|how much/.test(q)) {
-    if (!slips.length) return none; const [a, b, words] = when(q, now), here = slips.filter((s) => s.date >= a && s.date <= b), x = about(q, slips);
+    if (!slips.length) return none; const [a, b, words] = when(q, now), here = slips.filter((s) => s.date >= a && s.date <= b);
     const by = here.map((s) => ({ s, c: x ? s.lines.filter(x.has).reduce((n, l) => n + paid(l), 0) : total(s) })).filter((r) => r.c), cost = by.reduce((n, r) => n + r.c, 0);
     return { title: `${money(cost)}${x ? ` on ${x.name}` : ''}`, text: by.length ? `${words.charAt(0).toUpperCase()}${words.slice(1)}, from ${by.length} ${by.length === 1 ? 'slip' : 'slips'}.` : `Nothing on your slips ${words}.`, rows: by.slice(0, 6).map((r) => ({ name: placeOf(r.s), note: dayName(r.s.date), value: money(r.c) })), go: by.length ? '/slips' : undefined, label: 'See the slips' };
   }
@@ -111,4 +128,3 @@ export function answer(question: string, g: Ground): Answer {
 }
 const rowsOf = (d: Due[], money: (c: number) => string) => d.slice(0, 12).map((x) => ({ name: x.qty > 1 ? `${x.qty} × ${x.name}` : x.name, note: x.special ? `Special, last paid ${money(x.last)}` : 'Last price you paid', value: money(x.price * x.qty), id: x.id }));
 export const isSpecial = (id: string): id is ProductId => !!product(id);
-export const daysTo = (day: string, now: string) => (DAYS.indexOf(day) - dayOf(now) + 7) % 7;

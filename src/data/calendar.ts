@@ -1,10 +1,12 @@
-// Every date the app shows comes from here. They are functions, so an app left open over midnight moves on too.
+// Every date the app shows comes from here. A page may remember what these gave it, so ui/each-day.tsx starts the pages afresh on a new day.
 const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const two = (n: number) => `${n}`.padStart(2, '0'), num = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) / 864e5;
 /** The day the built-in history was written for. A phone with its clock behind this stays on it. */
 export const START_DAY = '2026-12-22';
 /** Today on the phone's own clock, as 2026-12-22. */
 export const today = () => { const d = new Date(), now = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; return now < START_DAY ? START_DAY : now; };
+/** The word to greet with. */
+export const greeting = () => { const hour = new Date().getHours(); return hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening'; };
 export const addDays = (d: string, n: number) => new Date((num(d) + n) * 864e5).toISOString().slice(0, 10);
 export const daysBetween = (a: string, b: string) => num(b) - num(a);
 /** "2026-12" and a number of months, to "2027-01". */

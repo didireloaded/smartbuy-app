@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { aisles, money, products } from '@/data/catalogue';
 import { byWalk, itemsOf, sums } from '@/data/list';
+import { art } from '@/data/loyalty';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
 import { useBright } from '@/ui/bright';
@@ -16,10 +17,10 @@ export default function Shop() {
   const { hearts, list, tick } = useStore(), items = itemsOf(products, hearts, list), walk = byWalk(items, aisles), sum = sums(items);
   // Starts at the first aisle with something left in it.
   const [at, setAt] = useState(() => Math.max(0, walk.findIndex((a) => a.items.some((i) => !i.got)))), here = walk[Math.min(at, walk.length - 1)], last = at >= walk.length - 1;
-  if (!here) return <Page dark header={<View style={h.top}><Round icon={X} label="Close" onPress={goBack} /></View>}><Empty title="Nothing on your list" text="Add what you need first." action="Open my list" onPress={() => router.replace('/list')} /></Page>;
+  if (!here) return <Page header={<View style={h.top}><Round icon={X} label="Close" onPress={goBack} /></View>}><Empty pic={art.basket} title="Nothing on your list" text="Add what you need first." action="Open my list" onPress={() => router.replace('/list')} /></Page>;
   const left = here.items.filter((i) => !i.got).length;
   return (
-    <Page dark gap={space.s} header={<View style={{ gap: space.m }}>
+    <Page gap={space.s} header={<View style={{ gap: space.m }}>
       <View style={h.top}><Round icon={X} label="Close" onPress={goBack} /><View style={{ alignItems: 'flex-end' }}><T strong style={s.num}>{sum.done} of {sum.count}</T>{sum.all ? <T soft style={s.num}>{money(sum.got)} in the trolley</T> : null}</View></View>
       <View style={{ paddingHorizontal: space.edge, gap: space.m }}><Meter part={sum.done / sum.count} label={`${sum.done} of ${sum.count} in the trolley`} /><T size="hero" strong accessibilityRole="header" accessibilityLiveRegion="polite">{here.aisle}</T></View>
     </View>} footer={<View style={{ flexDirection: 'row', gap: space.s }}>{at ? <Button plain label="Back" onPress={() => { tapFeel(); setAt(at - 1); }} style={h.big} /> : null}<Button label={last ? 'Done' : `Next, ${walk[at + 1].aisle}`} onPress={() => { doneFeel(); if (last) goBack(); else setAt(at + 1); }} style={[h.big, { flex: 1 }]} /></View>}>

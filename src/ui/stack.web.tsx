@@ -16,6 +16,7 @@ const listen = (f: () => void) => { told.add(f); return () => { told.delete(f); 
 
 export function useMoves(still: boolean): Options {
   const done = useSyncExternalStore(listen, () => swiped, () => false);
-  return { headerShown: false, title: 'SmartBuy', cardStyle: { flex: 1, backgroundColor: color.page }, animation: done ? 'none' : still ? 'fade' : 'slide_from_right', transitionSpec: { open: spec, close: spec }, gestureEnabled: false };
+  return { headerShown: false, title: 'SmartBuy', cardStyle: { flex: 1, backgroundColor: color.night }, animation: done ? 'none' : still ? 'fade' : 'slide_from_right', transitionSpec: { open: spec, close: spec }, gestureEnabled: false };
 }
-export const backed: Extract<Options, object> = { cardStyle: { flex: 1, backgroundColor: color.night } };
+/** For the one white page. */
+export const paper: Extract<Options, object> = { cardStyle: { flex: 1, backgroundColor: color.white } };

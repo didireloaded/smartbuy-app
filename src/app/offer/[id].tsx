@@ -1,6 +1,5 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,7 +8,9 @@ import { offers, product, rand, STAMPS, stampCards, tiles, treats } from '@/data
 import { birthdayKey, birthdayNow, fitAt, offerKey, stampKey, stampsOn, usedOn } from '@/data/offers';
 import { useStore } from '@/data/store';
 import { color, space } from '@/theme';
-import { Button, doneFeel, Empty, goBack, Round, T } from '@/ui/kit';
+import { art } from '@/data/loyalty';
+import { Button, doneFeel, Empty, goBack, Header, Round, T } from '@/ui/kit';
+import { Behind, Page } from '@/ui/page';
 import { ArrowLeft, Check, MapPin } from '@/ui/icons';
 import { useBright } from '@/ui/bright';
 import { Barcode, Facts, RedBack, Slip } from '@/ui/ticket';
@@ -22,11 +23,11 @@ export default function Offer() {
   // Marked during this visit. Only then can it be taken back, for a tap by mistake.
   const [just, setJust] = useState(false);
   const o = offers.find((x) => x.id === id), p = product(id), stamps = stampCards.find((c) => c.id === free), party = free === 'birthday' && birthdayNow(me.birth), gift = (!!stamps || party) && treats.some((t) => t === id), full = party ? !used.some((u) => u.key === birthdayKey()) : !!stamps && stampsOn(stamps, used, fresh) >= STAMPS;
-  if (!p || (free ? !gift || (!full && !just) : !o)) return <View style={{ flex: 1, justifyContent: 'center', padding: space.edge }}><Empty title={gift ? 'This stamp card isn’t full' : 'This offer has ended'} text={gift ? 'Collect seven stamps for a free item.' : 'Look for new ones under your card.'} action="Go back" onPress={goBack} /></View>;
+  if (!p || (free ? !gift || (!full && !just) : !o)) return <Page header={<Header title={gift ? 'Free item' : 'Offer'} />}><Empty pic={gift ? art.gift : art.tag} title={gift ? 'This stamp card isn’t full' : 'This offer has ended'} text={gift ? 'Collect seven stamps for a free item.' : 'Look for new ones under your card.'} action="Go back" onPress={goBack} /></Page>;
   const code = party ? 'SB-BIRTHDAY' : gift ? 'SB-FREE-ITEM' : o!.code, key = party ? birthdayKey() : gift ? stampKey(stamps!.id) : offerKey(o!.id), on = gift ? (just ? today() : '') : usedOn(used, o!.id), fit = fitAt(p.id, home);
   return (
     <View style={{ flex: 1, backgroundColor: color.red, paddingTop: top + space.s, paddingHorizontal: space.edge }}>
-      <RedBack /><StatusBar style="light" />
+      <RedBack /><Behind back={color.red} />
       <Round white icon={ArrowLeft} label="Back" onPress={goBack} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingTop: over - 8, paddingBottom: space.l }}>
         <View><Slip>

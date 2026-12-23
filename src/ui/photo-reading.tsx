@@ -13,7 +13,7 @@ export function PhotoReading({ photo, stage, part, cancel }: { photo: Blob; stag
   const still = useReducedMotion(), uri = useMemo(() => URL.createObjectURL(photo), [photo]);
   useEffect(() => () => URL.revokeObjectURL(uri), [uri]);
   return (
-    <Page dark glow gap={space.l} header={<Header title="Reading your slip" />} footer={<Button plain label="Cancel" onPress={cancel} />}>
+    <Page glow gap={space.l} header={<Header title="Reading your slip" />} footer={<Button plain label="Cancel" onPress={cancel} />}>
       <View style={c.frame}>
         <Image source={{ uri }} contentFit="contain" style={StyleSheet.absoluteFill} accessibilityLabel="Your photo of the slip" />
         {still ? null : <Animated.View pointerEvents="none" style={[c.light, { animationName: { from: { transform: [{ translateY: -72 }] }, to: { transform: [{ translateY: TALL }] } }, animationDuration: 1800, animationIterationCount: 'infinite', animationTimingFunction: 'ease-in-out' }]}><LinearGradient colors={['rgba(225,0,32,0)', 'rgba(225,0,32,0.55)']} style={{ flex: 1 }} /></Animated.View>}

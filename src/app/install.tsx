@@ -10,7 +10,7 @@ export default function Install() {
   const apple = Platform.OS === 'web' && /iPhone|iPad|iPod/.test(navigator.userAgent);
   return (
     <Page header={<Header title="Add to home screen" sub="Three taps" />}>
-      <View style={{ alignItems: 'center', gap: space.m, backgroundColor: color.tile, borderRadius: radius.card, padding: space.xl }}><Image source={require('../../assets/icon.png')} style={{ width: 96, height: 96, borderRadius: 22 }} accessible={false} /><T strong>SmartBuy</T></View>
+      <View style={{ alignItems: 'center', gap: space.m, backgroundColor: color.coal, borderRadius: radius.card, borderCurve: 'continuous', padding: space.xl }}><Image source={require('../../assets/icon.png')} style={{ width: 96, height: 96, borderRadius: 22 }} accessible={false} /><T strong>SmartBuy</T></View>
       <Block>{(apple ? IOS : OTHER).map(([label, note, icon]) => <Row key={label} icon={icon} label={label} note={note} />)}</Block>
     </Page>
   );

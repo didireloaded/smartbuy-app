@@ -40,7 +40,7 @@ export default function Scan() {
   const photo = () => { pickSlip().then((ok) => { if (ok) router.push('/read-slip'); }).catch(() => {}); }, own = canRead && kind === 'slip';
   const hint = own ? 'Lay it flat in good light, with the whole slip in the photo' : kind === 'slip' ? (waiting ? 'Lay the slip flat and fit it in the frame' : 'No new slips to scan. You can still paste the text of one.') : 'Point at the code on a poster, shelf or slip';
   return (
-    <Page dark header={<Header title="Scan" />} gap={space.l} footer={<View style={{ gap: space.s }}>
+    <Page header={<Header title="Scan" />} gap={space.l} footer={<View style={{ gap: space.s }}>
       {kind === 'slip' && !canRead && allowed?.granted ? <Button icon={Camera} label="Scan slip" disabled={!waiting} onPress={read} /> : null}
       {kind === 'slip' && (canRead || !allowed?.granted) && waiting && !fresh ? <Button plain={canRead} icon={ReceiptText} label="Add my latest slip" onPress={read} /> : null}
       {kind === 'slip' ? <Button plain icon={ClipboardPaste} label="Paste the text of a slip" onPress={() => router.push({ pathname: '/read-slip', params: { how: 'text' } })} /> : null}

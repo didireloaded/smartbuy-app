@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { dayName, lastDay, monthName, thisMonth } from '@/data/calendar';
 import { router, useIsFocused } from 'expo-router';
-import { Check, ChevronRight, CircleHelp, Lock } from '@/ui/icons';
+import { ChevronRight, CircleHelp, Lock } from '@/ui/icons';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { group, money } from '@/data/catalogue';
 import { art, badges, levelFor, LEVELS, missions, type Goal } from '@/data/loyalty';
@@ -10,7 +10,7 @@ import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
 import { LevelRing } from '@/ui/charts';
 import { Badge } from '@/ui/badge';
-import { Block, Button, Failed, Figure, Meter, Note, pts, Round, s, Section, T, TabTitle, Tag, Tap, Waiting } from '@/ui/kit';
+import { Block, Button, Failed, Figure, Meter, Note, pts, Round, s, Section, T, TabTitle, Tag, Tap, Tick, Waiting } from '@/ui/kit';
 import { Page } from '@/ui/page';
 import { Suri } from '@/ui/suri';
 
@@ -20,7 +20,7 @@ export default function Rewards() {
   const lv = levelFor(lifetime), all = missions(slips, savedNow), open = all.filter((m) => m.have < m.need), now = open[0], rest = all.filter((m) => m !== now), got = badges(slips, savedMost, budget, lifetime).flatMap((g) => g.items).sort((a, b) => +(b.have >= b.need) - +(a.have >= a.need));
   const off = saved(inMonth(slips, thisMonth()));
   return (
-    <Page dark tab gap={space.edge}>
+    <Page tab gap={space.edge}>
       <TabTitle right={<Round icon={CircleHelp} label="How points work" onPress={() => router.push('/help')} />}>Rewards</TabTitle>
       {preview === 'loading' ? <Waiting rows /> : preview === 'error' ? <Failed what="Your rewards" /> : <>
         {preview === 'offline' ? <Note>You’re offline. Points are from your last visit.</Note> : null}
@@ -43,7 +43,7 @@ export default function Rewards() {
 
         <View style={{ gap: space.s }}>
           <Section title={`${month} medal`} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.xs, marginTop: -space.s, marginBottom: space.xs }}><View style={{ flexDirection: 'row', gap: space.xs }}>{all.map((m) => <View key={m.id} style={[b.dot, { backgroundColor: m.have >= m.need ? color.red : color.coal2 }]}>{m.have >= m.need ? <Check size={14} strokeWidth={3} color={color.white} /> : null}</View>)}</View><T soft style={{ flex: 1 }}>{medals.includes(thisMonth()) ? 'Yours to keep' : `Finish all three by ${dayName(lastDay(thisMonth()))}`}</T></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.xs, marginTop: -space.s, marginBottom: space.xs }}><View style={{ flexDirection: 'row', gap: space.xs }}>{all.map((m) => <Tick key={m.id} on={m.have >= m.need} />)}</View><T soft style={{ flex: 1 }}>{medals.includes(thisMonth()) ? 'Yours to keep' : `Finish all three by ${dayName(lastDay(thisMonth()))}`}</T></View>
           {now ? (
             <View style={b.mission}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><View style={{ flex: 1 }}><T size="title" strong tint={color.white}>{now.name}</T><T tint={color.white}>{now.what}</T></View><Image source={now.art} contentFit="contain" style={{ width: 92, height: 92 }} accessible={false} /></View>
@@ -69,6 +69,5 @@ export default function Rewards() {
 const b = StyleSheet.create({
   next: { width: 76, height: 76, borderRadius: 38, backgroundColor: color.blush, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   mission: { backgroundColor: color.red, borderRadius: radius.card, borderCurve: 'continuous', padding: space.edge, gap: space.m },
-  dot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   half: { flex: 1, minHeight: 184, borderRadius: radius.card, borderCurve: 'continuous', padding: space.l, justifyContent: 'space-between' },
 });

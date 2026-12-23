@@ -9,7 +9,7 @@ export function SpecialRow({ p, first, grey, where }: { p: Product; first?: bool
   return (
     <Dark value={false}>
       <Tap accessibilityRole="link" accessibilityLabel={`${p.name}, ${money(p.now)}, was ${money(p.was)}, ${daysLeftText()}${where ? `, at ${where}` : ''}`} onPress={() => openProduct(p.id)} style={[r.row, { backgroundColor: first ? color.blush : grey ? color.tile : color.white }, first && { minHeight: 104 }]}>
-        <View style={[r.photo, { backgroundColor: first || grey ? color.white : color.tile }]}><Face id={p.id} size={58} /></View>
+        <Face id={p.id} size={64} back={grey ? color.white : undefined} />
         <View style={{ flex: 1 }}><T strong numberOfLines={2}>{p.name}</T><T size="small" soft>{p.size}, was {money(p.was)}</T>{where ? <T size="small" strong numberOfLines={2}>{where}</T> : null}{first ? <T size="title" strong style={s.num}>{money(p.now)}</T> : null}</View>
         {first
           ? <View style={{ alignItems: 'flex-end', gap: space.s }}><Tag back={color.rose}>{daysLeftText()}</Tag><View style={r.see}><T strong tint={color.white}>See</T><ChevronRight size={18} strokeWidth={1.75} color={color.white} /></View></View>
@@ -20,6 +20,5 @@ export function SpecialRow({ p, first, grey, where }: { p: Product; first?: bool
 }
 const r = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 88, borderRadius: radius.card, borderCurve: 'continuous', padding: space.m, paddingRight: space.l },
-  photo: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   see: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 40, borderRadius: 20, paddingLeft: space.l, paddingRight: space.s, backgroundColor: color.black },
 });

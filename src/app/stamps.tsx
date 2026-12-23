@@ -1,20 +1,19 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Check, Gift } from '@/ui/icons';
+import { Gift } from '@/ui/icons';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { product, stampCards, STAMPS, tiles, treats, type ProductId } from '@/data/catalogue';
+import { product, stampCards, STAMPS, treats, type ProductId } from '@/data/catalogue';
 import { stampsOn } from '@/data/offers';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
-import { Button, doneFeel, Failed, Header, Note, Photo, s, T, Tap, tapFeel, Waiting } from '@/ui/kit';
+import { Button, doneFeel, Failed, Header, Note, Photo, s, T, Tap, tapFeel, Treat, Waiting } from '@/ui/kit';
 import { Swap } from '@/ui/motion';
 import { Page } from '@/ui/page';
 /** Tap it, or hold and drag it up to the gift space. */
-function Treat({ id, on, onPick }: { id: ProductId; on: boolean; onPick: (id: ProductId) => void }) {
+function Loose({ id, on, onPick }: { id: ProductId; on: boolean; onPick: (id: ProductId) => void }) {
   const x = useSharedValue(0), y = useSharedValue(0), held = useSharedValue(0);
   const back = { duration: 400, dampingRatio: 0.8, reduceMotion: ReduceMotion.System };
   const drag = Gesture.Pan().activateAfterLongPress(180)
@@ -26,16 +25,13 @@ function Treat({ id, on, onPick }: { id: ProductId; on: boolean; onPick: (id: Pr
   return (
     <GestureDetector gesture={drag}>
       <Animated.View style={[{ flex: 1 }, move]}>
-        <Tap accessibilityRole="radio" accessibilityLabel={product(id)!.name} accessibilityState={{ checked: on }} onPress={() => onPick(id)} style={{ gap: space.s }}>
-          <View style={[s.tile, { borderWidth: 2, borderColor: on ? color.red : color.tile }]}><Image source={tiles[id]} draggable={false} contentFit="contain" style={{ width: '100%', height: '100%' }} accessible={false} />{on ? <View style={k.tick}><Check size={14} strokeWidth={2.5} color={color.white} /></View> : null}</View>
-          <T size="small" strong={on} style={{ textAlign: 'center' }}>{product(id)!.name}</T>
-        </Tap>
+        <Treat id={id} name={product(id)!.name} on={on} onPress={() => onPick(id)} />
       </Animated.View>
     </GestureDetector>
   );
 }
 export default function Stamps() {
-  const still = useReducedMotion(), choose = (id: ProductId) => { tapFeel(); setPick(id); };
+  const still = useReducedMotion(), choose = (id: ProductId) => setPick(id);
   const { preview, fresh, used } = useStore(), [open, setOpen] = useState<string>('bakery'), [pick, setPick] = useState<ProductId | null>(null);
   const card = stampCards.find((c) => c.id === open)!, have = stampsOn(card, used, fresh), full = have >= STAMPS;
   const online = preview !== 'offline', shown = preview !== 'loading' && preview !== 'error';
@@ -44,7 +40,7 @@ export default function Stamps() {
   const slot = (i: number) => i === STAMPS && full && pick
     ? <Animated.View key={pick} entering={still ? undefined : ZoomIn.duration(180).withInitialValues({ transform: [{ scale: 0.9 }] })} style={[k.slot, { backgroundColor: color.white, borderWidth: 3, borderColor: color.red }]}><Photo id={pick} style={{ width: '66%', height: '66%' }} /></Animated.View>
     : i === STAMPS
-    ? <View style={[k.slot, full ? { backgroundColor: color.red } : k.empty]}><Gift size={24} strokeWidth={1.5} color={full ? color.white : '#a9a9b0'} /></View>
+    ? <View style={[k.slot, full ? { backgroundColor: color.red } : k.empty]}><Gift size={24} strokeWidth={1.75} color={full ? color.white : color.mist} /></View>
     : i < have ? <View style={[k.slot, { backgroundColor: color.white }]}><View style={k.ring} /><Photo id={card.product} style={{ width: '60%', height: '60%' }} /></View>
     : <View style={[k.slot, k.empty]} />;
   return (
@@ -57,7 +53,7 @@ export default function Stamps() {
             const on = c.id === open;
             return (
               <Tap key={c.id} onPress={() => { tapFeel(); setOpen(c.id); setPick(null); }} accessibilityState={{ selected: on }} style={{ alignItems: 'center', gap: space.s, minWidth: 68 }}>
-                <Animated.View style={[k.pick, on && { borderColor: color.red }, { transitionProperty: 'borderColor', transitionDuration: 160 }]}><Photo id={c.product} style={{ width: 44, height: 44 }} /></Animated.View>
+                <Animated.View style={[k.pick, on && { borderColor: color.red, backgroundColor: color.blush }, { transitionProperty: ['borderColor', 'backgroundColor'], transitionDuration: 160 }]}><Photo id={c.product} style={{ width: 44, height: 44 }} /></Animated.View>
                 <T size="small" strong={on} soft={!on}>{c.name}</T>
               </Tap>
             );
@@ -65,8 +61,8 @@ export default function Stamps() {
         </View>
         <View style={k.card}><Swap k={open} style={{ gap: space.edge }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-            <View style={{ flex: 1 }}><T size="title" strong tint={color.white} accessibilityRole="header">{card.name}</T><T tint="#c9c9cf">{full ? 'Your free item is ready' : `${STAMPS - have} more for a free item`}</T></View>
-            <T size="title" strong tint={color.white} style={s.num}>{have} of {STAMPS}</T>
+            <View style={{ flex: 1 }}><T size="title" strong accessibilityRole="header">{card.name}</T><T soft>{full ? 'Your free item is ready' : `${STAMPS - have} more for a free item`}</T></View>
+            <T size="title" strong style={s.num}>{have} of {STAMPS}</T>
           </View>
           <View accessible accessibilityLabel={`${have} of ${STAMPS} stamps`} style={{ gap: space.m }}>
             {[0, 4].map((r) => <View key={r} style={{ flexDirection: 'row', gap: space.m }}>{[0, 1, 2, 3].map((n) => <View key={n} style={{ flex: 1 }}>{slot(r + n)}</View>)}</View>)}
@@ -74,9 +70,9 @@ export default function Stamps() {
         </Swap></View>
         {full ? (
           <View style={{ gap: space.l }}>
-            <View><T size="title" strong accessibilityRole="header">Choose a free item</T><T soft>Tap one, or hold and drag it to the gift</T></View>
+            <View style={{ paddingLeft: space.xs }}><T size="title" strong accessibilityRole="header">Choose a free item</T><T soft>Tap one, or hold and drag it to the gift</T></View>
             <View style={{ flexDirection: 'row', gap: space.m }}>
-              {treats.map((t) => <Treat key={t} id={t} on={pick === t} onPick={choose} />)}
+              {treats.map((t) => <Loose key={t} id={t} on={pick === t} onPick={choose} />)}
             </View>
           </View>
         ) : null}
@@ -85,10 +81,9 @@ export default function Stamps() {
   );
 }
 const k = StyleSheet.create({
-  pick: { width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: color.tile, backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: color.black, borderRadius: radius.card, borderCurve: 'continuous', padding: space.edge, gap: space.edge },
+  pick: { width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: color.white, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
+  card: { backgroundColor: color.coal, borderRadius: radius.card, borderCurve: 'continuous', padding: space.edge, gap: space.edge },
   slot: { aspectRatio: 1, borderRadius: 60, alignItems: 'center', justifyContent: 'center' },
-  empty: { borderWidth: 1, borderStyle: 'dashed', borderColor: '#85858b' },
+  empty: { borderWidth: 1, borderStyle: 'dashed', borderColor: color.control },
   ring: { position: 'absolute', top: 4, left: 4, right: 4, bottom: 4, borderRadius: 60, borderWidth: 1.5, borderColor: color.red },
-  tick: { position: 'absolute', top: 6, right: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: color.red, alignItems: 'center', justifyContent: 'center' },
 });

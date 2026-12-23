@@ -1,4 +1,4 @@
-import { Redirect, router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { View } from 'react-native';
 import { rand } from '@/data/catalogue';
 import { AVOIDS, eachShop, GOALS, named } from '@/data/member';
@@ -6,7 +6,7 @@ import { useStore } from '@/data/store';
 import { space } from '@/theme';
 import { BadgePercent, Coins, LayoutGrid, MapPin, PiggyBank } from '@/ui/icons';
 import { useInstall } from '@/ui/install';
-import { Block, Button, pts, Row, T } from '@/ui/kit';
+import { Block, Button, enterHome, pts, Row, T } from '@/ui/kit';
 import { MemberCard } from '@/ui/member-card';
 import { Land } from '@/ui/motion';
 import { Page } from '@/ui/page';
@@ -15,7 +15,7 @@ export default function Ready() {
   const { me, home, budget, balance, member } = useStore(), install = useInstall();
   if (!member) return <Redirect href="/" />;
   return (
-    <Page dark glow gap={space.xl} footer={<View style={{ gap: space.s }}><Button label="Open SmartBuy" onPress={() => router.replace('/home')} />{install ? <Button plain label="Add to home screen" onPress={install} /> : null}</View>}>
+    <Page glow gap={space.xl} footer={<View style={{ gap: space.s }}><Button label="Open SmartBuy" onPress={enterHome} />{install ? <Button plain label="Add to home screen" onPress={install} /> : null}</View>}>
       <View style={{ paddingTop: space.xxl, paddingLeft: space.xs, gap: space.xs }}><T size="hero" strong accessibilityRole="header">Welcome, {me.first}</T><T size="title" soft>Your card is ready to use</T></View>
       <Land><MemberCard me={me} /></Land>
       <Block>

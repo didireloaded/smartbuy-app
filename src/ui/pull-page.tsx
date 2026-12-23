@@ -1,5 +1,3 @@
-import { useIsFocused } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { createContext, use, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, { interpolate, Easing, ReduceMotion, useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useReducedMotion, useScrollOffset, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
@@ -8,6 +6,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { color, NAV, space } from '@/theme';
 import { ChevronDown } from '@/ui/icons';
 import { Dark, T, Tap, tapFeel } from '@/ui/kit';
+import { Behind } from '@/ui/page';
 const web = Platform.OS === 'web', SOFT = Easing.bezier(0.23, 1, 0.32, 1), BAR = 76;
 // Browsers scroll on their own thread, so there the pinning is left to CSS. Phones follow the finger from the same thread.
 const stick = (web ? { position: 'sticky', top: 0 } : {}) as ViewStyle, snap = (web ? { scrollSnapType: 'y mandatory' } : {}) as ViewStyle, stop = (web ? { scrollSnapAlign: 'start', scrollSnapStop: 'normal' } : {}) as ViewStyle;
@@ -27,12 +26,11 @@ export function Pop({ i, out, children }: { i: number; out: boolean; children: R
  * It is ordinary scrolling: the page starts scrolled past the panel, so a wheel, a flick and a screen reader all work.
  */
 export function PullPage({ greeting, panel, bar, hint, children }: { greeting: ReactNode; panel: (out: boolean) => ReactNode; bar: ReactNode; hint: string; children: ReactNode }) {
-  const { top, bottom } = useSafeAreaInsets(), here = useIsFocused(), still = useReducedMotion(), ref = useAnimatedRef<Animated.ScrollView>(), y = useScrollOffset(ref);
+  const { top, bottom } = useSafeAreaInsets(), still = useReducedMotion(), ref = useAnimatedRef<Animated.ScrollView>(), y = useScrollOffset(ref);
   const [head, setHead] = useState(0), [tall, setTall] = useState(0), [view, setView] = useState(0), [out, setOut] = useState(false), [covered, setCovered] = useState(true), [met, setMet] = useState(false), placed = useRef(0), ready = head > 0 && tall > 0 && view > 0, bared = met && !out;
   // `live` waits for the page to be in its place: before that it sits at 0, which isn't a pull.
   const seen = useSharedValue(0), live = useSharedValue(false);
   useAnimatedReaction(() => tall > 0 && y.get() >= tall - 2, (now) => { if (now) live.set(true); });
-  useEffect(() => { if (here && web) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color.night); }, [here]);
   // Starts below the panel, and stays put when the panel changes height.
   useEffect(() => { if (!ready || placed.current === tall) return; const first = !placed.current; placed.current = tall; if (first || covered) ref.current?.scrollTo({ y: tall, animated: false }); }, [ready, tall, covered, ref]);
   // The first look at the points, by pulling or by scrolling on, brings in the bar for good.
@@ -47,7 +45,7 @@ export function PullPage({ greeting, panel, bar, hint, children }: { greeting: R
   return (
     <Dark value>
       <View style={{ flex: 1, backgroundColor: color.night, paddingTop: top }}>
-        {here ? <StatusBar style="light" /> : null}
+        <Behind />
         <Animated.ScrollView ref={ref} onLayout={(e) => setView(e.nativeEvent.layout.height)} scrollEventThrottle={16} showsVerticalScrollIndicator={false} snapToOffsets={ready ? [0, tall] : undefined} snapToEnd={false} decelerationRate="normal" style={[{ opacity: ready ? 1 : 0 }, snap]}>
           <View style={[{ height: head + tall }, stop]}>
             <Animated.View style={[stick, pinned]}>

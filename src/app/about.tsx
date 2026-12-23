@@ -3,7 +3,7 @@ import { Bell, ChevronRight, Coins, PiggyBank, Send, ShoppingBasket, Ticket, Tro
 import { StyleSheet, View } from 'react-native';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
-import { Block, Button, Dot, Header, s, T, Tap } from '@/ui/kit';
+import { Block, Button, Dot, Header, s, T, Tap, Title } from '@/ui/kit';
 import { Page } from '@/ui/page';
 // The list and the steps follow woermannbrock.com/smartbuy, read on 23 December 2026.
 const STEPS = ['Create an account in this app, or ask a cashier at any branch', 'Give your name, surname and mobile number', 'Start using your card. Most work straight away'];
@@ -25,9 +25,9 @@ export default function About() {
         {STEPS.map((t, i) => <View key={t} accessible style={{ flexDirection: 'row', gap: space.m }}><View style={a.n}><T size="small" strong tint={color.redDown} maxFontSizeMultiplier={1.2}>{i + 1}</T></View><T tint={color.white} style={{ flex: 1 }}>{t}</T></View>)}
       </View>
       <View style={{ gap: space.s }}>
-        <T size="title" strong accessibilityRole="header" style={{ paddingLeft: space.xs }}>What members get</T>
+        <Title>What members get</Title>
         <Block style={{ borderRadius: radius.card, padding: space.xs }}>{GETS.map(([name, note, icon, go]) => {
-          const inner = <><Dot icon={icon} /><View style={{ flex: 1 }}><T strong>{name}</T><T size="small" soft>{note}</T></View>{go && member ? <ChevronRight size={18} strokeWidth={1.75} color={color.soft} /> : null}</>;
+          const inner = <><Dot icon={icon} /><View style={{ flex: 1 }}><T strong>{name}</T><T size="small" soft>{note}</T></View>{go && member ? <ChevronRight size={18} strokeWidth={1.75} color={color.mist} /> : null}</>;
           return go && member ? <Tap key={name} onPress={go} style={s.row}>{inner}</Tap> : <View key={name} accessible style={s.row}>{inner}</View>;
         })}</Block>
       </View>

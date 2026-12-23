@@ -6,16 +6,16 @@ import { birthdayKey, birthdayNow, sorted, stampsOn, type Offer } from '@/data/o
 import { useStore } from '@/data/store';
 import { color, space } from '@/theme';
 import { Cake, Gift } from '@/ui/icons';
-import { Block, Dark, Row, T, Tap } from '@/ui/kit';
+import { Block, Row, T, Tap, Title } from '@/ui/kit';
 import { Voucher } from '@/ui/ticket';
 /** Every offer: what works at the member's branch first, what is used last. */
 export function OfferList() {
   const { home, used, fresh, me } = useStore(), full = stampCards.some((c) => stampsOn(c, used, fresh) >= STAMPS), treat = birthdayNow(me.birth) && !used.some((u) => u.key === birthdayKey()), { here, other, done } = sorted(home, used);
-  const part = (title: string, list: Offer[]) => (list.length ? <View key={title} style={{ gap: space.s }}><T size="title" strong accessibilityRole="header" style={{ paddingLeft: space.xs }}>{title}</T>{list.map((o) => <Voucher key={o.id} o={o} />)}</View> : null);
+  const part = (title: string, list: Offer[]) => (list.length ? <View key={title} style={{ gap: space.s }}><Title>{title}</Title>{list.map((o) => <Voucher key={o.id} o={o} />)}</View> : null);
   return (
     <View style={{ gap: space.l }}>
       {home ? null : <Tap onPress={() => router.push('/store')} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: space.xs }}><T>Not every branch has every offer. <T strong tint={color.rose}>Choose your branch</T></T></Tap>}
-      {treat ? <Block style={{ backgroundColor: color.red }}><Dark value><Row icon={Cake} label="Your birthday treat" note="Pick something free" onPress={() => router.push('/birthday')} /></Dark></Block> : null}
+      {treat ? <Block style={{ backgroundColor: color.red }}><Row icon={Cake} label="Your birthday treat" note="Pick something free" onPress={() => router.push('/birthday')} /></Block> : null}
       {part(home ? `At ${home}` : 'Your offers', here)}
       {part('Check before you go', other)}
       {part('Used', done)}

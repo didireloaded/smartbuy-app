@@ -6,30 +6,30 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, space } from '@/theme';
+import { EachDay } from '@/ui/each-day';
 import { Tap, tapFeel } from '@/ui/kit';
 import { OUT } from '@/ui/motion';
 
-const tabs: Record<string, [string, LucideIcon, boolean]> = { home: ['Home', LayoutGrid, true], specials: ['Specials', BadgePercent, true], card: ['My card', ScanBarcode, true], spending: ['Spending', ReceiptText, true], rewards: ['Rewards', Trophy, true] };
+const tabs: Record<string, [string, LucideIcon]> = { home: ['Home', LayoutGrid], specials: ['Specials', BadgePercent], card: ['My card', ScanBarcode], spending: ['Spending', ReceiptText], rewards: ['Rewards', Trophy] };
 type Options = Exclude<React.ComponentProps<typeof Tabs>['screenOptions'], undefined | ((...a: never[]) => unknown)>;
 type BarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 const MOVE = 240, STAY = 300, SHIFT = 28, fade = { transitionProperty: 'opacity', transitionDuration: 200 } as const;
-/** Five round buttons floating over the page, dark on the dark pages. One disc slides to the page you are on. */
+/** Five round buttons floating over the page. One white disc slides to the page you are on. */
 function Bar({ state, navigateToTab }: BarProps) {
-  const { bottom } = useSafeAreaInsets(), window = useWindowDimensions().width, still = useReducedMotion(), n = state.routes.length, dark = tabs[state.routes[state.index].name][2];
+  const { bottom } = useSafeAreaInsets(), window = useWindowDimensions().width, still = useReducedMotion(), n = state.routes.length;
   const [w, setW] = useState(Math.min(window, 430) - space.edge * 2), size = Math.min(64, (w - space.xs * (n - 1)) / n), step = (w - size) / (n - 1), disc = { width: size, height: size, borderRadius: size / 2 };
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: dark ? 0 : 1 }, fade]}><LinearGradient colors={['rgba(255,255,255,0)', color.page]} locations={[0, 0.62]} style={{ flex: 1 }} /></Animated.View>
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: dark ? 1 : 0 }, fade]}><LinearGradient colors={['rgba(20,20,22,0)', color.night]} locations={[0, 0.62]} style={{ flex: 1 }} /></Animated.View>
+      <LinearGradient pointerEvents="none" colors={['rgba(20,20,22,0)', color.night]} locations={[0, 0.62]} style={StyleSheet.absoluteFill} />
       <View style={{ paddingHorizontal: space.edge, paddingTop: space.xl, paddingBottom: Math.max(bottom, space.l) }}>
         <View accessibilityRole="tablist" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={b.row}>
-          {state.routes.map((r, i) => <Tap key={r.key} onPress={() => { tapFeel(); navigateToTab(r.key); }} accessibilityRole="tab" accessibilityLabel={tabs[r.name][0]} accessibilityState={{ selected: state.index === i }} style={[disc, { backgroundColor: dark ? color.coal2 : '#e9e9ec' }]} />)}
-          <Animated.View pointerEvents="none" style={[b.on, disc, { backgroundColor: dark ? color.white : color.black, transform: [{ translateX: state.index * step }], transitionProperty: ['transform', 'backgroundColor'], transitionDuration: [still ? 0 : MOVE, 200], transitionTimingFunction: OUT }]} />
+          {state.routes.map((r, i) => <Tap key={r.key} onPress={() => { tapFeel(); navigateToTab(r.key); }} accessibilityRole="tab" accessibilityLabel={tabs[r.name][0]} accessibilityState={{ selected: state.index === i }} style={[disc, { backgroundColor: color.coal2 }]} />)}
+          <Animated.View pointerEvents="none" style={[b.on, disc, { backgroundColor: color.white, transform: [{ translateX: state.index * step }], transitionProperty: 'transform', transitionDuration: still ? 0 : MOVE, transitionTimingFunction: OUT }]} />
           <View pointerEvents="none" aria-hidden style={[StyleSheet.absoluteFill, b.row]}>
-            {state.routes.map((r, i) => { const I = tabs[r.name][1], white = (state.index === i) !== dark; return (
+            {state.routes.map((r, i) => { const I = tabs[r.name][1], on = state.index === i; return (
               <View key={r.key} style={[disc, b.mid]}>
-                <Animated.View style={[b.icon, { opacity: white ? 0 : 1 }, fade]}><I size={24} strokeWidth={1.75} color={color.text} /></Animated.View>
-                <Animated.View style={[b.icon, { opacity: white ? 1 : 0 }, fade]}><I size={24} strokeWidth={1.75} color={color.white} /></Animated.View>
+                <Animated.View style={[b.icon, { opacity: on ? 1 : 0 }, fade]}><I size={24} strokeWidth={1.75} color={color.text} /></Animated.View>
+                <Animated.View style={[b.icon, { opacity: on ? 0 : 1 }, fade]}><I size={24} strokeWidth={1.75} color={color.white} /></Animated.View>
               </View>
             ); })}
           </View>
@@ -55,7 +55,7 @@ function Scene({ name, children }: { name: string; children: ReactNode }) {
     } else p.set(1);
   }, [here, i, p, turn, side, still]);
   const move = useAnimatedStyle(() => ({ opacity: p.get(), transform: [{ translateX: (1 - p.get()) * side.get() }] }));
-  return <Animated.View style={[{ flex: 1, backgroundColor: tabs[name][2] ? color.night : color.page }, move]}>{children}</Animated.View>;
+  return <Animated.View style={[{ flex: 1, backgroundColor: color.night }, move]}><EachDay>{children}</EachDay></Animated.View>;
 }
 /** The router only has to keep the old page on screen until the new one has covered it. Scene does the moving. */
 const hold: Options = {
