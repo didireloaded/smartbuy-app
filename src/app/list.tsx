@@ -12,7 +12,7 @@ import { habits } from '@/data/slips';
 import { guessAisle } from '@/data/read-slip';
 import { useStore } from '@/data/store';
 import { color, font, radius, space } from '@/theme';
-import { Flame, Share, ShoppingCart, Check, Minus, Plus, Trash2 } from '@/ui/icons';
+import { ClipboardPaste, Scale, ShoppingBag, Flame, Share, ShoppingCart, Check, Minus, Plus, Trash2 } from '@/ui/icons';
 import { Block, Button, doneFeel, Empty, Face, Failed, Figure, Header, Meter, Note, openProduct, Round, Row, s, T, Tap, tapFeel, Waiting } from '@/ui/kit';
 import { fromLink, shareList } from '@/ui/share-list';
 import { Caret, Swap } from '@/ui/motion';
@@ -79,7 +79,7 @@ export default function ShoppingList() {
             <Block>{a.items.map((i) => <Line key={i.id} i={i} open={open === i.id} toggle={() => { tapFeel(); setOpen(open === i.id ? null : i.id); }} absent={i.p && shop !== null && !i.p.at.includes(shop) ? `not at ${home}` : ''} />)}</Block>
           </View>
         )) : done ? null : <View><Image source={art.basket} contentFit="contain" style={{ width: 180, height: 180, alignSelf: 'center' }} accessible={false} /><Empty title="Nothing on your list" text="Type what you need, or tap the heart on a special." action="See specials" onPress={() => router.navigate('/specials')} /></View>}
-        <Block><Row icon={Flame} label="Plan a braai" note="From the number of people to a list" onPress={() => router.push('/braai')} /></Block>
+        <Block><Row icon={ClipboardPaste} label="Paste or say a list" note="From WhatsApp, notes or your voice" onPress={() => router.push('/paste')} /><Row icon={ShoppingBag} label="Your next shop" note="What you’re likely to need" onPress={() => router.push('/next')} /><Row icon={Scale} label="Compare two packs" note="Which one is the better buy" onPress={() => router.push('/compare')} /><Row icon={Flame} label="Plan a braai" note="From the number of people to a list" onPress={() => router.push('/braai')} /></Block>
         {sum.all && !hidden ? <T soft style={{ textAlign: 'center' }}>{after.left >= 0 ? `This leaves ${money(after.left)} of your ${monthName(day)} budget` : `This goes ${money(-after.left)} over your ${monthName(day)} budget`}{each ? `. ${each} is your plan.` : '.'}</T> : null}
       </>}
     </Page>

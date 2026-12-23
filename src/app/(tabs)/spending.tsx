@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router, useIsFocused } from 'expo-router';
-import { PiggyBank, CalendarDays, CalendarClock, ChevronLeft, ChevronRight, Minus, Plus, ReceiptText, ScanLine, TriangleAlert } from '@/ui/icons';
+import { MessageCircleQuestion, PiggyBank, CalendarDays, CalendarClock, ChevronLeft, ChevronRight, Minus, Plus, ReceiptText, ScanLine, TriangleAlert } from '@/ui/icons';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { money, product, rand, type Aisle } from '@/data/catalogue';
@@ -84,6 +84,7 @@ export default function Spending() {
           <Meter part={wk.plan ? wk.sum / wk.plan : 1} label={`${money(wk.sum)} of ${money(wk.plan)} this week`} />
           <T size="small" soft>{wk.toPayday} {wk.toPayday === 1 ? 'day' : 'days'} to payday. {wk.left < 0 ? 'The weeks after this one get a little less.' : 'What you don’t spend moves to the weeks after.'}</T>
         </Block> : <Block><Row icon={PiggyBank} label="Plan by the week" note="Set your payday" onPress={() => router.push('/settings')} /></Block>}
+        <Block><Row icon={MessageCircleQuestion} label="Ask about your shopping" note="What you spent, what went up, what you can afford" onPress={() => router.push('/ask')} /></Block>
         {m === 5 && inMonth(slips, last).length ? <Block><Row icon={CalendarDays} label={`${monthName(last)} review`} note="What went up, and one thing to try" onPress={() => router.push('/review')} /></Block> : null}
 
         <Block style={{ borderRadius: radius.card, padding: space.edge, gap: space.l }}>

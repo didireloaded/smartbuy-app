@@ -269,3 +269,14 @@ Steps 4 to 10 can be skipped, and all can be changed in Your details. Old accoun
 - Specials, Card and Rewards use the same dark background as Home and Spending.
 - Slips: the reader starts when the Scan page opens and is kept for the next slip. After a photo is read, the result shows at once; the 2.6 second light sweep is gone there and is 0.7 seconds for "Add my latest slip". Attempts are ordered so sideways and upside-down slips are found sooner.
 - Checked in headless Chrome only. The pull has not been felt on an iPhone; Safari's own bounce at the top is the thing to look at first.
+
+## Before, during and after a shop (23 December 2026)
+Rules in `src/data/price-check.ts`, `plan.ts`, `smart.ts`, `compare.ts` and `list.ts` (`pasted`), each with a test file in `tools/`.
+- Before: Home shows one line at most. After budget warnings and the birthday treat comes "Save N$x on your next shop", which opens `/next`. `/paste` reads a WhatsApp message and always shows how it was read before adding. `/braai` plans by number of people. A list can be sent as a link; only product names are in it.
+- During: `/shop` shows one aisle at a time with large ticks. `/compare` works for any two packs. A branch can be used for one day. `/till` is white and keeps the screen awake where the browser allows it.
+- After: a slip is checked against the special prices of its day and branch. `/report` writes the email, and the member sends it. Slips can be kept for a return. `/review` and `/year` look back. Amounts on `/year` start covered and are never shared.
+- `/ask` uses rules, no AI model. It answers about slips, prices, budget, list and points, shows where the answer came from, and says so when it can't answer. Nothing leaves the phone.
+- Stamp cards moved from Rewards to Offers. Rewards is Suri, the month medal and badges. A medal is never taken back.
+- `/settings`: alerts by kind, larger text, less data, payday, a copy of the data (web only, holds the card number), delete account. `/lost` calls or writes the email.
+- Page tests: build, serve on 8098, then `npm run test:pages` (add names to run only some). Needs Google Chrome.
+- Checked in headless Chrome at 393x852 and 320x640. NOT RUN: Safari, any phone, real till slips, a real scanner.

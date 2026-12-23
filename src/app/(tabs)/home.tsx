@@ -1,12 +1,13 @@
 import { Image } from 'expo-image';
 import { router, useIsFocused } from 'expo-router';
-import { Cake, Bell, Coins, Eye, EyeOff, Gift, ListChecks, PiggyBank, Plus, ScanBarcode, Send, Ticket, TriangleAlert, type LucideIcon } from '@/ui/icons';
+import { ShoppingBag, Cake, Bell, Coins, Eye, EyeOff, Gift, ListChecks, PiggyBank, Plus, ScanBarcode, Send, Ticket, TriangleAlert, type LucideIcon } from '@/ui/icons';
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { dayName, monthName, today } from '@/data/calendar';
 import { likedFirst, money, products, rand } from '@/data/catalogue';
 import { pace, warning } from '@/data/budget';
 import { against } from '@/data/member';
+import { due, dueSum } from '@/data/smart';
 import { itemsOf, sums } from '@/data/list';
 import { competitions, entries } from '@/data/loyalty';
 import { useStore } from '@/data/store';
@@ -33,9 +34,11 @@ export default function Home() {
   const best = likedFirst(mineHere.filter((p) => p.id !== offer?.id && !against(p.id, me.avoid)).sort((a, b) => b.was - b.now - (a.was - a.now)), me.likes).slice(0, 2), Peek = hidden ? EyeOff : Eye, win = competitions()[0], n = entries(win.id, points.log);
   // Points first, then the level they led to. Coming back here from the first starts the second.
   useEffect(() => { if (!here) return; if (landed) router.push('/arrived'); else if (risen) { sawRise(); router.push('/level-up'); } }, [here, landed, risen, sawRise]);
+  const soon = due(slips, day, me.avoid, (p) => shop === null || p.at.includes(shop), itemsOf(products, hearts, list).map((i) => i.name)), plan = dueSum(soon.filter((x) => x.off));
   // One line at most, and only when there is something to say: money first, then the list, then what they asked for help with.
   const word: [LucideIcon, string, string, () => void] | null = warn ? [TriangleAlert, ...warn, () => router.navigate('/spending')]
     : birthdayNow(me.birth) && !used.some((u) => u.key === birthdayKey()) ? [Cake, 'Your birthday treat', 'Pick something free', () => router.push('/birthday')]
+    : plan.deals > 1 ? [ShoppingBag, `Save ${money(plan.off)} on your next shop`, `${plan.deals} things you usually buy are on special`, () => router.push('/next')]
     : toGet ? [ListChecks, 'Shopping list', `${toGet} to get`, () => router.push('/list')]
     : me.goal === 'budget' ? [PiggyBank, hidden ? `${monthName(day)} budget` : `${money(month.left)} left for ${monthName(day)}`, hidden ? 'Amount hidden' : `Of ${rand(budget)}`, () => router.navigate('/spending')]
     : me.goal === 'points' ? [Coins, points.pending && !hidden ? `${money(points.pending)} arrives ${dayName(points.arrives)}` : points.pending ? `Points arrive ${dayName(points.arrives)}` : 'Earn your next points', points.pending ? 'From your shopping' : 'Scan your card when you pay', () => (points.pending ? router.push('/points') : router.navigate('/card'))]

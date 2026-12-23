@@ -29,6 +29,7 @@ function useNews(): News[] {
     ['points', !!points.pending && [`${money(points.pending)} in points on its way`, `Yours to use from ${dayName(points.arrives)}`, Coins, () => router.push('/points')]],
     ['points', !!points.bonus && ends > 10 && [`${money(points.bonus)} bonus`, `Use it by ${dayName(points.bonusEnds ?? points.on)}`, Gift, () => router.push('/points')]],
     ['budget', +now.slice(8) <= 7 && inMonth(slips, prev).length > 0 && [`Your ${monthName(prev)} review`, 'What went up, and one thing to try', CalendarDays, () => router.push('/review')]],
+    ['budget', (now.slice(5) >= '12-15' || now.slice(5) <= '01-31') && slips.length > 5 && [`Your ${now.slice(5) <= '01-31' ? +now.slice(0, 4) - 1 : now.slice(0, 4)} in shopping`, 'What you bought most, and what you saved', CalendarDays, () => router.push('/year')]],
     ['specials', [win.name, `Closes ${win.ends}`, Trophy, () => router.push({ pathname: '/competition/[id]', params: { id: win.id } })]],
     ['specials', o && [`${rand(o.off)} off ${product(o.id)!.name.toLowerCase()}`, `For members, until ${until()}`, Ticket, () => router.push({ pathname: '/offer/[id]', params: { id: o.id } })]],
     ['specials', [festive() ? 'Festive specials are on' : 'New specials are on', `Until ${until()}, while stocks last`, BadgePercent, () => router.navigate({ pathname: '/specials', params: { view: 'all' } })]],

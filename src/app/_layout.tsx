@@ -16,9 +16,9 @@ import { warm } from '@/ui/warm';
 SplashScreen.preventAutoHideAsync();
 const web = Platform.OS === 'web';
 
-const MEMBERS = ['aim', 'birthday', 'braai', 'lost', 'review', 'settings', 'shop', 'activity', 'alerts', 'badges', 'branch/[name]', 'competition/[id]', 'details', 'levels', 'list', 'offer/[id]', 'points', 'product/[id]', 'profile', 'promise', 'read-slip', 'saved', 'scan', 'slips', 'stamps', 'states', 'store', 'stores'];
+const MEMBERS = ['ask', 'compare', 'next', 'paste', 'report', 'year', 'aim', 'birthday', 'braai', 'lost', 'review', 'settings', 'shop', 'activity', 'alerts', 'badges', 'branch/[name]', 'competition/[id]', 'details', 'levels', 'list', 'offer/[id]', 'points', 'product/[id]', 'profile', 'promise', 'read-slip', 'saved', 'scan', 'slips', 'stamps', 'states', 'store', 'stores'];
 // Pages with a dark background, so nothing light shows while they slide in.
-const DARK = ['aim', 'birthday', 'braai', 'lost', 'review', 'settings', 'shop', 'activity', 'read-slip', 'slips', 'profile', 'scan'];
+const DARK = ['ask', 'compare', 'next', 'paste', 'report', 'year', 'aim', 'birthday', 'braai', 'lost', 'review', 'settings', 'shop', 'activity', 'read-slip', 'slips', 'profile', 'scan'];
 function Screens() {
   const { ready, member, prefs: { large, light } } = useStore(), look = useMemo(() => ({ large, light }), [large, light]), still = useReducedMotion(), moves = useMoves(still);
   const [fonts, failed] = useFonts({ Manrope_400Regular, Manrope_600SemiBold, Manrope_700Bold });

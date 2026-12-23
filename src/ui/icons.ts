@@ -71,3 +71,7 @@ export { default as Upload } from 'lucide-react-native/icons/upload';
 export { default as Cake } from 'lucide-react-native/icons/cake';
 export { default as Clock } from 'lucide-react-native/icons/clock';
 export { default as Target } from 'lucide-react-native/icons/target';
+export { default as Scale } from 'lucide-react-native/icons/scale';
+export { default as MessageCircleQuestion } from 'lucide-react-native/icons/message-circle-question-mark';
+export { default as ShoppingBag } from 'lucide-react-native/icons/shopping-bag';
+export { default as ArrowUp } from 'lucide-react-native/icons/arrow-up';

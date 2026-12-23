@@ -26,6 +26,7 @@ export default function MonthReview() {
       {moves.length ? <View style={{ flexDirection: 'row', gap: space.s }}>{moves.map(([word, [aisle, n]]) => <Block key={word} style={{ flex: 1, padding: space.l, borderRadius: radius.card }}><T soft>{word}</T><T size="title" strong>{aisle}</T><T style={s.num}>{money(Math.abs(n))}</T></Block>)}</View> : null}
       {r.dearer.length ? <View style={{ gap: space.s }}><T size="title" strong accessibilityRole="header" style={{ paddingLeft: space.xs }}>What went up</T><Block>{r.dearer.map((x) => <View key={x.name} accessible style={[s.row, { paddingHorizontal: space.l }]}><T strong style={{ flex: 1 }}>{x.name}</T><T soft style={[s.num, { textDecorationLine: 'line-through' }]} accessibilityLabel={`was ${money(x.was)}`}>{money(x.was)}</T><T strong style={s.num}>{money(x.now)}</T></View>)}</Block></View> : null}
       <Tap onPress={act} accessibilityLabel={`One thing to try. ${r.tip.title}. ${r.tip.text}`} style={v.tip}><View style={{ flex: 1, gap: space.xs }}><T tint={color.white}>One thing to try</T><T size="title" strong tint={color.white}>{r.tip.title}</T><T tint={color.white}>{r.tip.text}</T></View><ChevronRight size={20} strokeWidth={1.75} color={color.white} /></Tap>
+      <Button plain label={`Your ${month.slice(0, 4)} so far`} onPress={() => router.push('/year')} />
       <Button plain label={`See ${name} slips`} onPress={() => router.push('/slips')} />
     </Page>
   );

@@ -1,12 +1,13 @@
 import { Barcode, ShoppingCart, User } from '@/ui/icons';
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { color, radius, space } from '@/theme';
-import { Block, Header, Row, T } from '@/ui/kit';
+import { Block, Button, Header, Row, T } from '@/ui/kit';
 import { Page } from '@/ui/page';
 // From the shelf price policy on woermannbrock.com, read on 23 December 2026.
 export default function Promise_() {
   return (
-    <Page header={<Header title="Shelf price promise" sub="When the till shows another price" />}>
+    <Page header={<Header title="Shelf price promise" sub="When the till shows another price" />} footer={<Button label="Report a wrong price" onPress={() => router.push('/report')} />}>
       <View style={p.panel}>
         <View><T size="hero" strong tint={color.white}>1 free</T><T size="title" tint={color.white}>One wrongly priced item costs nothing</T></View>
         <View style={p.rest}><T tint={color.white}>Buying more of the same? Pay the lower of the two prices for the rest.</T></View>

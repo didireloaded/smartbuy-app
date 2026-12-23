@@ -9,12 +9,13 @@ import { color, NAV, space } from '@/theme';
 import { Dark } from '@/ui/kit';
 
 /** `tab` leaves room for the floating navigation. `glow` warms the top of a dark page with the red. */
-export function Page({ children, header, footer, gap = space.xl, dark = false, tab, glow }: { children: ReactNode; header?: ReactNode; footer?: ReactNode; gap?: number; dark?: boolean; tab?: boolean; glow?: boolean }) {
+export function Page({ children, header, footer, gap = space.xl, dark = false, tab, glow, top: again }: { /** The page goes back to its top when this changes. */ top?: string | number; children: ReactNode; header?: ReactNode; footer?: ReactNode; gap?: number; dark?: boolean; tab?: boolean; glow?: boolean }) {
   const { top, bottom } = useSafeAreaInsets(), here = useIsFocused(), back = dark ? color.night : color.page;
   // In the installed web app the phone paints its status bar in this colour.
   useEffect(() => { if (here && Platform.OS === 'web') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', back); }, [here, back]);
   // The glow belongs to the top of the page, so it leaves with it.
   const ref = useAnimatedRef<Animated.ScrollView>(), y = useScrollOffset(ref), rise = useAnimatedStyle(() => ({ transform: [{ translateY: -Math.max(0, y.get()) }] }));
+  useEffect(() => { ref.current?.scrollTo({ y: 0, animated: false }); }, [again, ref]);
   return (
     <Dark value={dark}>
       <View style={{ flex: 1, backgroundColor: back }}>

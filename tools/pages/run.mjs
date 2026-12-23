@@ -12,6 +12,7 @@ const big = ['393', '852'], small = ['320', '640'];
 const ALL = [
   ['ocr', 'normal', '1-clean,2-tilt,3-shadow'], ['ocr', 'normal', '4-faded,5-sideways,6-white-table'], ['ocr', 'normal', '7-far,8-lean'], ['ocr', 'normal', '9-lowres,a-upside,z-nothing'], ['ocr2', 'normal', 'x'],
   ...['a', 'b', 'c'].flatMap((part) => [['more', 'normal', ...big, part], ['more', 'reduce', ...small, part]]),
+  ['smart', 'normal', ...big], ['smart', 'reduce', ...small],
   ['join', 'normal'], ['join', 'reduce'], ['ten', 'normal'], ['feat', 'normal'], ['list', 'normal'], ['new', 'normal'], ['last', 'normal'], ['photo', 'normal'], ['stamps', 'normal'], ['pwa', 'normal'],
   ['walk', 'normal', '0'], ['walk', 'normal', '1'], ['walk', 'normal', '2'], ['dates', 'normal', '2026-12-23'], ['dates', 'normal', '2027-01-15'], ['arr', 'normal', '2027-01-15'],
   ...[big, small].flatMap((s) => [['warn', 'normal', ...s], ['off', 'normal', ...s], ['con', 'normal', ...s], ['pull', 'normal', ...s]]),

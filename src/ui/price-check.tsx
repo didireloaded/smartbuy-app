@@ -21,7 +21,8 @@ export function PriceCheck({ check, place }: { check: Check; place: string }) {
         </View>
       ))}
       <T>{unsure ? 'Check that it’s the same size first. Then take' : 'Take'} your slip to {place} and ask.</T>
-      <Tap onPress={() => router.push('/promise')} style={p.link}><T strong tint={color.redDown}>Shelf price promise</T><ChevronRight size={18} strokeWidth={2} color={color.redDown} /></Tap>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.edge }}><Tap onPress={() => router.push({ pathname: '/report', params: { name: check.over[0].p.name, shelf: (check.over[0].now / 100).toFixed(2), till: (check.over[0].paid / 100).toFixed(2), place } })} style={p.link}><T strong tint={color.redDown}>Report it</T><ChevronRight size={18} strokeWidth={2} color={color.redDown} /></Tap>
+      <Tap onPress={() => router.push('/promise')} style={p.link}><T strong tint={color.redDown}>Shelf price promise</T><ChevronRight size={18} strokeWidth={2} color={color.redDown} /></Tap></View>
     </View></Dark>
   );
 }
