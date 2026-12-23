@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Your SmartBuy card, points, specials and spending in one place." />
+    <meta name="theme-color" content="#141416" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SmartBuy" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <style id="expo-reset">
+      html, body { height: 100%; margin: 0; background: #141416; }
+      /* The app scrolls inside its own pages, so the browser must not bounce or pull to refresh around it. */
+      body { overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+      #root { display: flex; height: 100%; height: 100dvh; flex: 1; }
+      /* Holding a finger on a button should not select its label. */
+      [role="button"], [role="tab"], [role="radio"], [role="checkbox"], [role="link"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+      #splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #e10020; }
+      #splash img { width: 64px; height: auto; }
+    </style>
+    <script>
+      // The browser offers its install prompt once, often before the app has started, so it is kept here.
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.smartbuyInstall = e; });
+    </script>
+  </head>
+  <body>
+    <noscript>Turn on JavaScript to use SmartBuy.</noscript>
+    <div id="root"></div>
+    <div id="splash" aria-hidden="true"><img src="/icons/mark.png" alt="" /></div>
+    <script>
+      // The very first time, the opening draws the S itself.
+      try { if (!localStorage.getItem('smartbuy:intro') && !localStorage.getItem('smartbuy:who')) document.querySelector('#splash img').remove(); } catch (e) {}
+    </script>
+  </body>
+</html>

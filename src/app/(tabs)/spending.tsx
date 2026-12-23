@@ -1,0 +1,115 @@
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { CalendarDays, CalendarClock, ChevronLeft, ChevronRight, Minus, Plus, ReceiptText, ScanLine, TriangleAlert } from '@/ui/icons';
+import { useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { money, product, rand, type Aisle } from '@/data/catalogue';
+import { art, compare } from '@/data/loyalty';
+import { pace, warning } from '@/data/budget';
+import { addMonths, dayName, lastMonths, listed, monthName, thisMonth, today } from '@/data/calendar';
+import { byAisle, forecast, habits, inMonth, saved, spent, type Item } from '@/data/slips';
+import { useStore } from '@/data/store';
+import { color, radius, space } from '@/theme';
+import { Columns, HalfRing, MonthChart, NotchSheet, StripeBar } from '@/ui/charts';
+import { Block, Button, Empty, Face, Failed, Figure, Meter, Note, openProduct, Round, s, T, Tag, Tap, tapFeel, Waiting } from '@/ui/kit';
+import { Swap } from '@/ui/motion';
+import { Page } from '@/ui/page';
+
+const PAINT: Record<Aisle, string> = { Fresh: '#e10020', Bakery: '#ffffff', Butchery: '#ff9aa6', Pantry: '#8b8b93', Household: '#ffd9dd' };
+export default function Spending() {
+  const { slips, preview, budget, setBudget, me } = useStore(), [m, setM] = useState(5), [aisle, setAisle] = useState<Aisle | ''>(''), narrow = useWindowDimensions().width < 360;
+  const MONTHS = lastMonths(6).map((k) => [k, monthName(k)] as const), month = MONTHS[m], here = inMonth(slips, month[0]), sum = spent(here), before = m ? spent(inMonth(slips, MONTHS[m - 1][0])) : 0, off = saved(here), warn = m === 5 ? warning(pace(slips, budget, me.rhythm, today()), money) : null;
+  const parts = byAisle(here), most = habits(slips), guess = forecast(slips), next = guess.cents, soonest = monthName(addMonths(thisMonth(), 1)), change = before ? Math.round((sum / before - 1) * 100) : 0;
+  const soon = most.filter((x) => x.times > 2).sort((a, b) => a.next.localeCompare(b.next)).slice(0, 3), peers = compare(slips), top = Math.max(...peers.map(([, c]) => c));
+  // Products from the member's own slips have no page, so they lead to the slips instead.
+  const see = (x: Item) => { const known = product(x.id); if (known) openProduct(known.id); else router.push('/slips'); };
+  const scan = () => router.push('/scan'), move = (n: number) => () => { tapFeel(); setAisle(''); setM(m + n); };
+  return (
+    <Page dark tab glow gap={space.l}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, paddingLeft: space.xs }}>
+        <View style={{ flex: 1 }}><T size="large" strong accessibilityRole="header">Hello, {me.first}</T><T soft>{slips.length ? `${slips.length} ${slips.length === 1 ? 'slip' : 'slips'}, last on ${dayName(slips[0].date)}` : 'No till slips yet'}</T></View>
+        <Round icon={ScanLine} label="Scan a till slip" onPress={scan} />
+      </View>
+      {preview === 'loading' ? <Waiting rows /> : preview === 'error' ? <Failed what="Your spending" /> : !slips.length ? (
+        <View style={{ alignItems: 'center' }}><Image source={art.slip} contentFit="contain" style={{ width: 220, height: 220 }} accessible={false} /><Empty title="See where your money goes" text="Scan a till slip and the app shows what you buy, how often, and what it costs." action="Scan a till slip" onPress={scan} /></View>
+      ) : <>
+        {preview === 'offline' ? <Note>You’re offline. Your slips are on this phone, so this still works.</Note> : null}
+        <View style={{ flexDirection: 'row', gap: space.s }}>
+          {narrow ? null : <Round icon={ChevronLeft} label="Month before" off={!m} onPress={move(-1)} />}
+          <View style={p.month}><View style={p.cal}><CalendarDays size={20} strokeWidth={1.75} color={color.white} /></View><T strong maxFontSizeMultiplier={1.2} accessibilityLiveRegion="polite">{month[1]}</T></View>
+          {narrow ? null : <Round icon={ChevronRight} label="Month after" off={m > 4} onPress={move(1)} />}
+          <Tap onPress={() => router.push('/slips')} accessibilityLabel="See all slips" style={p.slips}><ReceiptText size={20} strokeWidth={1.75} color={color.white} /><T strong maxFontSizeMultiplier={1.2}>Slips</T></Tap>
+        </View>
+        <Block style={{ borderRadius: radius.card }}>
+          <View style={{ flexDirection: 'row', padding: space.edge, paddingBottom: space.m }}>
+            <Swap k={m} style={{ flex: 1 }}><T soft>{m === 5 ? 'Spent so far in' : 'Spent in'} {month[1]}</T><Figure cents={sum} dim={color.mist} /></Swap>
+            <View style={p.art}><Image source={art.coins} contentFit="contain" style={{ width: 66, height: 66 }} accessible={false} /></View>
+          </View>
+          <View style={p.dash} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: space.m, paddingHorizontal: space.edge, paddingTop: space.m }}>
+            <T soft>Month by month</T>{before && sum ? <T size="small" strong>{change > 0 ? `${change}% more` : change < 0 ? `${-change}% less` : 'The same'} than {MONTHS[m - 1][1]}</T> : null}
+          </View>
+          <MonthChart data={MONTHS.map(([k, name]) => ({ name, cents: spent(inMonth(slips, k)) }))} on={m} pick={(i) => { setAisle(''); setM(i); }} />
+        </Block>
+
+        <NotchSheet button={<Tap onPress={scan} accessibilityLabel="Scan a till slip" style={p.scan}><Plus size={24} strokeWidth={1.75} color={color.white} /></Tap>}>
+          <View style={{ gap: space.m }}>
+            <T size="title" strong tint={color.white}>{month[1]} budget</T>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+              <View style={{ flex: 1 }}><T size="large" strong tint={color.white} style={s.num} numberOfLines={1} adjustsFontSizeToFit>{rand(Math.round(sum / 100) * 100)}<T size="title" strong tint={color.blush}> / {rand(budget)}</T></T></View>
+              <Tap onPress={() => { tapFeel(); setBudget(budget - 5000); }} accessibilityLabel="Lower the budget by N$50" style={p.step}><Minus size={20} strokeWidth={1.75} color={color.white} /></Tap>
+              <Tap onPress={() => { tapFeel(); setBudget(budget + 5000); }} accessibilityLabel="Raise the budget by N$50" style={p.step}><Plus size={20} strokeWidth={1.75} color={color.white} /></Tap>
+            </View>
+            <StripeBar part={sum / budget} label={`${money(sum)} of ${money(budget)} spent`} />
+            {warn ? <View accessibilityLiveRegion="polite" style={p.warn}><TriangleAlert size={24} strokeWidth={1.75} color={color.white} /><View style={{ flex: 1 }}><T strong tint={color.white}>{warn[0]}</T><T size="small" tint={color.white}>{warn[1]}</T></View></View> : null}
+            {warn ? off ? <T tint={color.white}>{money(off)} saved on specials</T> : null : <T tint={color.white}>{sum > budget ? `${money(sum - budget)} over your budget` : `${money(budget - sum)} left`}{off ? `, ${money(off)} saved on specials` : ''}</T>}
+          </View>
+          <T size="title" strong tint={color.white} accessibilityRole="header">What you buy most</T>
+          <View style={{ gap: space.s }}>
+            {most.slice(0, 4).map((x) => (
+              <Tap key={x.p.id} accessibilityRole="link" accessibilityLabel={`${x.p.name}, bought ${x.times} ${x.times === 1 ? 'time' : 'times'}, ${money(x.spent)} in total`} onPress={() => see(x.p)} style={p.buy}>
+                <Face id={x.p.id} />
+                <View style={{ flex: 1, gap: space.xs }}><T strong tint={color.white}>{x.p.name}</T><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}><Tag back={color.black} tint={color.white}>{`${x.times} ${x.times === 1 ? 'time' : 'times'}`}</Tag><Tag back={color.white} tint={color.text}>{`${money(x.prices[x.prices.length - 1].price)} last`}</Tag></View></View>
+                <View style={{ alignItems: 'flex-end' }}><T strong tint={color.white} style={s.num}>{money(x.spent)}</T><T size="small" tint={color.white}>in total</T></View>
+              </Tap>
+            ))}
+          </View>
+        </NotchSheet>
+
+        <Block style={{ borderRadius: radius.card, padding: space.edge, gap: space.l }}>
+          <T size="title" strong accessibilityRole="header">Where it goes</T>
+          {sum ? <><HalfRing on={aisle} items={parts.map(([name, value]) => ({ name, value, paint: PAINT[name] }))}><Figure cents={aisle ? parts.find(([a]) => a === aisle)![1] : sum} size="large" dim={color.mist} /><T size="small" soft>{aisle || `All of ${month[1]}`}</T></HalfRing>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.s }}>
+            {parts.filter(([, c]) => c).map(([a]) => { const ink = a === 'Fresh' ? color.white : color.text; return <Tap key={a} onPress={() => { tapFeel(); setAisle(aisle === a ? '' : a); }} accessibilityState={{ selected: aisle === a }} style={[p.chip, { backgroundColor: PAINT[a] }]}><T strong tint={ink}>{a}</T></Tap>; })}
+          </View></> : <><T soft>{m === 5 ? `Nothing from ${month[1]} yet. Your next slip starts the month.` : `No slips from ${month[1]}.`}</T>{m === 5 ? <Button plain label="Scan a till slip" onPress={scan} /> : null}</>}
+        </Block>
+
+        {next ? <Block style={{ borderRadius: radius.card, padding: space.edge, gap: space.l }}>
+          <View><T size="title" strong accessibilityRole="header">{soonest} may cost about {rand(Math.round(next / 1000) * 1000)}</T><T soft>{guess.from.length > 1 ? 'The average of' : 'What you spent in'} {listed(guess.from.map(([k]) => monthName(k)))}</T></View>
+          <Columns items={[...guess.from.map(([k, cents]) => ({ name: monthName(k).slice(0, 3), cents })), { name: soonest.slice(0, 3), cents: next, guess: true }]} />
+          <View>
+            <T strong>You may need soon</T>
+            {soon.map((x) => <Tap key={x.p.id} accessibilityRole="link" onPress={() => see(x.p)} style={[s.row, { paddingHorizontal: 0 }]}><Face id={x.p.id} size={44} /><View style={{ flex: 1 }}><T strong>{x.p.name}</T><T size="small" soft>About every {x.every} days</T></View><CalendarClock size={18} strokeWidth={1.75} color={color.rose} /><T strong>{dayName(x.next)}</T></Tap>)}
+          </View>
+        </Block> : null}
+
+        {peers[0][1] ? <Block style={{ borderRadius: radius.card, padding: space.edge, gap: space.l }}>
+          <View><T size="title" strong accessibilityRole="header">How you compare</T><T soft>Spent in {MONTHS[4][1]}</T></View>
+          {peers.map(([name, c], i) => <View key={name} style={{ gap: space.s }}><View style={{ flexDirection: 'row' }}><T strong={!i} style={{ flex: 1 }}>{name}</T><T strong={!i} style={s.num}>{money(c)}</T></View><Meter part={c / top} fill={i ? color.control : color.red} label={`${name}, ${money(c)}`} /></View>)}
+        </Block> : null}
+      </>}
+    </Page>
+  );
+}
+const p = StyleSheet.create({
+  month: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space.m, borderRadius: 24, backgroundColor: color.black, paddingRight: space.m },
+  cal: { width: 48, height: 48, borderRadius: 24, backgroundColor: color.red, alignItems: 'center', justifyContent: 'center' },
+  slips: { minHeight: 48, borderRadius: 24, borderWidth: 1, borderColor: color.edge, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: space.m },
+  art: { width: 80, height: 80, borderRadius: 40, backgroundColor: color.blush, alignItems: 'center', justifyContent: 'center' },
+  dash: { borderTopWidth: 1, borderStyle: 'dashed', borderColor: '#5a5a61', marginHorizontal: space.edge },
+  scan: { width: 60, height: 60, borderRadius: 30, backgroundColor: color.coal2, alignItems: 'center', justifyContent: 'center' },
+  warn: { flexDirection: 'row', alignItems: 'center', gap: space.m, borderRadius: radius.tile, borderCurve: 'continuous', backgroundColor: color.redDown, padding: space.m, paddingRight: space.l },
+  step: { width: 44, height: 44, borderRadius: 22, backgroundColor: color.redDown, alignItems: 'center', justifyContent: 'center' },
+  buy: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 84, borderRadius: radius.tile, borderCurve: 'continuous', backgroundColor: color.redDown, padding: space.m, paddingRight: space.l },
+  chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: space.l, justifyContent: 'center' },
+});

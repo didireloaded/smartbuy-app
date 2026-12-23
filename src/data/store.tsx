@@ -1,0 +1,134 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, use, useEffect, useRef, useState, type ReactNode } from 'react';
+import { AppState } from 'react-native';
+import type { ProductId } from './catalogue';
+import { branchOf } from './branches';
+import { levelFor } from './loyalty';
+import { NO_LIST, without, type Extra, type List } from './list';
+import { START_DAY, thisMonth, today } from './calendar';
+import { accountOf, newCard, NOBODY, START, suggested, type Me } from './member';
+import { online, onNetwork } from './network';
+import { arrivedSince, coming, lifetime, memberPoints, noPoints, settle, upgraded, type Points } from './points';
+import type { Used } from './offers';
+import { scannedKey, slipsWith, type OwnSlip, type Slip } from './slips';
+
+export type Preview = 'normal' | 'loading' | 'offline' | 'error' | 'new';
+export type { Entry } from './points';
+/** `seen` is the level the member has been shown, and `told` the day up to which arriving points have been. `linked` is the day the card was linked. The history it brings along runs up to that day. */
+type Saved = { me: Me; home: string | null; hearts: ProductId[]; scanned: string[]; budget: number; hidden: boolean; own: OwnSlip[]; points: Points; linked: string; seen: number; told: string; list: List; wish: Wish; used: Used[] };
+/** Specials saved this month, and the most saved at once. Finishing a shop clears the hearts, and shouldn't undo a mission or badge. */
+type Wish = { month: string; ids: ProductId[]; most: number };
+/** The answers so far, and the step to come back to. The password is never part of it. */
+export type Draft = Me & { step: number; home: string | null; budget: number | null };
+
+const EMPTY: Saved = { me: NOBODY, home: null, hearts: [], scanned: [], budget: START, hidden: false, own: [], points: noPoints(START_DAY), linked: START_DAY, seen: 0, told: '', list: NO_LIST, wish: { month: '', ids: [], most: 0 }, used: [] };
+const levelOf = (p: Points) => levelFor(lifetime(p)).n;
+/** An account as it should be today: older ones brought to the current shape, and the points moved on. */
+const current = (s: Partial<Saved>): Saved => { const all = { ...EMPTY, ...s }, points = upgraded(all.points, today()); return { ...all, me: { ...NOBODY, ...all.me }, seen: all.seen || levelOf(points), told: all.told || points.on, points: settle(points, today()) }; };
+// Joining used to have nine steps. A sign-up left half done then goes on at the same question.
+const NOW_AT: Record<number, number> = { 3: 2, 4: 3, 5: 4, 6: 5, 8: 9, 9: 10 };
+export const BLANK: Draft = { ...NOBODY, step: 1, home: null, budget: null };
+// One entry per account, so two people can use the same phone. BEFORE is where the app kept things before it had accounts.
+const WHO = 'smartbuy:who', DRAFT = 'smartbuy:draft', INTRO = 'smartbuy:intro', BEFORE = 'smartbuy-concept', at = (email: string) => `smartbuy:member:${email}`;
+const get = async <V,>(key: string): Promise<V | null> => { try { const raw = await AsyncStorage.getItem(key); return raw ? (JSON.parse(raw) as V) : null; } catch { return null; } };
+const put = (key: string, value: unknown) => { AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {}); };
+
+function useValue() {
+  const [ready, setReady] = useState(false), [who, setWho] = useState<string | null>(null), [saved, setSaved] = useState(EMPTY), [draft, setDraftOnly] = useState(BLANK), [met, setMet] = useState(true);
+  const [preview, setPreview] = useState<Preview>('normal'), [, setDay] = useState(today), [net, setNet] = useState(online), [dropped, setDropped] = useState<Pick<Saved, 'hearts' | 'list'> | null>(null), loaded = useRef(false);
+
+  useEffect(() => {
+    (async () => {
+      const [email, half, seen] = await Promise.all([get<string>(WHO), get<Draft>(DRAFT), get<boolean>(INTRO)]), mine = email ? await get<Saved>(at(email)) : null;
+      setMet(!!seen);
+      if (half) setDraftOnly({ ...BLANK, ...half, step: half.rhythm === undefined ? (NOW_AT[half.step] ?? half.step) : half.step });
+      if (email && mine) { setSaved(current(mine)); setWho(email); }
+      loaded.current = true; setReady(true);
+    })();
+    return onNetwork(setNet);
+  }, []);
+  // An app left open overnight wakes up on the new day.
+  useEffect(() => {
+    const on = AppState.addEventListener('change', (state) => { if (state !== 'active') return; setDay(today()); setSaved((s) => { const points = settle(s.points, today()); return points === s.points ? s : { ...s, points }; }); });
+    return () => on.remove();
+  }, []);
+  useEffect(() => { if (loaded.current && who) put(at(who), saved); }, [saved, who]);
+
+  const fresh = saved.me.joined === 'new' || preview === 'new', kept = preview === 'new' ? noPoints(today()) : saved.points, next = coming(kept)[0];
+  // `pending` is the next amount to arrive, and `arrives` its day.
+  const points = { ...kept, pending: next?.cents ?? 0, arrives: next?.date ?? '' };
+  const setPoints = (f: (p: Points) => Points) => setSaved((s) => ({ ...s, points: f(s.points) }));
+  const setDraft = (d: Draft) => { setDraftOnly(d); put(DRAFT, d); };
+  const enter = (email: string, s: Saved) => { setSaved(s); setPreview('normal'); setWho(email); put(WHO, email); put(at(email), s); setDraftOnly(BLANK); AsyncStorage.removeItem(DRAFT).catch(() => {}); };
+  return {
+    ready, met,
+    /** The opening has played. It is for the first time only. */
+    meet: () => { setMet(true); put(INTRO, true); },
+    ...saved, points, draft, setDraft, fresh, balance: points.earned + points.bonus + points.bought,
+    /** Without a connection the pages say so by themselves. */
+    preview: preview === 'normal' && !net ? 'offline' as const : preview,
+    member: who !== null,
+    /** The kind of store the member's branch is. It decides which specials apply. */
+    shop: branchOf(saved.home)?.kind ?? null,
+    /** Points earned over time. It sets the level and never goes down. */
+    lifetime: lifetime(kept),
+    /** Points became usable that the member hasn't been shown. Home opens /arrived for them once. */
+    landed: who !== null && saved.told !== '' && arrivedSince(kept, saved.told).length > 0, sawArrival: () => setSaved((s) => (s.told === s.points.on ? s : { ...s, told: s.points.on })),
+    /** A level was reached that the member hasn't been shown. Home celebrates it once. */
+    risen: who !== null && preview !== 'new' && levelOf(saved.points) > saved.seen, sawRise: () => setSaved((s) => ({ ...s, seen: levelOf(s.points) })),
+    slips: slipsWith(saved.scanned, saved.own, fresh ? null : saved.linked),
+    /** Any password works for now. An address this phone knows opens its account, a new one starts the steps. */
+    signIn: async (email: string) => {
+      const id = accountOf(email), mine = await get<Saved>(at(id));
+      if (mine) { enter(id, current(mine)); return true; }
+      setDraft({ ...BLANK, email: id, step: 2 }); return false;
+    },
+    signOut: () => { setWho(null); setSaved(EMPTY); setPreview('normal'); AsyncStorage.removeItem(WHO).catch(() => {}); },
+    /** The last answer. Joining again with the same address keeps that account's slips and saved specials. */
+    join: async (d: Draft) => {
+      const { step: _, home, budget, ...me } = d, was = await get<Saved>(at(me.email)), before = was ? null : await get<Partial<Saved>>(BEFORE);
+      if (before) AsyncStorage.removeItem(BEFORE).catch(() => {});
+      const day = today(), fresh = me.joined === 'new' ? noPoints(day) : memberPoints(day), old = was?.me.joined === me.joined ? current(was) : null;
+      const linkedPoints = old ? { points: old.points, seen: old.seen, told: old.told, linked: old.linked } : { points: fresh, seen: levelOf(fresh), told: day, linked: day };
+      enter(me.email, { ...EMPTY, hearts: before?.hearts ?? [], own: before?.own ?? [], ...was, me: { ...me, card: me.card || newCard() }, home, budget: budget ?? suggested(me.house), ...linkedPoints });
+    },
+    update: (patch: Partial<Me>) => setSaved((s) => ({ ...s, me: { ...s.me, ...patch } })),
+    setHome: (home: string | null) => setSaved((s) => ({ ...s, home })),
+    addSlip: (slip: Slip) => setSaved((s) => (s.scanned.some((x) => x.split('@')[0] === slip.id) ? s : { ...s, scanned: [...s.scanned, scannedKey(slip)] })),
+    addOwn: (slip: OwnSlip) => setSaved((s) => (s.own.some((o) => o.id === slip.id) ? s : { ...s, own: [...s.own, slip] })),
+    removeOwn: (id: string) => setSaved((s) => ({ ...s, own: s.own.filter((o) => o.id !== id) })),
+    setBudget: (budget: number) => setSaved((s) => ({ ...s, budget: Math.min(1000000, Math.max(5000, budget)) })),
+    /** Handed in at the till, or not after all. */
+    markUsed: (key: string) => setSaved((s) => (s.used.some((u) => u.key === key && !key.startsWith('stamps:')) ? s : { ...s, used: [...s.used, { key, on: today() }] })),
+    undoUsed: (key: string) => setSaved((s) => { const i = s.used.map((u) => u.key).lastIndexOf(key); return i < 0 ? s : { ...s, used: s.used.filter((_, k) => k !== i) }; }),
+    hide: () => setSaved((s) => ({ ...s, hidden: !s.hidden })),
+    /** What the missions and badges count. */
+    savedNow: new Set([...saved.hearts, ...(saved.wish.month === thisMonth() ? saved.wish.ids : [])]).size, savedMost: Math.max(saved.wish.most, saved.hearts.length),
+    heart: (id: ProductId) => setSaved((s) => {
+      if (s.hearts.includes(id)) return { ...s, hearts: s.hearts.filter((x) => x !== id), list: without(s.list, [id]) };
+      const month = thisMonth(), ids = s.wish.month === month ? s.wish.ids : [];
+      return { ...s, hearts: [...s.hearts, id], wish: { month, ids: ids.includes(id) ? ids : [...ids, id], most: Math.max(s.wish.most, s.hearts.length + 1) } };
+    }),
+    tick: (id: string) => setSaved((s) => ({ ...s, list: { ...s.list, got: s.list.got.includes(id) ? s.list.got.filter((x) => x !== id) : [...s.list.got, id] } })),
+    setQty: (id: string, n: number) => setSaved((s) => ({ ...s, list: { ...s.list, qty: { ...s.list.qty, [id]: Math.min(99, Math.max(1, n)) } } })),
+    /** Typing something that is already there adds to it. */
+    addExtra: ({ qty, ...e }: Omit<Extra, 'id'> & { qty: number }) => setSaved((s) => {
+      const same = s.list.extras.find((x) => x.name.toLowerCase() === e.name.toLowerCase()), id = same?.id ?? `own-${Date.now()}-${s.list.extras.length}`;
+      return { ...s, list: { got: s.list.got.filter((x) => x !== id), extras: same ? s.list.extras : [...s.list.extras, { ...e, id }], qty: { ...s.list.qty, [id]: Math.min(99, (same ? s.list.qty[id] ?? 1 : 0) + qty) } } };
+    }),
+    drop: (ids: string[]) => { setDropped({ hearts: saved.hearts, list: saved.list }); setSaved((s) => ({ ...s, hearts: s.hearts.filter((x) => !ids.includes(x)), list: without(s.list, ids) })); },
+    undoDrop: () => { if (dropped) setSaved((s) => ({ ...s, hearts: [...new Set([...dropped.hearts, ...s.hearts])], list: { extras: [...dropped.list.extras, ...s.list.extras.filter((e) => !dropped.list.extras.some((d) => d.id === e.id))], got: [...new Set([...dropped.list.got, ...s.list.got])], qty: { ...dropped.list.qty, ...s.list.qty } } })); setDropped(null); },
+    setPreview,
+    send: (cents: number, fee: number, to: string) => setPoints((p) => {
+      // The points that end first go first.
+      const total = cents + fee, bonus = Math.min(p.bonus, total), earned = Math.min(p.earned, total - bonus);
+      return { ...p, bonus: p.bonus - bonus, earned: p.earned - earned, bought: p.bought - (total - bonus - earned), log: [{ date: today(), what: `Sent to ${to}`, cents: -total }, ...p.log] };
+    }),
+    /** For testing: jumps to the day the next points arrive. */
+    arrive: () => setPoints((p) => { const c = coming(p)[0]; return c ? settle(p, c.date) : p; }),
+    reset: () => setSaved((s) => { const points = s.me.joined === 'new' ? noPoints(today()) : settle(memberPoints(s.linked), today()); return { ...EMPTY, me: s.me, home: s.home, budget: s.budget, linked: s.linked, points, seen: levelOf(points), told: points.on }; }),
+  };
+}
+const Store = createContext<ReturnType<typeof useValue> | null>(null);
+export function StoreProvider({ children }: { children: ReactNode }) { return <Store value={useValue()}>{children}</Store>; }
+export function useStore() { const s = use(Store); if (!s) throw new Error('useStore needs StoreProvider'); return s; }

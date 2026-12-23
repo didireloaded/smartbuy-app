@@ -1,0 +1,35 @@
+import { router } from 'expo-router';
+import { ReceiptText, ScanLine } from '@/ui/icons';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { money } from '@/data/catalogue';
+import { dayName, monthName, today } from '@/data/calendar';
+import { checkSlip, fullPlace, inMonth, paid, placeOf, spent, total } from '@/data/slips';
+import { useStore } from '@/data/store';
+import { color, space } from '@/theme';
+import { Block, Button, Dot, Empty, Header, Round, s, T, Tap } from '@/ui/kit';
+import { PriceCheck } from '@/ui/price-check';
+import { Swap } from '@/ui/motion';
+import { Page } from '@/ui/page';
+export default function Slips() {
+  const { slips, removeOwn } = useStore(), [open, setOpen] = useState(''), [sure, setSure] = useState('');
+  return (
+    <Page dark header={<Header title="Till slips" sub={slips.length ? `${slips.length} in all` : undefined} right={<Round icon={ScanLine} label="Scan a till slip" onPress={() => router.push('/scan')} />} />}>
+      {slips.length ? [...new Set(slips.map((x) => x.date.slice(0, 7)))].map((k) => {
+        const name = `${monthName(k)}${k.startsWith(today().slice(0, 4)) ? '' : ` ${k.slice(0, 4)}`}`;
+        const here = inMonth(slips, k);
+        return here.length ? (
+          <View key={k} style={{ gap: space.s }}>
+            <View style={{ flexDirection: 'row', paddingHorizontal: space.xs }}><T size="title" strong accessibilityRole="header" style={{ flex: 1 }}>{name}</T><T soft style={s.num}>{money(spent(here))}</T></View>
+            {here.map((x) => { const check = checkSlip(x); return (
+              <Block key={x.id}>
+                <Tap onPress={() => { setSure(''); setOpen(open === x.id ? '' : x.id); }} accessibilityState={{ expanded: open === x.id }} style={s.row}><Dot icon={ReceiptText} /><View style={{ flex: 1 }}><T strong>{fullPlace(x)}</T><T size="small" soft>{dayName(x.date)}, {x.lines.length} {x.lines.length === 1 ? 'product' : 'products'}</T>{check.over.length ? <T size="small" strong tint={color.rose}>{money(check.cents)} over the special price</T> : null}</View><T strong style={s.num}>{money(total(x))}</T></Tap>
+                <Swap k={open === x.id ? 1 : 0}>{open === x.id ? <View style={{ paddingHorizontal: space.l, paddingBottom: space.l, gap: space.s }}>{x.lines.map((l, i) => <View key={i} style={{ flexDirection: 'row' }}><T soft style={{ flex: 1 }}>{l.qty} × {l.p.name}</T><T style={s.num}>{money(paid(l))}</T></View>)}{check.over.length ? <PriceCheck check={check} place={placeOf(x)} /> : null}{x.own ? <Button plain label={sure === x.id ? 'Yes, remove it' : 'Remove slip'} onPress={() => (sure === x.id ? removeOwn(x.id) : setSure(x.id))} style={{ marginTop: space.s }} /> : null}</View> : null}</Swap>
+              </Block>
+            ); })}
+          </View>
+        ) : null;
+      }) : <Empty title="No slips yet" text="Scan your first till slip to start." action="Scan a till slip" onPress={() => router.push('/scan')} />}
+    </Page>
+  );
+}
