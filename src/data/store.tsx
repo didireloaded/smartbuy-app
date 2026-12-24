@@ -64,7 +64,7 @@ function readCopy(text: string): Saved | null {
 
 function useValue() {
   const [ready, setReady] = useState(false), [who, setWho] = useState<string | null>(null), [saved, setSaved] = useState(EMPTY), [draft, setDraftOnly] = useState(BLANK), [met, setMet] = useState(true);
-  const [preview, setPreview] = useState<Preview>('normal'), [day, setDay] = useState(today), [hello, setHello] = useState(greeting), [net, setNet] = useState(online), [dropped, setDropped] = useState<Pick<Saved, 'hearts' | 'list'> | null>(null), [full, setFull] = useState(false), loaded = useRef(false);
+  const [preview, setPreview] = useState<Preview>('normal'), [day, setDay] = useState(today), [hello, setHello] = useState(greeting), [net, setNet] = useState(online), [dropped, setDropped] = useState<(Pick<Saved, 'hearts' | 'list'> & { done: number }) | null>(null), [full, setFull] = useState(false), loaded = useRef(false);
 
   useEffect(() => {
     (async () => {
@@ -89,7 +89,7 @@ function useValue() {
   const points = { ...kept, pending: next?.cents ?? 0, arrives: next?.date ?? '' };
   const setPoints = (f: (p: Points) => Points) => setSaved((s) => ({ ...s, points: f(s.points) }));
   const setDraft = (d: Draft) => { setDraftOnly(d); save(DRAFT, { me: d }); };
-  const enter = (email: string, s: Saved) => { setSaved(s); setPreview('normal'); setWho(email); put(WHO, email); save(at(email), s); setDraftOnly(BLANK); wipe(DRAFT); };
+  const enter = (email: string, s: Saved) => { setDropped(null); setSaved(s); setPreview('normal'); setWho(email); put(WHO, email); save(at(email), s); setDraftOnly(BLANK); wipe(DRAFT); };
   return {
     ready, met,
     /** Today, and the word to greet with. Both move on when the member comes back to the app. */
@@ -141,8 +141,8 @@ function useValue() {
     },
     update: (patch: Partial<Me>) => setSaved((s) => ({ ...s, me: { ...s.me, ...patch } })),
     setHome: (home: string | null) => setSaved((s) => ({ ...s, home, away: null })),
-    addSlip: (slip: Slip) => setSaved((s) => (s.scanned.some((x) => x.split('@')[0] === slip.id) ? s : award({ ...s, scanned: [...s.scanned, scannedKey(slip)] }))),
-    addOwn: (slip: OwnSlip) => setSaved((s) => (s.own.some((o) => o.id === slip.id) ? s : award({ ...s, own: [...s.own, slip] }))),
+    addSlip: (slip: Slip) => { setDropped(null); setSaved((s) => (s.scanned.some((x) => x.split('@')[0] === slip.id) ? s : award({ ...s, scanned: [...s.scanned, scannedKey(slip)] }))); },
+    addOwn: (slip: OwnSlip) => { setDropped(null); setSaved((s) => (s.own.some((o) => o.id === slip.id) ? s : award({ ...s, own: [...s.own, slip] }))); },
     /** A slip that was read wrong. Its number comes from what is on it, so a return date moves along to the new one. */
     fixOwn: (id: string, slip: OwnSlip) => setSaved((s) => { const { [id]: by, ...keep } = s.keep; return { ...s, own: s.own.map((o) => (o.id === id ? slip : o)), keep: by ? { ...keep, [slip.id]: by } : keep }; }),
     removeOwn: (id: string) => setSaved((s) => ({ ...s, own: s.own.filter((o) => o.id !== id) })),
@@ -161,12 +161,12 @@ function useValue() {
     tick: (id: string) => setSaved((s) => ({ ...s, list: { ...s.list, got: s.list.got.includes(id) ? s.list.got.filter((x) => x !== id) : [...s.list.got, id] } })),
     setQty: (id: string, n: number) => setSaved((s) => ({ ...s, list: { ...s.list, qty: { ...s.list.qty, [id]: Math.min(99, Math.max(1, n)) } } })),
     /** Typing something that is already there adds to it. */
-    addExtra: ({ qty, ...e }: Omit<Extra, 'id'> & { qty: number }) => setSaved((s) => {
+    addExtra: ({ qty, ...e }: Omit<Extra, 'id'> & { qty: number }) => { setDropped(null); setSaved((s) => {
       const same = s.list.extras.find((x) => x.name.toLowerCase() === e.name.toLowerCase()), id = same?.id ?? `own-${Date.now()}-${s.list.extras.length}`;
       return { ...s, listed: true, list: { got: s.list.got.filter((x) => x !== id), extras: same ? s.list.extras : [...s.list.extras, { ...e, id }], qty: { ...s.list.qty, [id]: Math.min(99, (same ? s.list.qty[id] ?? 1 : 0) + qty) } } };
-    }),
+    }); },
     /** Several things at once: a usual shop, a braai, a list someone sent. What is already there keeps the larger number. */
-    addMany: (things: { id?: ProductId; name: string; aisle: Extra['aisle']; qty: number }[]) => setSaved((s) => {
+    addMany: (things: { id?: ProductId; name: string; aisle: Extra['aisle']; qty: number }[]) => { setDropped(null); setSaved((s) => {
       const hearts = [...s.hearts], extras = [...s.list.extras], qty = { ...s.list.qty }, got = new Set(s.list.got), watch = { ...s.watch };
       things.forEach((t, i) => {
         let id: string | undefined = t.id;
@@ -176,14 +176,17 @@ function useValue() {
       });
       const month = thisMonth(), ids = [...new Set([...(s.wish.month === month ? s.wish.ids : []), ...hearts])];
       return award({ ...s, listed: true, hearts, watch, list: { extras, qty, got: [...got] }, wish: { month, ids, most: Math.max(s.wish.most, hearts.length) } });
-    }),
+    }); },
     /** Everything this phone keeps about the member, to save somewhere safe. */
     copy: () => JSON.stringify({ app: 'smartbuy', version: 1, saved }),
     /** Puts a saved copy back, and signs in to its account. False when the file is something else. */
     restore: (text: string) => { const s = readCopy(text); if (!s) return false; enter(accountOf(s.me.email), current(s)); return true; },
     /** Takes the account and everything in it off this phone. */
     erase: async () => { const id = who; setWho(null); setSaved(EMPTY); setPreview('normal'); setDraftOnly(BLANK); await Promise.all([...[WHO, LIGHT].map((k) => AsyncStorage.removeItem(k).catch(() => {})), wipe(DRAFT), ...(id ? [wipe(at(id))] : [])]); },
-    drop: (ids: string[]) => { setDropped({ hearts: saved.hearts, list: saved.list }); setSaved((s) => ({ ...s, hearts: s.hearts.filter((x) => !ids.includes(x)), list: without(s.list, ids) })); },
+    /** How many things the last finished shop took off the list. Known until a slip is added or the next list is started. */
+    finished: dropped?.done ?? 0,
+    /** `done` is given when a shop ends: how many of them were in the trolley. */
+    drop: (ids: string[], done = 0) => { setDropped({ hearts: saved.hearts, list: saved.list, done }); setSaved((s) => ({ ...s, hearts: s.hearts.filter((x) => !ids.includes(x)), list: without(s.list, ids) })); },
     undoDrop: () => { if (dropped) setSaved((s) => ({ ...s, hearts: [...new Set([...dropped.hearts, ...s.hearts])], list: { extras: [...dropped.list.extras, ...s.list.extras.filter((e) => !dropped.list.extras.some((d) => d.id === e.id))], got: [...new Set([...dropped.list.got, ...s.list.got])], qty: { ...dropped.list.qty, ...s.list.qty } } })); setDropped(null); },
     setPreview,
     send: (cents: number, fee: number, to: string) => setPoints((p) => {

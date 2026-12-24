@@ -11,7 +11,7 @@ import { SearchBar } from '@/ui/field';
 import { Page } from '@/ui/page';
 /** Pick the branch you use, or look through one brand's branches when `brand` is set. */
 export default function YourBranch() {
-  const { brand } = useLocalSearchParams<{ brand?: string }>(), look = brands.find((x) => x.id === brand), { mine: home, setHome } = useStore(), [q, setQ] = useState(''), groups = groupsOf(q, look);
+  const { brand } = useLocalSearchParams<{ brand?: string }>(), look = brands.find((x) => x.id === brand), { mine: home, setHome } = useStore(), [q, setQ] = useState(''), { groups, meant } = groupsOf(q, look);
   const choose = (name: string | null) => { tapFeel(); setHome(name); goBack(); };
   const more = (name: string) => router.push({ pathname: '/branch/[name]', params: { name } });
   const row = (name: string | null, title: string, note: string) => { const on = home === name; return look && name ? (
@@ -23,7 +23,7 @@ export default function YourBranch() {
   ); };
   return (
     <Page header={<Header title={look?.name ?? 'Your branch'} sub={look?.about ?? 'It decides which specials you see'} />}>
-      <SearchBar value={q} onChange={setQ} label="Search branches" placeholder="Town, branch or street" />
+      <SearchBar value={q} onChange={setQ} label="Search branches" placeholder="Town, branch or street" meant={meant} />
       {q.trim() || look ? null : <Block>{row(null, 'All branches', 'See every special')}</Block>}
       {groups.map(({ town, here }) => (
         <View key={town} style={{ gap: space.s }}><Title>{town}</Title><Block>{here.map((x) => row(x.name, x.name, x.note))}</Block></View>

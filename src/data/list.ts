@@ -17,6 +17,11 @@ export function sums(items: Item[]) {
   const cost = (l: Item[], key: 'now' | 'was' = 'now') => l.reduce((n, i) => n + (i.p ? i.p[key] * i.qty : 0), 0), got = items.filter((i) => i.got);
   return { all: cost(items), got: cost(got), off: cost(items, 'was') - cost(items), count: items.length, done: got.length, unpriced: items.filter((i) => !i.p).length };
 }
+/** The end of a shop: what is in the trolley, what the specials take off it, and what was not ticked. */
+export function trolley(items: Item[]) {
+  const s = sums(items.filter((i) => i.got));
+  return { done: s.count, cost: s.all, saved: s.off, unpriced: s.unpriced, left: items.filter((i) => !i.got) };
+}
 /** "2 milk" or "milk x2" sets the number too. Null when there is nothing to add. */
 export function typed(text: string): { name: string; qty: number } | null {
   const t = text.trim().replace(/\s+/g, ' ').slice(0, 40), a = /^(\d{1,2})\s?[xX×]?\s+(\D.*)$/.exec(t), b = /^(.*\S)\s?[xX×]\s?(\d{1,2})$/.exec(t), name = (a?.[2] ?? b?.[1] ?? t).trim(), n = Number(a?.[1] ?? b?.[2] ?? 1);

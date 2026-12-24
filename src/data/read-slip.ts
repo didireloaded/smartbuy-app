@@ -31,6 +31,12 @@ const SKIP = /^(sub ?-?total|total (items|qty|vat|tax|savings?|saved|excl|incl)|
 const LESS = /discount|special|saving|voucher|coupon|promo|off\b|less\b/i;
 const QTY = /^(.*?)\s*(\d{1,3}(?:[.,]\d{1,3})?)\s*(kg|g|ea)?\s*[xX×@]\s*(?:N?\$)?\s*(\d+[.,]\d{2})(?:\s*\/?\s*(?:kg|ea|each))?$/i;
 
+// A reader also takes some letters for digits that could be real letters. Those are only tried on the whole slip at once, and only kept when the printed total proves them.
+const LOOKS: Record<string, string> = { O: '0', o: '0', D: '0', Q: '0', l: '1', I: '1', i: '1', '|': '1', Z: '2', z: '2', S: '5', s: '5', G: '6', b: '6', B: '8', g: '9', q: '9' };
+const L = '[\\dODQliIoZzSsGbBgq|]', PRICE = `((?:${L}{1,3},)*${L}{1,5}) ?([.,]) ?(${L}{2})`, LAST = new RegExp(`(^|[\\s$-])${PRICE}(?=\\s?-?(?:\\s?[A-Z*#])?$)`), EACH = new RegExp(`([xX×@]\\s?(?:N?\\$)?\\s?)${PRICE}(?=\\s)`);
+const right = (all: string, before: string, whole: string, dot: string, part: string) => (/\d/.test(whole + part) ? before + `${whole}${dot}${part}`.replace(/[^\d.,]/g, (c) => LOOKS[c]) : all);
+const mend = (row: string) => row.replace(LAST, right).replace(EACH, right);
+
 const tidy = (s: string) => { const t = s.replace(/\b\d{8,14}\b/g, '').replace(/[*#|_©®§°•~^<>{}[\]\\"“”=«»¢£€¥]+/g, ' ').replace(/^[\s.,:;-]+|[\s.,:;@-]+$/g, '').replace(/\s+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); };
 const named = (s: string) => /[A-Za-z]{2}|[A-Za-z]$/.test(s.replace(/\bkg\b/gi, ''));
 
@@ -78,13 +84,26 @@ function newBranch(head: string) {
   return m[1].trim().toLowerCase().replace(/(^|[ '-])[a-z]/g, (c) => c.toUpperCase());
 }
 
-export function readSlip(text: string, today: string): ReadSlip {
-  const rows = joinColumns(text.split(/\r?\n/).map((r) => r.replace(/\t/g, ' ').replace(/ {2,}/g, ' ').trim()).filter(Boolean));
-  const lines: ReadLine[] = []; let sum: number | null = null, before = '', held: { qty: number; unit: number } | null = null;
+const cost = (l: ReadLine) => l.price * l.qty - (l.off ?? 0), worth = (lines: ReadLine[]) => lines.reduce((n, l) => n + cost(l), 0);
+/** Takes a discount off every product by its share, to the cent. Nothing goes below zero and the slip still adds up. */
+function share(lines: ReadLine[], cents: number) {
+  let left = worth(lines), rest = Math.min(cents, left);
+  for (const l of lines) { const c = cost(l), part = left ? Math.round((rest * c) / left) : 0; if (part) l.off = (l.off ?? 0) + part; rest -= part; left -= c; }
+}
+/** A discount belongs to the product it names, or else to the one above it. A voucher, one after the subtotal, or one larger than that product is for the whole slip. */
+function less(lines: ReadLine[], text: string, cents: number, all: boolean) {
+  const name = tidy(text.replace(/\b(void(ed)?|cancel(led)?|returned?|refund(ed)?|reversal|correction)\b/gi, ' ')), i = lines.map((l) => l.name).lastIndexOf(name), l = lines[i < 0 ? lines.length - 1 : i];
+  // The price of the product itself means it was taken off the slip again.
+  if (i >= 0 && l.qty > 1 && l.price === cents) l.qty--; else if (i >= 0 && cost(l) === cents) lines.splice(i, 1);
+  else if (all || /voucher|coupon|points/i.test(text) || cost(l) < cents) share(lines, cents); else l.off = (l.off ?? 0) + cents;
+}
+
+function parse(rows: string[]): { rows: string[]; lines: ReadLine[]; sum: number | null } {
+  const lines: ReadLine[] = []; let sum: number | null = null, before = '', held: { qty: number; unit: number } | null = null, sub = false, early = false;
   const same = (l: ReadLine | undefined, q: { qty: number; unit: number }) => !!l && l.qty === 1 && l.price === Math.round(q.qty * q.unit);
   const put = (name: string, cents: number, q: { qty: number; unit: number } | null) => {
     const whole = q && Number.isInteger(q.qty) && q.qty > 0 && q.qty * q.unit === cents;
-    lines.push({ name: tidy(name), aisle: guessAisle(name), qty: whole ? q.qty : 1, price: whole ? q.unit : cents, ...(q && !Number.isInteger(q.qty) ? { kg: q.unit } : null) });
+    lines.push({ name: tidy(name), aisle: guessAisle(name), qty: whole ? q.qty : 1, price: whole ? q.unit : cents, ...(q && !Number.isInteger(q.qty) ? { kg: q.unit } : null) }); sub = false;
   };
   for (const row of rows) {
     const a = amount(row);
@@ -96,10 +115,9 @@ export function readSlip(text: string, today: string): ReadSlip {
       continue;
     }
     if (!a) { before = row; continue; }
-    if (TOTAL.test(a.left)) { sum = Math.abs(a.cents); break; }
-    if (a.cents < 0 && lines.length) { const last = lines[lines.length - 1]; last.off = (last.off ?? 0) - a.cents; continue; }
-    if (a.cents > 0 && LESS.test(a.left) && /^(smartbuy )?(discount|savings?)\b/i.test(a.left) && lines.length) { const last = lines[lines.length - 1]; last.off = (last.off ?? 0) + a.cents; continue; }
-    if (SKIP.test(a.left) || a.cents <= 0) { before = ''; continue; }
+    if (TOTAL.test(a.left)) { sum = Math.abs(a.cents); if (lines.length) break; early = true; continue; }
+    if (lines.length && (a.cents < 0 || (a.cents > 0 && LESS.test(a.left) && /^(smartbuy )?(discount|savings?)\b/i.test(a.left)))) { less(lines, a.left, Math.abs(a.cents), sub); continue; }
+    if (SKIP.test(a.left) || a.cents <= 0) { sub ||= /^sub/i.test(a.left); before = ''; continue; }
     const part = QTY.exec(a.left), lead = /^(\d{1,2})\s?[xX×]\s+(.*)$/.exec(a.left);
     if (part) {
       const q = { qty: +part[2].replace(',', '.'), unit: Math.round(+part[4].replace(',', '.') * 100) }, name = named(part[1]) ? part[1] : before;
@@ -108,6 +126,12 @@ export function readSlip(text: string, today: string): ReadSlip {
     else if (named(a.left)) put(a.left, a.cents, held && Math.round(held.qty * held.unit) === a.cents ? held : null);
     held = null; before = '';
   }
-  const head = heading(rows);
-  return { store: findStore(text), branch: findBranch(head) ?? newBranch(head), date: findDate(text, today), time: findTime(text.split(/\r?\n/)), lines, total: sum };
+  // What follows a total is mostly the payment. It only counts as products when they add up to that total.
+  return { rows, sum, lines: early && !(lines.length > 1 && worth(lines) === sum) ? [] : lines };
+}
+export function readSlip(text: string, today: string): ReadSlip {
+  const raw = text.split(/\r?\n/).map((r) => r.replace(/\t/g, ' ').replace(/ {2,}/g, ' ').trim()).filter(Boolean), proven = (r: ReturnType<typeof parse>) => r.lines.length > 0 && r.sum === worth(r.lines);
+  let got = parse(joinColumns(raw)); if (!proven(got)) { const again = parse(joinColumns(raw.map(mend))); if (proven(again)) got = again; }
+  const head = heading(got.rows);
+  return { store: findStore(text), branch: findBranch(head) ?? newBranch(head), date: findDate(text, today), time: findTime(text.split(/\r?\n/)), lines: got.lines, total: got.sum };
 }

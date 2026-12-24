@@ -1,22 +1,30 @@
 import { Image } from 'expo-image';
-import { monthName, thisMonth } from '@/data/calendar';
 import { router } from 'expo-router';
-import { View } from 'react-native';
-import { money } from '@/data/catalogue';
+import { useWindowDimensions, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
+import { monthName, thisMonth } from '@/data/calendar';
 import { art, missions } from '@/data/loyalty';
-import { placeOf, total, type SlipLine } from '@/data/slips';
+import { placeOf, saved, total } from '@/data/slips';
 import { useStore } from '@/data/store';
-import { space } from '@/theme';
-import { Block, Button, Header, Meter, s, T } from '@/ui/kit';
-import { Page } from '@/ui/page';
+import { color, space } from '@/theme';
+import { Block, Button, Figure, Header, Meter, s, T } from '@/ui/kit';
 import { Land } from '@/ui/motion';
-/** Shown once a slip is in. The mission is celebrated on the slip that finishes it, and only then. */
-export function SlipAdded({ slip, again }: { slip: { date: string; store?: number; branch?: string; lines: Pick<SlipLine, 'price' | 'qty' | 'off'>[] }; again: () => void }) {
-  const { slips, savedNow, medals } = useStore(), goal = missions(slips, savedNow)[0], done = goal.have === goal.need && slip.date.startsWith(thisMonth());
+import { Page } from '@/ui/page';
+import { Roll } from '@/ui/roll';
+import { BudgetLeft, Saving } from '@/ui/shop-done';
+/** Shown once a slip is in: what it saved and what is left of the budget, then the mission. The mission is celebrated on the slip that finishes it, and only then. */
+export function SlipAdded({ id, again }: { id: string; again: () => void }) {
+  const { slips, savedNow, medals, hidden, cash } = useStore(), still = useReducedMotion(), { height } = useWindowDimensions(), slip = slips.find((x) => x.id === id);
+  if (!slip) return null;
+  const goal = missions(slips, savedNow)[0], have = Math.min(goal.have, goal.need), now = slip.date.startsWith(thisMonth()), done = goal.have === goal.need && now, off = saved([slip]), size = height < 700 ? 88 : 176;
   return (
-    <Page glow header={<Header title={done ? 'Mission complete' : 'Slip added'} sub={done ? (medals.includes(thisMonth()) ? `You have the ${monthName(thisMonth())} medal` : goal.name) : `${money(total(slip))} at ${placeOf(slip)}`} />} footer={<View style={{ gap: space.s }}><Button label="See my spending" onPress={() => router.navigate('/spending')} /><Button plain label={done ? 'See my rewards' : 'Add another'} onPress={() => (done ? router.navigate('/rewards') : again())} /></View>}>
-      <Land><Image source={done ? art.trophy : art.slip} contentFit="contain" style={{ width: 240, height: 240, alignSelf: 'center' }} accessible={false} /></Land>
-      <Block style={{ padding: space.edge, gap: space.m }}><View style={{ flexDirection: 'row' }}><T strong style={{ flex: 1 }}>{goal.name}</T><T strong style={s.num}>{Math.min(goal.have, goal.need)} of {goal.need}</T></View><Meter part={Math.min(1, goal.have / goal.need)} label={`${Math.min(goal.have, goal.need)} of ${goal.need} slips`} /></Block>
+    <Page glow gap={space.l} header={<Header title={done ? 'Mission complete' : 'Slip added'} sub={done ? (medals.includes(thisMonth()) ? `You have the ${monthName(thisMonth())} medal` : goal.name) : `${cash(total(slip))} at ${placeOf(slip)}`} />} footer={<View style={{ gap: space.s }}><Button label="See my spending" onPress={() => router.navigate('/spending')} /><Button plain label={done ? 'See my rewards' : 'Add another'} onPress={() => (done ? router.navigate('/rewards') : again())} /></View>}>
+      <Land><Image source={done ? art.trophy : art.slip} contentFit="contain" style={{ width: size, height: size, alignSelf: 'center' }} accessible={false} /></Land>
+      {off ? <Saving lead="You saved" rest="on the specials">{hidden || still ? <Figure cents={off} tint={color.white} hidden={hidden} /> : <Roll from={0} to={off} wait={300} ms={700} tint={color.white} />}</Saving> : null}
+      <Block style={{ paddingVertical: space.xs }}>
+        {now ? <BudgetLeft /> : null}
+        <View style={{ padding: space.m, paddingBottom: space.l, gap: space.m }}><View style={{ flexDirection: 'row' }}><T style={{ flex: 1 }}>{goal.name}</T><T strong style={s.num}>{have} of {goal.need}</T></View><Meter part={have / goal.need} label={`${have} of ${goal.need} slips`} /></View>
+      </Block>
       <T soft style={{ textAlign: 'center' }}>Slips don’t add points. Points come from scanning your card when you pay.</T>
     </Page>
   );

@@ -8,7 +8,7 @@ import { week } from '@/data/plan';
 import { art, levelFor } from '@/data/loyalty';
 import { pace, warning } from '@/data/budget';
 import { addMonths, dayName, lastMonths, listed, monthName, thisMonth, today } from '@/data/calendar';
-import { byAisle, forecast, habits, inMonth, saved, spent, type Item } from '@/data/slips';
+import { byAisle, forecast, habits, inMonth, saved, spent, versus, versusText, type Item } from '@/data/slips';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
 import { Columns, HalfRing, MonthChart, NotchSheet, StripeBar } from '@/ui/charts';
@@ -21,8 +21,8 @@ import { Suri } from '@/ui/suri';
 const PAINT: Record<Aisle, string> = { Fresh: '#e10020', Bakery: '#ffffff', Butchery: '#ff9aa6', Pantry: '#8b8b93', Household: '#ffd9dd' };
 export default function Spending() {
   const { slips, preview, budget, setBudget, me, prefs, lifetime } = useStore(), focused = useIsFocused(), wk = week(slips, budget, prefs.payday, today()), last = addMonths(thisMonth(), -1), [m, setM] = useState(5), [aisle, setAisle] = useState<Aisle | ''>(''), narrow = useWindowDimensions().width < 360, tight = useTight(300);
-  const MONTHS = lastMonths(6).map((k) => [k, monthName(k)] as const), month = MONTHS[m], here = inMonth(slips, month[0]), sum = spent(here), before = m ? spent(inMonth(slips, MONTHS[m - 1][0])) : 0, off = saved(here), warn = m === 5 ? warning(pace(slips, budget, me.rhythm, today()), money) : null;
-  const parts = byAisle(here), most = habits(slips), guess = forecast(slips), next = guess.cents, soonest = monthName(addMonths(thisMonth(), 1)), change = before ? Math.round((sum / before - 1) * 100) : 0;
+  const MONTHS = lastMonths(6).map((k) => [k, monthName(k)] as const), month = MONTHS[m], here = inMonth(slips, month[0]), sum = spent(here), beside = sum ? versusText(versus(slips, month[0], today()), money) : '', off = saved(here), warn = m === 5 ? warning(pace(slips, budget, me.rhythm, today()), money) : null;
+  const parts = byAisle(here), most = habits(slips), guess = forecast(slips), next = guess.cents, soonest = monthName(addMonths(thisMonth(), 1));
   const soon = most.filter((x) => x.times > 2).sort((a, b) => a.next.localeCompare(b.next)).slice(0, 3);
   // Products from the member's own slips have no page, so they lead to the slips instead.
   const see = (x: Item) => { const known = product(x.id); if (known) openProduct(known.id); else router.push('/slips'); };
@@ -47,7 +47,7 @@ export default function Spending() {
           </View>
           <View style={p.dash} />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: space.m, paddingHorizontal: space.edge, paddingTop: space.m }}>
-            <T soft>Month by month</T>{before && sum ? <T size="small" strong>{change > 0 ? `${change}% more` : change < 0 ? `${-change}% less` : 'The same'} than {MONTHS[m - 1][1]}</T> : null}
+            <T soft>Month by month</T>{beside ? <T size="small" strong>{beside}</T> : null}
           </View>
           <MonthChart data={MONTHS.map(([k, name]) => ({ name, cents: spent(inMonth(slips, k)) }))} on={m} pick={(i) => { setAisle(''); setM(i); }} />
         </Block>

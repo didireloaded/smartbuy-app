@@ -3,14 +3,14 @@ import { Gift } from '@/ui/icons';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, { ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { product, stampCards, STAMPS, treats, type ProductId } from '@/data/catalogue';
 import { stampsOn } from '@/data/offers';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
 import { Button, doneFeel, Failed, Header, Note, Photo, s, T, Tap, tapFeel, Treat, Waiting } from '@/ui/kit';
-import { Swap } from '@/ui/motion';
+import { Land, Swap } from '@/ui/motion';
 import { Page } from '@/ui/page';
 /** Tap it, or hold and drag it up to the gift space. */
 function Loose({ id, on, onPick }: { id: ProductId; on: boolean; onPick: (id: ProductId) => void }) {
@@ -31,14 +31,14 @@ function Loose({ id, on, onPick }: { id: ProductId; on: boolean; onPick: (id: Pr
   );
 }
 export default function Stamps() {
-  const still = useReducedMotion(), choose = (id: ProductId) => setPick(id);
+  const choose = (id: ProductId) => setPick(id);
   const { preview, fresh, used } = useStore(), [open, setOpen] = useState<string>('bakery'), [pick, setPick] = useState<ProductId | null>(null);
   const card = stampCards.find((c) => c.id === open)!, have = stampsOn(card, used, fresh), full = have >= STAMPS;
   const online = preview !== 'offline', shown = preview !== 'loading' && preview !== 'error';
   const claim = () => { if (!pick) return; doneFeel(); router.push({ pathname: '/offer/[id]', params: { id: pick, free: card.id } }); };
   // Seven stamps and the gift make two rows of four.
   const slot = (i: number) => i === STAMPS && full && pick
-    ? <Animated.View key={pick} entering={still ? undefined : ZoomIn.duration(180).withInitialValues({ transform: [{ scale: 0.9 }] })} style={[k.slot, { backgroundColor: color.white, borderWidth: 3, borderColor: color.red }]}><Photo id={pick} style={{ width: '66%', height: '66%' }} /></Animated.View>
+    ? <Land key={pick} ms={180} style={[k.slot, { backgroundColor: color.white, borderWidth: 3, borderColor: color.red }]}><Photo id={pick} style={{ width: '66%', height: '66%' }} /></Land>
     : i === STAMPS
     ? <View style={[k.slot, full ? { backgroundColor: color.red } : k.empty]}><Gift size={24} strokeWidth={1.75} color={full ? color.white : color.mist} /></View>
     : i < have ? <View style={[k.slot, { backgroundColor: color.white }]}><View style={k.ring} /><Photo id={card.product} style={{ width: '60%', height: '60%' }} /></View>

@@ -11,7 +11,7 @@ const NONE: Check = { over: [], cents: 0, right: 0 };
 const SIZE = /(\d+(?:[.,]\d+)?)\s*(kg|g|packs?|pk|rolls?|s|ea)\b/i;
 /** "1.5 kg" and "1500g" are the same, and so are "4 pack" and "4s". */
 const sizeOf = (t: string) => { const m = SIZE.exec(t); if (!m) return ''; const n = +m[1].replace(',', '.'), u = m[2].toLowerCase(); return u === 'kg' ? `${Math.round(n * 1000)}g` : u === 'g' ? `${n}g` : `${n}`; };
-const words = (t: string) => t.toLowerCase().replace(SIZE, ' ').split(/[^a-z]+/).filter((w) => w && w !== 'wb').map((w) => w.replace(/(?<=[a-z]{3})(es|s)$/, '')).sort().join(' ');
+const words = (t: string) => t.toLowerCase().replace(SIZE, ' ').split(/[^a-z]+/).filter((w) => w && w !== 'wb').map((w) => w.replace(/^([a-z]{3,}?)(es|s)$/, '$1')).sort().join(' ');
 /** Every word has to agree. "Chocolate peanut butter" is a different product. */
 const find = (l: Line) => (l.id ? products.find((p) => p.id === l.id) : products.find((p) => words(p.name) === words(l.name) && (!sizeOf(l.name) || sizeOf(l.name) === sizeOf(p.size))));
 

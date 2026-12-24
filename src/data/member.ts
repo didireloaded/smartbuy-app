@@ -57,5 +57,6 @@ export function usual(me: Pick<Me, 'also' | 'likes' | 'avoid'>, have: string[], 
 export const digits = (t: string) => t.replace(/\D/g, '').replace(/^(00264|264|0)/, '');
 export const phone = (n: string) => (n.length === 9 ? `0${n}`.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3') : n);
 export const newCard = () => `SB-${1000 + Math.floor(Math.random() * 9000)}-${1000 + Math.floor(Math.random() * 9000)}`;
-export const initials = (m: Pick<Me, 'first' | 'last'>) => `${m.first.trim()[0] ?? ''}${m.last.trim()[0] ?? ''}`.toUpperCase();
+/** The marks for clicks at the front of names such as !Naruseb and ǂKhoa are left out, whether typed as signs or as letters. */
+export const initials = (m: Pick<Me, 'first' | 'last'>) => [m.first, m.last].map((n) => /[\p{L}]/u.exec(n.replace(/[ǀǁǂǃ]/g, ''))?.[0] ?? '').join('').toUpperCase();
 export const accountOf = (email: string) => email.trim().toLowerCase();

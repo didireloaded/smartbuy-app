@@ -345,3 +345,23 @@ Skills: seven-point-ui-check for the findings, unslop for the values. Owner said
 - **Month chart:** starts at zero. Before, a month with nothing spent still had a bar.
 - **Points:** "Earned, use by 31 May" leaves out points still on their way, so the three lines add up to the amount to spend.
 - PASS: types, lint, 78 rule tests, 44 page tests in headless Chrome at 393x852 and 320x640. NOT RUN: the motion, web app, photo, slip-reading and ten-step page tests, any phone, Safari.
+
+## Money, search and the end of a shop (25 December 2026)
+Skills: heuristic-evaluation and property-based-testing for the money, search-ux for the search, peak-end-rule and interfaces-that-feel for the end of a shop. Direction unchanged.
+
+**Money**
+- A month that is still going is held against the same days of the month before (`versus` in `src/data/slips.ts`). Spending and Ask use the same sum, so they can't disagree. With nothing in the month before, nothing is compared.
+- Reading a slip: a voucher, or a discount after the subtotal, comes off every product by its share, to the cent. Nothing goes below zero. Letters read in place of digits are only put right when the printed total proves it. A product that was taken off again at the till is taken off here too.
+
+**Search**
+- One matcher for specials, branches, slips and Ask (`src/data/find.ts`, and `search.ts` for what each page looks through). It takes words in any order, run together, in Afrikaans or German, or with a letter wrong. What a misspelt word was taken for is always shown.
+- With nothing on special, the page says so and offers to put the thing on the list. No picture there: the keyboard is open, and the words have to stay in sight.
+- Ask says when something is on no slip. It never answers with N$0.00 for a word it doesn't know. Help and Ask share one text (`src/data/help.ts`).
+
+**The end of a shop**
+- After the last aisle comes "Still to get", with what was not ticked. Then the end: what the specials take off, about what the till will say, what is left of the budget after it, and what stays on the list. Nothing leaves the list before Done, and Undo is on the list until a slip is added or the next list starts.
+- It only names things the member put on the list. No hints to buy more at the till.
+- "Slip added" leads with what the slip saved and what is left this month. The mission comes after that.
+
+**One entrance** (`Land` in `src/ui/motion.tsx`)
+- What settles into place on a "done" page now uses a CSS animation. With `entering` and starting values, Reanimated 4.7.1 pins the thing it moved after about 1.6 seconds in a browser, and the rest of the page jumps up behind it. On the page after joining, the new member's card was gone after two seconds.

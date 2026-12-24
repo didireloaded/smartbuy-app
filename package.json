@@ -51,7 +51,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test:pages": "node tools/pages/run.mjs",
-    "test": "node --test tools/read-slip.test.mjs tools/calendar.test.mjs tools/list.test.mjs tools/slip-image.test.mjs tools/budget.test.mjs tools/offers.test.mjs tools/price-check.test.mjs tools/plan.test.mjs tools/smart.test.mjs tools/reminders.test.mjs tools/vault.test.mjs tools/fit.test.mjs"
+    "test": "node --test tools/read-slip.test.mjs tools/calendar.test.mjs tools/list.test.mjs tools/slip-image.test.mjs tools/budget.test.mjs tools/offers.test.mjs tools/price-check.test.mjs tools/plan.test.mjs tools/smart.test.mjs tools/reminders.test.mjs tools/vault.test.mjs tools/fit.test.mjs tools/money.test.mjs tools/find.test.mjs"
   },
   "private": true
 }

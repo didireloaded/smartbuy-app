@@ -4,11 +4,12 @@ import { ListChecks, MapPin } from '@/ui/icons';
 import Animated from 'react-native-reanimated';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { aislePhoto, aisles, combos, groceries, likedFirst, product, products, type Aisle } from '@/data/catalogue';
+import { aislePhoto, aisles, groceries, likedFirst, product, products, type Aisle } from '@/data/catalogue';
 import { alsoAt, nearby } from '@/data/branches';
 import { art, competitions, entries } from '@/data/loyalty';
 import { daysLeftText } from '@/data/calendar';
 import { against } from '@/data/member';
+import { searchSpecials } from '@/data/search';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
 import { SearchBar } from '@/ui/field';
@@ -17,6 +18,7 @@ import { useGrow } from '@/ui/look';
 import { ComboCard } from '@/ui/combo';
 import { Swap } from '@/ui/motion';
 import { Page } from '@/ui/page';
+import { NoSpecial } from '@/ui/no-special';
 import { SpecialRow } from '@/ui/special';
 import { OfferList } from '@/ui/offer-list';
 
@@ -27,13 +29,14 @@ export default function Specials() {
   // The aisles the member buys from most sit first, and so do their specials.
   const PICKS = ['', 'Combos', ...me.likes, ...aisles.filter((a) => !me.likes.includes(a))] as (Aisle | '' | 'Combos')[], place_ = PICKS.indexOf(aisle as Aisle);
   const [q, setQ] = useState(''), row = useRef<ComponentRef<typeof ScrollView>>(null);
-  // The id is the everyday word, so "bread" finds the Farm loaf.
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const match = likedFirst(products.filter((p) => (!aisle || p.aisle === aisle) && words.every((w) => `${p.name} ${p.id} ${p.aisle}`.toLowerCase().includes(w))), me.likes).sort((a, b) => Number(!!against(a.id, me.avoid)) - Number(!!against(b.id, me.avoid))), found = match.filter((p) => shop === null || p.at.includes(shop));
+  const seen = searchSpecials(q, products.filter((p) => !aisle || p.aisle === aisle)), asked = !!q.trim();
+  const match = likedFirst(seen.products, me.likes).sort((a, b) => Number(!!against(a.id, me.avoid)) - Number(!!against(b.id, me.avoid))), found = match.filter((p) => shop === null || p.at.includes(shop));
   // Specials the member's own branch doesn't have, each with the closest branch that does.
   const around = nearby(home), near = match.filter((p) => !found.includes(p)).flatMap((p) => { const where = alsoAt(home, p.at); return where ? [{ p, where }] : []; });
-  const deals = combos.filter((c) => c.items.every((id) => shop === null || product(id)!.at.includes(shop)) && words.every((w) => `${c.name} combo ${c.items.map((id) => product(id)!.name).join(' ')}`.toLowerCase().includes(w)));
-  const only = aisle === 'Combos', shown = aisle && !only ? [] : only || q ? deals : deals.slice(0, 1), place = home ?? 'All branches';
+  const deals = seen.combos.filter((c) => c.items.every((id) => shop === null || product(id)!.at.includes(shop)));
+  const only = aisle === 'Combos', shown = aisle && !only ? [] : only || asked ? deals : deals.slice(0, 1), place = home ?? 'All branches', any = found.length + shown.length + near.length > 0;
+  // An aisle picked after typing can leave out the only thing that fits.
+  const elsewhere = asked && !any && !!aisle && searchSpecials(q).products.length > 0, clear = () => { setQ(''); pick(''); };
   const pick = (a: string) => router.setParams({ aisle: a });
   // A new search covers every aisle. Picking an aisle afterwards narrows it.
   const type = (v: string) => { if (!q && v && aisle) pick(''); setQ(v); };
@@ -57,7 +60,7 @@ export default function Specials() {
           </Tap>
         ))}
       </View> : <>
-        <SearchBar value={q} onChange={type} label="Search specials" placeholder="Bread, coffee, soap" />
+        <SearchBar value={q} onChange={type} label="Search specials" placeholder="Bread, coffee, soap" meant={any ? seen.meant : ''} />
         <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginHorizontal: -space.edge, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: space.edge, gap: space.s }}>
           {PICKS.map((a) => { const on = aisle === a; return (
             <Tap key={a} onPress={() => { tapFeel(); pick(a); }} accessibilityLabel={a || 'All aisles'} accessibilityState={{ selected: on }} style={{ alignItems: 'center', gap: space.xs, width: step - space.s }}>
@@ -66,19 +69,23 @@ export default function Specials() {
             </Tap>
           ); })}
         </ScrollView>
-        {found.length || shown.length || near.length ? <>
+        {any ? <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, paddingLeft: space.xs }}>
-            <T size="title" strong accessibilityLiveRegion="polite" style={{ flex: 1 }}>{only || !found.length ? `${deals.length} ${deals.length === 1 ? 'combo' : 'combos'}` : `${found.length} ${found.length === 1 ? 'special' : 'specials'}`}</T><Tag back={color.rose} tint={color.text}>{daysLeftText()}</Tag>
+            <T size="title" strong accessibilityLiveRegion="polite" style={{ flex: 1 }}>{found.length ? `${found.length} ${found.length === 1 ? 'special' : 'specials'}` : shown.length ? `${shown.length} ${shown.length === 1 ? 'combo' : 'combos'}` : 'None at your branch'}</T><Tag back={color.rose} tint={color.text}>{daysLeftText()}</Tag>
           </View>
           <Tap onPress={() => (away ? setAway(null) : router.push('/store'))} accessibilityLabel={away ? `Prices for ${place}, only today. Go back to ${mine ?? 'all branches'}` : `Prices for ${place}. Change branch`} style={f.store}><MapPin size={20} strokeWidth={1.75} color={color.white} /><View style={{ flex: 1, paddingVertical: space.s }}><T strong>{place}</T>{away ? <T size="small" soft>Only for today</T> : around.length ? <T size="small" soft>{`and ${around.length} ${around.length === 1 ? 'branch' : 'branches'} nearby`}</T> : null}</View><T strong tint={color.rose}>{away ? 'Go back' : 'Change'}</T></Tap>
           <Swap k={aisle} style={{ gap: space.l }}>
-            {shown.length ? <View style={{ gap: space.s }}>{only || q ? null : <Section title="Combos" onAll={() => pick('Combos')} />}{shown.map((c) => <ComboCard key={c.id} c={c} />)}</View> : null}
-            {only ? null : <Grid items={found} />}
+            {/* What was searched for comes before the combos it is part of. */}
+            {asked && !only ? <Grid items={found} /> : null}
+            {shown.length ? <View style={{ gap: space.s }}>{only || (asked && !found.length) ? null : <Section title="Combos" onAll={asked ? undefined : () => pick('Combos')} />}{shown.map((c) => <ComboCard key={c.id} c={c} />)}</View> : null}
+            {asked || only ? null : <Grid items={found} />}
             {only || !near.length ? null : <View style={{ gap: space.s }}><Section title="Nearby, not at your branch" />{near.map(({ p, where }) => <SpecialRow key={p.id} p={p} grey where={where} />)}</View>}
-            {only || q || aisle || near.length || !around.length ? null : <T soft style={{ paddingHorizontal: space.xs }}>{`${home} has every special that’s on at the branches nearby.`}</T>}
+            {only || asked || aisle || near.length || !around.length ? null : <T soft style={{ paddingHorizontal: space.xs }}>{`${home} has every special that’s on at the branches nearby.`}</T>}
           </Swap>
           <T size="small" soft style={{ paddingHorizontal: space.xs }}>While stocks last.</T>
-        </> : <Empty pic={art.tag} title="No specials found" text={shop === null ? 'Try a shorter word or another aisle.' : `Nothing matches at ${home}. Try another branch or aisle.`} action="Show all specials" onPress={() => { setQ(''); pick(''); }} />}
+        </> : elsewhere ? <Empty title={`Nothing like that in ${aisle}`} text="It’s in another aisle." action="Look in every aisle" onPress={() => pick('')} />
+          : asked ? <NoSpecial q={q} at={match.length && home ? home : undefined} close={seen.close} clear={clear} />
+          : <Empty pic={art.tag} title="No specials found" text={shop === null ? 'Try another aisle.' : `There are none here at ${home}. Try another branch or aisle.`} action="Show all specials" onPress={clear} />}
       </>}</Swap>
     </Page>
   );

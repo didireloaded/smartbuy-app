@@ -16,8 +16,8 @@ import { Page } from '@/ui/page';
 import { Suri } from '@/ui/suri';
 /** Questions in plain words. Every answer shows the slips or prices it came from, and nothing leaves the phone. */
 export default function Ask() {
-  const { slips, budget, hearts, list, me, shop, points, balance, lifetime, addMany } = useStore(), [text, setText] = useState(''), [asked, setAsked] = useState('');
-  const a = asked ? answer(asked, { slips, budget, items: itemsOf(products, hearts, list), now: today(), avoid: me.avoid, here: (p) => shop === null || p.at.includes(shop), money, points: { balance, pending: points.pending, arrives: points.arrives, bonus: points.bonus, ends: points.bonusEnds } }) : null;
+  const { slips, budget, hearts, list, me, shop, points, balance, lifetime, mine, addMany } = useStore(), [text, setText] = useState(''), [asked, setAsked] = useState('');
+  const a = asked ? answer(asked, { slips, budget, items: itemsOf(products, hearts, list), now: today(), avoid: me.avoid, here: (p) => shop === null || p.at.includes(shop), money, points: { balance, pending: points.pending, arrives: points.arrives, bonus: points.bonus, ends: points.bonusEnds }, card: me.card, home: mine }) : null;
   const ask = (q: string) => { if (!q.trim()) return; tapFeel(); setAsked(q.trim()); setText(''); };
   const add = () => { doneFeel(); addMany(a!.add!.map((x) => ({ id: isSpecial(x.id) ? x.id : undefined, name: x.name, aisle: x.aisle, qty: x.qty }))); router.push('/list'); };
   return (

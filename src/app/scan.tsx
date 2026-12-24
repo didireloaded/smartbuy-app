@@ -32,7 +32,7 @@ export default function Scan() {
   const read = () => { if (waiting) { doneFeel(); setFound(waiting); } };
   const code = (text: string) => { if (busy.current) return; busy.current = true; doneFeel(); if (!open(text)) setOdd(text.slice(0, 120)); };
 
-  if (slip && added) return <SlipAdded slip={slip} again={() => { setAdded(false); setFound(null); }} />;
+  if (slip && added) return <SlipAdded id={slip.id} again={() => { setAdded(false); setFound(null); }} />;
   if (slip) return (
     <SlipReading check={checkSlip(slip)} slip={{ ...slip, rows: slip.lines.map((l) => ({ name: l.p.name, aisle: l.p.aisle, qty: l.qty, cents: paid(l) })) }}
       footer={<View style={{ gap: space.s }}><Button label="Add to my spending" onPress={() => { doneFeel(); addSlip(slip); setAdded(true); }} /><Button plain label="Scan again" onPress={() => setFound(null)} /></View>} />

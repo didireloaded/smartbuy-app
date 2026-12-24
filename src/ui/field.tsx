@@ -27,10 +27,12 @@ export function Field({ label, error, secret, flex, ...p }: Box & { label: strin
     </View>
   );
 }
-export function SearchBar({ value, onChange, label, placeholder }: { value: string; onChange: (v: string) => void; label: string; placeholder: string }) {
-  return <Input pill value={value} onChangeText={onChange} accessibilityLabel={label} placeholder={placeholder} returnKeyType="search" style={{ paddingLeft: space.m }}
+/** `meant` is what a misspelt word was taken for, so it's never a riddle why something is shown. */
+export function SearchBar({ value, onChange, label, placeholder, meant }: { value: string; onChange: (v: string) => void; label: string; placeholder: string; meant?: string }) {
+  return <View style={{ gap: space.s }}><Input pill value={value} onChangeText={onChange} accessibilityLabel={label} placeholder={placeholder} returnKeyType="search" style={{ paddingLeft: space.m }}
     before={<Search size={20} strokeWidth={1.75} color={color.mist} style={{ marginLeft: space.l }} />}
-    after={value ? <Tap onPress={() => onChange('')} accessibilityLabel="Clear search" style={f.end}><X size={20} strokeWidth={1.75} color={color.white} /></Tap> : null} />;
+    after={value ? <Tap onPress={() => onChange('')} accessibilityLabel="Clear search" style={f.end}><X size={20} strokeWidth={1.75} color={color.white} /></Tap> : null} />
+    {meant ? <T soft accessibilityLiveRegion="polite" style={{ paddingHorizontal: space.l }}>Showing results for {meant}</T> : null}</View>;
 }
 // Browsers draw their own frame round a focused field. The box shows it instead.
 const BARE = { outlineStyle: 'none' } as object;

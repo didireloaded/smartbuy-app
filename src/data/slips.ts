@@ -1,6 +1,6 @@
 // Sample till slips. The prices, dates and totals are made up and move with the day the card was linked, and everything on the Spending page is worked out from them.
 import { townOf } from './branches';
-import { addDays, daysBetween, lastMonths, START_DAY, thisMonth, today } from './calendar';
+import { addDays, addMonths, daysBetween, lastMonths, monthName, monthOf, START_DAY, thisMonth, today } from './calendar';
 import { aisles, products, stores, type Aisle, type Product, type ProductId } from './catalogue';
 import { checkPrices } from './price-check';
 import type { ReadLine } from './read-slip';
@@ -57,6 +57,13 @@ export const total = (s: { lines: Pick<SlipLine, 'price' | 'qty' | 'off'>[] }) =
 export const checkSlip = (s: Slip) => checkPrices({ date: s.date, branch: s.branch, lines: s.lines.map((l) => ({ name: `${l.p.name}`, qty: l.qty, price: l.price, off: l.off, kg: l.kg, id: s.own ? undefined : l.p.id })) });
 export const inMonth = (slips: Slip[], m: string) => slips.filter((s) => s.date.startsWith(m));
 export const spent = (slips: Slip[]) => slips.reduce((n, s) => n + total(s), 0);
+/** A month beside the one before it. A month that's still going is held against the same days, so half of one never looks cheap beside a whole one. Null when there is nothing to hold it against. */
+export function versus(slips: Slip[], month: string, now: string) {
+  const going = month === monthOf(now), prev = addMonths(month, -1), here = inMonth(slips, month), last = inMonth(slips, prev).filter((s) => !going || s.date.slice(8) <= now.slice(8));
+  return last.length ? { prev, going, here, last, diff: spent(here) - spent(last) } : null;
+}
+/** "N$31.98 more than the same days in November", or nothing. */
+export const versusText = (v: ReturnType<typeof versus>, show: (cents: number) => string) => (v ? `${v.diff ? `${show(Math.abs(v.diff))} ${v.diff > 0 ? 'more' : 'less'} than` : 'As much as'} ${v.going ? 'the same days in ' : ''}${monthName(v.prev)}` : '');
 /** What the specials took off, against the normal price. */
 export const saved = (slips: Slip[]) => slips.reduce((n, s) => n + s.lines.reduce((k, l) => k + (l.off ?? 0) + (l.price === l.p.now ? (l.p.was - l.price) * l.qty : 0), 0), 0);
 export const byAisle = (slips: Slip[]) => aisles.map((a): [Aisle, number] => [a, slips.reduce((n, s) => n + s.lines.reduce((k, l) => k + (l.p.aisle === a ? paid(l) : 0), 0), 0)]);

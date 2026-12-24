@@ -14,7 +14,7 @@ await step('7',async()=>{await hit('Fresh');await hit('Butchery');return next(7)
 await step('8',async()=>{await hit('No meat');await hit('No dairy');return next(8)});
 await step('resume',async()=>{await go('/');await wait(500);await S('resume');return T(200)});
 await step('9',async()=>{await go('/join/9');await hit('Katutura');return next(9)});
-await step('10',async()=>{await hit('Every week');await wait(300);await S('10');const t=await T(300);R.small10=await small();await hit('Finish',1500);await S('ready');return [t,await T(500)]});
+await step('10',async()=>{await hit('Every week');await wait(300);await S('10');const t=await T(300);R.small10=await small();await hit('Finish',900);await rests('the page after joining');await S('ready');return [t,await T(500)]});
 await step('home',async()=>{await hit('Open SmartBuy',1500);await S('home');return T(500)});
 await step('list',async()=>{await go('/list');await wait(400);const a=await T(300);await hit('Add Nappies',400);await S('ideas');return [a,await T(300)]});
 await step('wors',async()=>{await go('/product/boerewors');await wait(300);return T(120)});

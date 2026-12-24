@@ -3,10 +3,11 @@ import { Camera, Check, ChevronLeft, ChevronRight, Minus, Plus, Trash2, Triangle
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { branches, townOf } from '@/data/branches';
+import { townOf } from '@/data/branches';
 import { aisles, money } from '@/data/catalogue';
 import { checkPrices } from '@/data/price-check';
 import { readSlip, type ReadLine } from '@/data/read-slip';
+import { searchBranches } from '@/data/search';
 import { canRead, pickSlip, readPhoto, takeSlip, type Stage } from '@/data/slip-photo';
 import { addDays, dayName, today } from '@/data/calendar';
 import { paid, slipId, total } from '@/data/slips';
@@ -56,23 +57,23 @@ export default function ReadSlip() {
   const choose = () => { pickSlip().then((ok) => { if (ok) { restart(); setStage(['ready', 0]); setPhoto(takeSlip()); } }).catch(() => {}); };
   if (photo) return <PhotoReading photo={photo} stage={stage[0]} part={stage[1]} cancel={() => setPhoto(null)} />;
   if (!found && !typing) return (
-    <Page header={<Header title={failed ? 'That photo didn’t work' : 'Read a real slip'} />} gap={space.l} footer={<View style={{ gap: space.s }}><Button icon={Camera} label={failed ? 'Try another photo' : 'Take or choose a photo'} onPress={choose} /><Button plain label="Paste the text instead" onPress={() => setTyping(true)} /></View>}>
+    <Page header={<Header title={failed ? 'That photo didn’t work' : 'Read a slip'} />} gap={space.l} footer={<View style={{ gap: space.s }}><Button icon={Camera} label={failed ? 'Try another photo' : 'Take or choose a photo'} onPress={choose} /><Button plain label="Paste the text instead" onPress={() => setTyping(true)} /></View>}>
       {failed ? <T soft accessibilityLiveRegion="assertive">{failed === 'photo' ? 'The picture couldn’t be opened.' : 'No products with prices could be read in it.'}</T> : null}
       <Block style={{ padding: space.l, gap: space.m }}>{TIPS.map((t, i) => <View key={t} style={{ flexDirection: 'row', gap: space.m }}><View style={f.no}><T strong tint={color.white}>{i + 1}</T></View><T style={{ flex: 1, paddingTop: 3 }}>{t}</T></View>)}</Block>
       <T size="small" soft>The photo is read on this phone. It isn’t kept or sent anywhere.</T>
     </Page>
   );
   if (!found) return (
-    <Page header={<Header title="Read a real slip" />} gap={space.l} footer={<Button label="Read slip" disabled={!text.trim()} onPress={read} />}>
+    <Page header={<Header title="Read a slip" />} gap={space.l} footer={<Button label="Read slip" disabled={!text.trim()} onPress={read} />}>
       <Block style={{ padding: space.l, gap: space.m }}>{STEPS.map((t, i) => <View key={t} style={{ flexDirection: 'row', gap: space.m }}><View style={f.no}><T strong tint={color.white}>{i + 1}</T></View><T style={{ flex: 1, paddingTop: 3 }}>{t}</T></View>)}</Block>
       <Field label="Text from the slip" value={text} onChangeText={(t) => { setText(t); setNone(false); }} multiline placeholder="Paste here" style={{ minHeight: 200, textAlignVertical: 'top', paddingTop: space.m }} />
       {none ? <T accessibilityLiveRegion="assertive" tint={color.rose}>No products with prices in this text. Copy the whole slip, including the prices, and try again.</T> : <T size="small" soft>Everything stays on this phone.</T>}
     </Page>
   );
-  const { date, lines } = found, store = found.store ?? undefined, branch = found.branch.trim(), near = branches.filter((b) => b.name !== branch && `${b.name} ${b.town}`.toLowerCase().includes(branch.toLowerCase())).slice(0, 4), sum = total({ lines }), gap = found.total === null ? 0 : sum - found.total;
+  const { date, lines } = found, store = found.store ?? undefined, branch = found.branch.trim(), near = searchBranches(branch).hits.filter((b) => b.name !== branch).slice(0, 4), sum = total({ lines }), gap = found.total === null ? 0 : sum - found.total;
   const clean = lines.map(({ name, aisle, qty, price, off, kg }): ReadLine => ({ name: name.trim(), aisle, qty, price, ...(off ? { off } : {}), ...(kg ? { kg } : {}) }));
   const id = slipId({ date, store, branch, lines: clean }), twice = !added && own.some((o) => o.id === id && id !== was), wrong = lines.find((l) => !l.name.trim() || l.price <= 0 || paid(l) < 0);
-  if (added) return <SlipAdded slip={{ date, store, branch, lines }} again={restart} />;
+  if (added) return <SlipAdded id={id} again={restart} />;
   const edit = (key: number, to: Partial<Draft>) => setFound({ ...found, lines: lines.map((l) => (l.key === key ? { ...l, ...to } : l)) });
   const more = () => { const l: Draft = { key: ++last, name: '', aisle: 'Pantry', qty: 1, price: 0, typed: '' }; setFound({ ...found, lines: [...lines, l] }); setOpen(l.key); };
   const why = twice ? 'You’ve already added this slip' : !branch ? 'Add the branch first' : !lines.length ? 'Add at least one product' : wrong ? `Check ${wrong.name.trim() || 'the new product'}` : '';

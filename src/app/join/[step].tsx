@@ -103,7 +103,7 @@ export default function Join() {
   };
   const flip = <K,>(list: K[], k: K) => (list.includes(k) ? list.filter((x) => x !== k) : [...list, k]);
   const like = (a: Aisle) => put({ likes: d.likes.includes(a) ? d.likes.filter((x) => x !== a) : [...d.likes, a] });
-  const every = d.likes.length === aisles.length, groups = n === 9 ? groupsOf(find) : [];
+  const every = d.likes.length === aisles.length, { groups, meant } = n === 9 ? groupsOf(find) : { groups: [], meant: '' };
   const go = () => { onward().catch(() => setEnding(false)); };
 
   return (
@@ -163,7 +163,7 @@ export default function Join() {
         </View> : null}
 
         {n === 9 ? <>
-          <SearchBar value={find} onChange={setFind} label="Search branches" placeholder="Town, branch or street" />
+          <SearchBar value={find} onChange={setFind} label="Search branches" placeholder="Town, branch or street" meant={meant} />
           {find ? null : <Choice on={d.home === null} label="I use different branches" note="See every special" onPress={() => put({ home: null })} />}
           {groups.map(({ town, here }) => <View key={town} style={{ gap: space.s }}><Title>{town}</Title><Block>{here.map((b) => { const on = d.home === b.name; return (
             <Dark key={b.name} value={!on}><Tap accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${b.name}, ${b.note}`} onPress={() => { tapFeel(); put({ home: b.name }); }} style={[s.row, { paddingHorizontal: space.l }, on && { backgroundColor: color.blush }]}><View style={{ flex: 1 }}><T strong>{b.name}</T><T size="small" soft={!on}>{b.note}</T></View><Tick on={on} /></Tap></Dark>

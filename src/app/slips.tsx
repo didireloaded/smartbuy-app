@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ReceiptText, ScanLine } from '@/ui/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { findSlips } from '@/data/smart';
+import { searchSlips } from '@/data/search';
 import { money } from '@/data/catalogue';
 import { dayName, monthName, today } from '@/data/calendar';
 import { checkSlip, fullPlace, inMonth, paid, placeOf, spent, total } from '@/data/slips';
@@ -17,11 +17,11 @@ import { Swap } from '@/ui/motion';
 import { Page } from '@/ui/page';
 const half = { flex: 1, paddingHorizontal: space.m } as const;
 export default function Slips() {
-  const { slips, removeOwn, keep } = useStore(), { find } = useLocalSearchParams<{ find?: string }>(), [open, setOpen] = useState(''), [sure, setSure] = useState(''), [text, setText] = useState(find ?? ''), found = findSlips(slips, text), typedAny = !!text.trim();
+  const { slips, removeOwn, keep } = useStore(), { find } = useLocalSearchParams<{ find?: string }>(), [open, setOpen] = useState(''), [sure, setSure] = useState(''), [text, setText] = useState(find ?? ''), { hits, close, meant } = searchSlips(text, slips), found = hits.length ? hits : close, typedAny = !!text.trim();
   return (
     <Page header={<Header title="Till slips" sub={slips.length ? `${slips.length} in all` : undefined} right={<Round icon={ScanLine} label="Scan a till slip" onPress={() => router.push('/scan')} />} />}>
-      {slips.length > 3 || typedAny ? <SearchBar value={text} onChange={(t) => { setText(t); setOpen(''); }} label="Search your slips" placeholder="Product, branch or month" /> : null}
-      {typedAny ? <T soft accessibilityLiveRegion="polite" style={{ paddingHorizontal: space.xs }}>{found.length ? `${found.length} ${found.length === 1 ? 'slip' : 'slips'}` : 'No slip matches that.'}</T> : null}
+      {slips.length > 3 || typedAny ? <SearchBar value={text} onChange={(t) => { setText(t); setOpen(''); }} label="Search your slips" placeholder="Product, branch or month" meant={meant} /> : null}
+      {typedAny && found.length ? <T soft accessibilityLiveRegion="polite" style={{ paddingHorizontal: space.xs }}>{hits.length ? `${hits.length} ${hits.length === 1 ? 'slip' : 'slips'}` : 'No slip matches that. These come close.'}</T> : null}
       {found.length ? [...new Set(found.map((x) => x.date.slice(0, 7)))].map((k) => {
         const name = `${monthName(k)}${k.startsWith(today().slice(0, 4)) ? '' : ` ${k.slice(0, 4)}`}`;
         const here = inMonth(found, k);
@@ -36,7 +36,7 @@ export default function Slips() {
             ); })}
           </View>
         ) : null;
-      }) : typedAny ? null : <Empty pic={art.slip} title="No slips yet" text="Scan your first till slip to start." action="Scan a till slip" onPress={() => router.push('/scan')} />}
+      }) : typedAny && slips.length ? <View accessibilityLiveRegion="polite"><Empty title="No slip matches that" text="Try a product, a branch, a day or a total." action="Show all slips" onPress={() => setText('')} /></View> : <Empty pic={art.slip} title="No slips yet" text="Scan your first till slip to start." action="Scan a till slip" onPress={() => router.push('/scan')} />}
     </Page>
   );
 }

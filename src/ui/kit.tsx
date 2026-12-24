@@ -170,8 +170,8 @@ export function Row({ label, note, value, onPress, icon, fresh }: { label: strin
   return onPress ? <Tap onPress={onPress} accessibilityLabel={fresh ? [`New: ${label}`, note, value].filter(Boolean).join(', ') : undefined} style={s.row}>{inner}</Tap> : <View accessible style={s.row}>{inner}</View>;
 }
 /** Nothing here yet: what belongs here, and the way to it. Alone on a page it sits in the middle of the room that is left. */
-export function Empty({ title, text, action, onPress, pic }: { title: string; text: string; action?: string; onPress?: () => void; /** One of the drawings in `art`. */ pic?: number }) {
-  return <View style={s.empty}>{pic ? <Image source={pic} contentFit="contain" style={{ width: 176, height: 176, marginBottom: space.s }} accessible={false} /> : null}<T size="title" strong style={{ textAlign: 'center' }}>{title}</T><T soft style={{ textAlign: 'center', maxWidth: 320 }}>{text}</T>{action && onPress ? <Button label={action} onPress={onPress} style={{ alignSelf: 'stretch', marginTop: space.l }} /> : null}</View>;
+export function Empty({ title, text, action, onPress, pic, children }: { title: string; text: string; action?: string; onPress?: () => void; /** One of the drawings in `art`. */ pic?: number; children?: ReactNode }) {
+  return <View style={s.empty}>{pic ? <Image source={pic} contentFit="contain" style={{ width: 176, height: 176, marginBottom: space.s }} accessible={false} /> : null}<T size="title" strong style={{ textAlign: 'center' }}>{title}</T><T soft style={{ textAlign: 'center', maxWidth: 320 }}>{text}</T>{action && onPress ? <Button label={action} onPress={onPress} style={{ alignSelf: 'stretch', marginTop: space.l }} /> : null}{children}</View>;
 }
 export const Note = ({ children }: { children: string }) => <Block style={{ padding: space.l }}><T soft>{children}</T></Block>;
 /** Quiet shapes in the place of the real content while it loads. */

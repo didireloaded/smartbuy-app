@@ -47,11 +47,11 @@ function Line({ i, open, toggle, absent }: { i: Item; open: boolean; toggle: () 
   );
 }
 export default function ShoppingList() {
-  const { hearts, list, preview, shop, home, slips, budget, hidden, me, addExtra, addMany, drop, undoDrop } = useStore(), { add: sent } = useLocalSearchParams<{ add?: string }>(), gift = fromLink(sent);
-  const [text, setText] = useState(''), [open, setOpen] = useState<string | null>(null), [done, setDone] = useState(0), box = useRef<ComponentRef<typeof TextInput>>(null);
+  const { hearts, list, preview, shop, home, slips, budget, hidden, me, finished: done, addExtra, addMany, undoDrop } = useStore(), { add: sent } = useLocalSearchParams<{ add?: string }>(), gift = fromLink(sent);
+  const [text, setText] = useState(''), [open, setOpen] = useState<string | null>(null), box = useRef<ComponentRef<typeof TextInput>>(null);
   const items = itemsOf(products, hearts, list), sum = sums(items), walk = byWalk(items, aisles), left = sum.count - sum.done, day = today(), after = budgetAfter(slips, day, sum.all, budget), full = list.extras.length >= MOST, next = typed(text), ideas = sum.done || full ? [] : usual(me, items.map((i) => i.name)), each = eachShop(budget, me.rhythm, rand);
-  const add = () => { if (!next || full) return; tapFeel(); addExtra({ ...next, aisle: guessAisle(next.name) }); setText(''); setDone(0); box.current?.focus(); };
-  const finish = () => { doneFeel(); setOpen(null); setDone(sum.done); drop(items.filter((i) => i.got).map((i) => i.id)); };
+  const add = () => { if (!next || full) return; tapFeel(); addExtra({ ...next, aisle: guessAisle(next.name) }); setText(''); box.current?.focus(); };
+  const finish = () => { doneFeel(); setOpen(null); router.push({ pathname: '/shop', params: { end: '1' } }); };
   // What they buy again and again, and don't have on the list yet.
   const often = done || sum.done ? [] : habits(slips).filter((h) => h.times > 2 && !items.some((i) => i.name.toLowerCase() === h.p.name.toLowerCase())).slice(0, 8), known = preview !== 'loading' && preview !== 'error';
   return (
@@ -66,13 +66,13 @@ export default function ShoppingList() {
             <T size="small" tint={color.white}>{`${sum.off ? `Saves ${money(sum.off)}` : ''}${sum.unpriced ? `. ${sum.unpriced} without a price` : ''}`}</T>
           </View>
         ) : null}
-        {done ? <Block style={{ padding: space.l, gap: space.m }}><View accessibilityLiveRegion="polite"><T strong>{done === 1 ? '1 thing' : `${done} things`} off your list</T><T soft>Scan the till slip to add this shop to your spending.</T></View><View style={{ flexDirection: 'row', gap: space.s }}><Button label="Scan slip" onPress={() => router.push('/scan')} style={{ flex: 1 }} /><Button plain label="Undo" onPress={() => { undoDrop(); setDone(0); }} style={{ flex: 1 }} /></View></Block> : null}
+        {done ? <Block style={{ padding: space.l, gap: space.m }}><View accessibilityLiveRegion="polite"><T strong>{done === 1 ? '1 thing' : `${done} things`} off your list</T><T soft>Add the till slip to your spending.</T></View><View style={{ flexDirection: 'row', gap: space.s }}><Button label="Scan slip" onPress={() => router.push('/scan')} style={{ flex: 1 }} /><Button plain label="Undo" onPress={() => { tapFeel(); undoDrop(); }} style={{ flex: 1 }} /></View></Block> : null}
         <View style={{ flexDirection: 'row', gap: space.s, alignItems: 'center' }}>
           <Input flex ref={box} value={text} onChangeText={setText} onSubmitEditing={add} submitBehavior="submit" returnKeyType="done" editable={!full} maxLength={40} placeholder={full ? 'Your list is full' : 'Add milk, 2 candles'} accessibilityLabel="Add something to the list" />
           <Round icon={Plus} label="Add to the list" off={!next || full} onPress={add} />
         </View>
         {often.length > 1 ? <Tap onPress={() => { doneFeel(); addMany(often.map((h) => ({ id: products.find((p) => p.id === h.p.id)?.id, name: h.p.name, aisle: h.p.aisle, qty: 1 }))); }} accessibilityLabel={`Add your usual shop: ${often.map((h) => h.p.name).join(', ')}`} style={l.often}><View style={{ flex: 1 }}><T strong>Your usual shop</T><T size="small" soft>{often.map((h) => h.p.name).join(', ')}</T></View><T strong tint={color.rose}>Add {often.length}</T></Tap> : null}
-        {ideas.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{ideas.map((x) => <Chip key={x.name} add label={x.name} name={`Add ${x.name}`} onPress={() => { addExtra({ ...x, qty: 1 }); setDone(0); }} />)}</View> : null}
+        {ideas.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{ideas.map((x) => <Chip key={x.name} add label={x.name} name={`Add ${x.name}`} onPress={() => addExtra({ ...x, qty: 1 })} />)}</View> : null}
         {sum.count ? walk.map((a) => (
           <View key={a.aisle} style={{ gap: space.s }}>
             <Title>{a.aisle}</Title>
