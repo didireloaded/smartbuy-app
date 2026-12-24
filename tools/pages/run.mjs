@@ -13,7 +13,7 @@ const big = ['393', '852'], small = ['320', '640'];
 const ALL = [
   ['ocr', 'normal', '1-clean,2-tilt,3-shadow'], ['ocr', 'normal', '4-faded,5-sideways,6-white-table'], ['ocr', 'normal', '7-far,8-lean'], ['ocr', 'normal', '9-lowres,a-upside,z-nothing'], ['ocr2', 'normal', 'x'],
   ...['a', 'b', 'c'].flatMap((part) => [['more', 'normal', ...big, part], ['more', 'reduce', ...small, part]]),
-  ['smart', 'normal', ...big], ['smart', 'reduce', ...small], ['find', 'normal', ...big], ['find', 'reduce', ...small], ['shop', 'normal', ...big], ['shop', 'reduce', ...small],
+  ['smart', 'normal', ...big], ['smart', 'reduce', ...small], ['find', 'normal', ...big], ['find', 'reduce', ...small], ...['a', 'b'].flatMap((part) => [['shop', 'normal', ...big, part], ['shop', 'reduce', ...small, part]]),
   ['join', 'normal'], ['join', 'reduce'], ['ten', 'normal'], ['feat', 'normal'], ['list', 'normal'], ['new', 'normal'], ['last', 'normal'], ['photo', 'normal'], ['stamps', 'normal'], ['pwa', 'normal'],
   ['walk', 'normal', 'large', '0'], ['walk', 'normal', 'large', '1'], ['walk', 'normal', 'large', '2'], ['walk', 'normal', 'member', '0'], ['walk', 'normal', 'member', '1'], ['walk', 'normal', 'member', '2'], ['walk', 'normal', 'new', '0'], ['walk', 'normal', 'new', '1'], ['walk', 'normal', 'out', '0'],
   ['contrast', 'normal', '0'], ['contrast', 'normal', '1'], ['contrast', 'normal', '2'], ['contrast', 'normal', '3'],
