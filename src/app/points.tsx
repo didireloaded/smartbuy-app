@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { arrivedSince, arrivesOn, coming, earnedEnds } from '@/data/points';
+import { arrivedSince, arrivesOn } from '@/data/points';
 import { dayName, lastMonths, monthName } from '@/data/calendar';
 import { Coins, History, Play, Send } from '@/ui/icons';
 import { useState } from 'react';
@@ -16,7 +16,6 @@ export default function Points() {
   const { points, balance, preview, hidden, cash } = useStore(), months = lastMonths(7), earned = months.map((m) => points.by[m] ?? 0), last = earned.findLastIndex(Boolean), grow = useFill({ translateY: '100%' });
   const [picked, setOn] = useState<string | null>(null), on = Math.max(0, picked ? months.indexOf(picked) : last), top = Math.max(...earned, 1), any = last >= 0, ready = arrivesOn(months[on]);
   const lastIn = arrivedSince(points, '').at(-1);
-  const ends = earnedEnds(points.on);
   const told = earned[on] ? `${monthName(months[on])}’s ${cash(earned[on])} ${ready > points.on ? 'is yours from' : 'arrived'} ${dayName(ready)}` : `Nothing earned in ${monthName(months[on])}`;
   return (
     <Page header={<Header title="Points" sub="1 point is 1 cent" right={<Cover />} />}>
@@ -46,7 +45,8 @@ export default function Points() {
           </View>
         ) : null}
         <Block>
-          <Row label="Expires 31 May if unused" value={cash(points.earned + coming(points).filter((c) => c.date <= ends).reduce((n, c) => n + c.cents, 0))} />
+          {/* These add up to what is there to spend. What is still coming stands in the red panel. */}
+          <Row label="Earned, use by 31 May" value={cash(points.earned)} />
           {points.bonus ? <Row label={`Bonus, use by ${dayName(points.bonusEnds ?? points.on)}`} value={cash(points.bonus)} /> : null}
           <Row label="Bought, no end date" value={cash(points.bought)} />
         </Block>

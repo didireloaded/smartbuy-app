@@ -13,19 +13,20 @@ function Fit({ children, style }: { children: (w: number) => ReactNode; style?: 
 }
 const whole = (cents: number) => `N$${group(Math.round(cents / 100))}`;
 
-/** Spending month by month. Tap a month to move the whole page to it. */
+/** Spending month by month, measured from zero at the foot of the bars. Tap a month to move the whole page to it. */
 export function MonthChart({ data, on, pick }: { data: { name: string; cents: number }[]; on: number; pick: (i: number) => void }) {
   const H = 168, TOP = 52, FOOT = 34, still = useReducedMotion();
   return (
     <Fit style={{ height: H }}>{(w) => {
-      const col = w / data.length, most = Math.max(...data.map((d) => d.cents), 1), x = (i: number) => col * (i + 0.5), y = (c: number) => TOP + (1 - c / most) * (H - FOOT - TOP - 26);
+      const col = w / data.length, most = Math.max(...data.map((d) => d.cents), 1), x = (i: number) => col * (i + 0.5), y = (c: number) => TOP + (1 - c / most) * (H - FOOT - TOP);
       const P = data.map((d, i) => [x(i), y(d.cents)] as const), last = P[P.length - 1];
       const line = `M0 ${P[0][1]}L${P.map(([a, b], i) => (i ? `C${(P[i - 1][0] + a) / 2} ${P[i - 1][1]} ${(P[i - 1][0] + a) / 2} ${b} ${a} ${b}` : `${a} ${b}`)).join('')}L${w} ${last[1]}`;
       const level = (px: number) => { const t = Math.max(0, Math.min(P.length - 1, px / col - 0.5)), i = Math.min(P.length - 2, Math.floor(t)), k = t - i; return P[i][1] + (P[i + 1][1] - P[i][1]) * k * k * (3 - 2 * k); };
       const tip = Math.max(38, Math.min(w - 38, P[on][0]));
       return <>
-        <Svg width={w} height={H - FOOT} style={{ position: 'absolute' }}>
-          {Array.from({ length: Math.floor(w / 6) }, (_, i) => { const px = i * 6 + 3; return <Line key={i} x1={px} x2={px} y1={H - FOOT} y2={level(px) + 7} stroke={Math.floor(px / col) === on ? color.red : color.dim} strokeWidth={1.5} />; })}
+        {/* A little taller than the bars, so the dot isn't cut off in a month with nothing spent. */}
+        <Svg width={w} height={H - FOOT + 8} style={{ position: 'absolute' }}>
+          {Array.from({ length: Math.floor(w / 6) }, (_, i) => { const px = i * 6 + 3; return <Line key={i} x1={px} x2={px} y1={H - FOOT} y2={Math.min(H - FOOT, level(px) + 7)} stroke={Math.floor(px / col) === on ? color.red : color.dim} strokeWidth={1.5} />; })}
           <Path d={line} fill="none" stroke={color.white} strokeWidth={2.5} />
           <Line x1={P[on][0]} x2={P[on][0]} y1={34} y2={P[on][1]} stroke={color.white} strokeWidth={1} />
           <Circle cx={P[on][0]} cy={P[on][1]} r={6} fill={color.red} stroke={color.white} strokeWidth={2.5} />

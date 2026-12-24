@@ -337,3 +337,11 @@ Owner: make it easier to use without a server, make the front end look good, let
 **Known limits**
 - `expo-splash-screen` isn't installed, so an installed phone app would show white before the red opening. It needs the owner's OK to download. Plain red `#e10020` is the one to use.
 - Eleven made-up products carry the whole app. Real prices need Woermann Brock.
+
+## Seven-point check, 25 December 2026
+Skills: seven-point-ui-check for the findings, unslop for the values. Owner said yes to fixing Home and Spending. Result approved by the owner the same day, from pictures. Direction unchanged from 24 December.
+- **Home:** both deals have one shape: name, size and old price on the left, saving and price on the right. The first is blush, the rest are coal. The "See" button is gone because the whole row opens. "12 days left" is still on Specials and the product page.
+- **Spending:** red is the budget only, plus the chosen month in the chart. "What you buy most" is its own coal block. The corner glow is off here. It is still on Profile, Ask and the slip pages.
+- **Month chart:** starts at zero. Before, a month with nothing spent still had a bar.
+- **Points:** "Earned, use by 31 May" leaves out points still on their way, so the three lines add up to the amount to spend.
+- PASS: types, lint, 78 rule tests, 44 page tests in headless Chrome at 393x852 and 320x640. NOT RUN: the motion, web app, photo, slip-reading and ten-step page tests, any phone, Safari.
