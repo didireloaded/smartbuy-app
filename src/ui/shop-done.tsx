@@ -8,7 +8,7 @@ import { levelFor } from '@/data/loyalty';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
 import { ReceiptText, X } from '@/ui/icons';
-import { Block, Button, doneFeel, Figure, goBack, Round, Row, s, T } from '@/ui/kit';
+import { Block, Button, doneFeel, Figure, goBack, Red, Round, Row, s, T } from '@/ui/kit';
 import { useGrow } from '@/ui/look';
 import { Land } from '@/ui/motion';
 import { Page } from '@/ui/page';
@@ -19,7 +19,7 @@ export const Saving = ({ lead, rest, children }: { lead: string; rest: string; c
 /** What is left of this month's budget, or how far over it is. `add` is what a shop will still put on it. */
 export function BudgetLeft({ add = 0, when = '' }: { add?: number; when?: string }) {
   const { slips, budget, cash } = useStore(), { left } = budgetAfter(slips, today(), add, budget), over = left < 0;
-  return <View accessible style={s.row}><T style={{ flex: 1 }}>{over ? 'Over budget by' : when ? `Budget left ${when}` : `Left for ${monthName(today())}`}</T><T strong tint={over ? color.rose : undefined} style={s.num}>{cash(Math.abs(left))}</T></View>;
+  return <View accessible style={s.row}><T style={{ flex: 1 }}>{over ? 'Over budget by' : when ? `Budget left ${when}` : `Left for ${monthName(today())}`}</T><Red on={over} strong style={s.num}>{cash(Math.abs(left))}</Red></View>;
 }
 const things = (n: number) => (n === 1 ? '1 thing' : `${n} things`);
 /** The last page of a shop: what the specials take off, what is left of the budget, and the card for the till. Nothing leaves the list before Done. */

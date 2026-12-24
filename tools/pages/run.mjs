@@ -19,6 +19,7 @@ const ALL = [
   ['contrast', 'normal', '0'], ['contrast', 'normal', '1'], ['contrast', 'normal', '2'], ['contrast', 'normal', '3'],
   ['first', 'normal', 'a'], ['first', 'normal', 'b'], ['first', 'normal', 'c'], ['first', 'normal', 'd'], ['midnight', 'normal'], ['dates', 'normal', '2026-12-23'], ['dates', 'normal', '2027-01-15'], ['arr', 'normal', '2027-01-15'],
   ...[big, small].flatMap((s) => [['warn', 'normal', ...s], ['off', 'normal', ...s], ['con', 'normal', ...s], ['pull', 'normal', ...s]]),
+  ...['a', 'b', 'c', 'd'].flatMap((part) => [['over', 'normal', ...big, part], ['over', 'reduce', ...small, part]]),
   // Alone and last: it times frames, so nothing else may be busy.
   ['motion', 'normal'],
 ];

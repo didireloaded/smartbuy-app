@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { StyleSheet, useWindowDimensions, View, type TextInput } from 'react-native';
+import { StyleSheet, View, type TextInput } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { aislePhoto, aisles, groceries, rand, tiles, type Aisle } from '@/data/catalogue';
 import { art } from '@/data/loyalty';
+import { inRange, LEAST, MOST, readAmount } from '@/data/budget';
 import { monthName } from '@/data/calendar';
 import { accountOf, AGES, ALSO, AVOIDS, digits, eachShop, GOALS, HOUSES, RHYTHMS, type Goal, houseName, newCard, suggested, type House } from '@/data/member';
 import { useStore, type Draft } from '@/data/store';
@@ -13,6 +14,7 @@ import { groupsOf } from '@/ui/branches';
 import { Field, SearchBar } from '@/ui/field';
 import { ArrowLeft, Minus, Plus } from '@/ui/icons';
 import { Block, Button, Chip, Dark, doneFeel, Empty, enterHome, goBack, Meter, Round, s, T, Tap, tapFeel, Tick, Title } from '@/ui/kit';
+import { useTight } from '@/ui/look';
 import { MemberCard } from '@/ui/member-card';
 import { Page } from '@/ui/page';
 import { PhotoRow } from '@/ui/photo-row';
@@ -32,7 +34,7 @@ const ASK: [string, string, boolean?][] = [
   ['Plan your month', 'Your spending page keeps count as you add slips.', true],
 ];
 const HOUSE_ART: Record<House, number> = { one: art.mug, two: art.heart, family: art.apple, many: art.grill };
-const money5 = (c: number, by: number) => Math.min(1000000, Math.max(10000, c + by));
+const money5 = (c: number, by: number) => Math.min(MOST, Math.max(10000, c + by));
 
 /** A choice that fills its row or tile. The picked one turns blush with a tick, so it never depends on colour alone. */
 function Choice({ on, label, note, onPress, many, pic, tile }: { on: boolean; label: string; note?: string; onPress: () => void; many?: boolean; pic?: ReactNode; tile?: boolean }) {
@@ -54,12 +56,12 @@ const HALF = { flexBasis: '46%', flexGrow: 1, paddingHorizontal: space.xs } as c
 function Done() { useFocusEffect(enterHome); return null; }
 /** Ten questions, one at a time. With `edit` the same page changes one answer later on. */
 export default function Join() {
-  const q = useLocalSearchParams<{ step: string; edit?: string }>(), n = Number(q.step), edit = q.edit === '1', still = useReducedMotion(), small = useWindowDimensions().width < 360;
+  const q = useLocalSearchParams<{ step: string; edit?: string }>(), n = Number(q.step), edit = q.edit === '1', still = useReducedMotion(), tight = useTight(360), cramped = useTight(300);
   const store = useStore(), { draft, setDraft, member, join, update, setHome, setBudget } = store;
   const base: Draft = edit ? { ...store.me, step: n, home: store.home, budget: store.budget } : draft;
   // What is changed on this page. While joining it is kept as you go, so stepping back or closing the app loses nothing.
   const [mine, setMine] = useState<Partial<Draft>>({}), d = { ...base, ...mine }, put = (p: Partial<Draft>) => { setMine((m) => ({ ...m, ...p })); setError(''); if (!edit) setDraft({ ...draft, ...mine, ...p }); };
-  const [pass, setPass] = useState(''), [phoneText, setPhone] = useState(base.mobile ? `0${base.mobile}` : ''), [error, setError] = useState(''), [find, setFind] = useState(''), [ending, setEnding] = useState(false);
+  const [pass, setPass] = useState(''), [phoneText, setPhone] = useState(base.mobile ? `0${base.mobile}` : ''), [error, setError] = useState(''), [find, setFind] = useState(''), [typed, setTyped] = useState(''), [ending, setEnding] = useState(false);
   const second = useRef<ComponentRef<typeof TextInput>>(null), third = useRef<ComponentRef<typeof TextInput>>(null), once = useRef(false);
   // The bar, the buttons and the card stay where they are. The old question lifts away, and the next one comes up in its place.
   const plain = edit || n === 1, [part, setPart] = useState((n - 1) / STEPS), p = useSharedValue(plain ? 1 : 0), from = useSharedValue(26), held = useSharedValue(n === 2 ? 0 : 1), busy = useRef(false);
@@ -78,12 +80,16 @@ export default function Join() {
   if (!ASK[n - 1] || (edit && !member)) return <Redirect href="/" />;
   if (member && !edit && !ending) return <Done />;
   if (!edit && !ending && n > 1 && !draft.email) return <Redirect href="/join/1" />;
-  const [title, why, later] = ASK[n - 1], budget = d.budget ?? suggested(d.house);
+  // A typed amount counts as soon as it can be a budget. Until then the last one stands.
+  const [title, why, later] = ASK[n - 1], amount = Math.round((readAmount(typed) ?? 0) / 100) * 100, fits = amount === inRange(amount), budget = fits ? amount : d.budget ?? suggested(d.house), pick = (c: number) => { setTyped(''); put({ budget: c }); };
+  // One digit too many, or less room, makes the amount smaller. A browser would cut it off.
+  const long = rand(budget).length > (cramped ? 7 : 8), figure = tight ? (long ? 'title' : 'large') : long ? 'large' : 'hero';
 
   const problem = () => {
     if (n === 1) return !accountOf(d.email) ? 'Enter your email' : !pass ? 'Choose a password' : '';
     if (n === 2 && !d.first.trim()) return 'Enter your first name';
     if (n === 2) return digits(phoneText).length < 7 ? 'Enter your mobile number, like 081 234 5678' : '';
+    if (n === 10 && typed && !fits) return !amount ? 'Type an amount, like 10,000' : amount < LEAST ? `The lowest budget is ${rand(LEAST)}` : `The highest budget is ${rand(MOST)}`;
     return n === 3 && !d.joined ? 'Choose one to go on' : '';
   };
   const onward = async (skip = false) => {
@@ -173,18 +179,19 @@ export default function Join() {
 
         {n === 10 ? <View style={{ gap: space.s }}>
           <Title>How often do you shop?</Title>
-          <View accessibilityRole="radiogroup" style={[g.wrap, { marginBottom: space.l }]}>{RHYTHMS.map(([k, name]) => <Chip key={k} style={HALF} on={d.rhythm === k} label={name} onPress={() => put({ rhythm: k })} />)}</View>
+          <View accessibilityRole="radiogroup" style={[g.wrap, { marginBottom: space.l }]}>{RHYTHMS.map(([k, name]) => <Chip key={k} style={cramped ? { flexBasis: '100%' } : HALF} on={d.rhythm === k} label={name} onPress={() => put({ rhythm: k })} />)}</View>
           <Title>How much a month?</Title>
           <View style={g.panel}>
-            <Image source={art.piggy} contentFit="contain" style={{ width: 112, height: 112 }} accessible={false} />
+            {tight ? null : <Image source={art.piggy} contentFit="contain" style={{ width: 112, height: 112 }} accessible={false} />}
             <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' }}>
-              <Round white icon={Minus} label="N$100 less" off={budget <= 10000} onPress={() => { tapFeel(); put({ budget: money5(budget, -10000) }); }} />
-              <T size={small ? 'large' : 'hero'} strong tint={color.white} numberOfLines={1} adjustsFontSizeToFit accessibilityLiveRegion="polite" style={[s.num, { flex: 1, textAlign: 'center' }]}>{rand(budget)}</T>
-              <Round white icon={Plus} label="N$100 more" off={budget >= 1000000} onPress={() => { tapFeel(); put({ budget: money5(budget, 10000) }); }} />
+              <Round white icon={Minus} label="N$100 less" off={budget <= 10000} onPress={() => { tapFeel(); pick(money5(budget, -10000)); }} />
+              <T size={figure} strong tint={color.white} numberOfLines={1} adjustsFontSizeToFit accessibilityLiveRegion="polite" style={[s.num, { flex: 1, textAlign: 'center' }]}>{rand(budget)}</T>
+              <Round white icon={Plus} label="N$100 more" off={budget >= MOST} onPress={() => { tapFeel(); pick(money5(budget, 10000)); }} />
             </View>
             <T tint={color.white} style={{ textAlign: 'center' }}>{d.rhythm ? eachShop(budget, d.rhythm, rand) : d.house && budget === suggested(d.house) ? `A place to start for “${houseName(d.house)!.toLowerCase()}”` : 'You can change it any time'}</T>
           </View>
-          <View style={g.wrap}>{HOUSES.map(([k, , c]) => <Chip key={k} style={small ? HALF : QUARTER} on={budget === c} label={rand(c)} onPress={() => put({ budget: c })} />)}</View>
+          <View style={g.wrap}>{HOUSES.map(([k, , c]) => <Chip key={k} style={tight ? HALF : QUARTER} on={budget === c} label={rand(c)} onPress={() => pick(c)} />)}</View>
+          <Field label="Or type an amount" value={typed} onChangeText={(t) => { setTyped(t); setError(''); }} onBlur={() => { if (fits) { pick(amount); setTyped(rand(amount).slice(2)); } }} error={error || (amount > MOST ? problem() : '')} keyboardType="number-pad" maxLength={10} placeholder="10,000" autoComplete="off" returnKeyType="go" onSubmitEditing={go} before={<T strong style={{ paddingLeft: space.l, marginRight: -space.s }}>N$</T>} style={s.num} />
         </View> : null}
         </Animated.View>
       </View>

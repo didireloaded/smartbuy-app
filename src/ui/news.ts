@@ -10,7 +10,7 @@ import { useStore, type Topic } from '@/data/store';
 import { BadgePercent, CalendarDays, Coins, Gift, Heart, ReceiptText, Ticket, TriangleAlert, Trophy, type LucideIcon } from '@/ui/icons';
 import { openProduct } from '@/ui/kit';
 /** `first` can cost money when it waits, `you` is about their own shopping, and `shops` is what is on for everyone. */
-export type News = { id: string; when: 'first' | 'you' | 'shops'; topic: Topic; label: string; note: string; icon: LucideIcon; go: () => void; /** They did this themselves, so it is never new to them. */ known?: boolean };
+export type News = { id: string; when: 'first' | 'you' | 'shops'; topic: Topic; label: string; note: string; icon: LucideIcon; go: () => void; /** They did this themselves, so it is never new to them. */ known?: boolean; /** The month is over its budget. */ over?: boolean };
 /** Every line is worked out from the member's own slips, points and list, and what is on now. The same thing keeps the same id, so it is new only once. */
 export function useNews(): { news: News[]; unread: News[] } {
   const { points, hearts, home, used, slips, budget, me, hidden, keep, watch, prefs, read, cash } = useStore(), now = today(), end = specialsEnd(), prev = addMonths(thisMonth(), -1);
@@ -20,7 +20,7 @@ export function useNews(): { news: News[]; unread: News[] } {
   const often = habits(slips).find((h) => h.times > 2 && product(h.p.id) && !hearts.includes(h.p.id as ProductId)), again = (Object.keys(watch) as ProductId[]).find((id) => watch[id] !== end && !hearts.includes(id));
   const early = now.slice(5) <= '01-31', year = early ? +now.slice(0, 4) - 1 : now.slice(0, 4);
   const all: (News | false | undefined | null)[] = [
-    warn && { id: `budget:${thisMonth()}:${month.state}`, when: 'first', topic: 'budget', label: warn[0], note: warn[1], icon: TriangleAlert, go: () => router.navigate('/spending') },
+    warn && { id: `budget:${thisMonth()}:${month.state}`, when: 'first', topic: 'budget', label: warn[0], note: warn[1], over: month.state === 'over', icon: TriangleAlert, go: () => router.navigate('/spending') },
     !!from && { id: `back:${from.id}:${back[1]}`, when: 'first', topic: 'slips', label: `Return by ${dayName(back[1])}`, note: `Your slip from ${placeOf(from)}, ${dayName(from.date)}`, icon: ReceiptText, go: () => router.push('/slips') },
     dear && { id: `dear:${dear.s.id}`, when: 'first', topic: 'slips', label: `You paid ${money(dear.c.cents)} over the special price`, note: `${dear.c.over[0].p.name}, ${dayName(dear.s.date)}`, icon: BadgePercent, go: () => router.push('/slips') },
     !!points.bonus && soon && { id: `ends:${ends}`, when: 'first', topic: 'points', label: `${cash(points.bonus)} bonus ends soon`, note: `Use it by ${dayName(ends)}`, icon: Gift, go: () => router.push('/points') },

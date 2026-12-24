@@ -13,7 +13,7 @@ import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
 import { Input } from '@/ui/field';
 import { ClipboardPaste, Scale, ShoppingBag, Flame, Share, ShoppingCart, Minus, Plus, Trash2 } from '@/ui/icons';
-import { Block, Button, Chip, Dark, doneFeel, Empty, Face, Failed, Figure, Header, Meter, Note, openProduct, Round, Row, s, T, Tap, tapFeel, Tick, Title, Waiting } from '@/ui/kit';
+import { Block, Button, Chip, Dark, doneFeel, Empty, Face, Failed, Figure, Header, Meter, Note, openProduct, Red, Round, Row, s, T, Tap, tapFeel, Tick, Title, Waiting } from '@/ui/kit';
 import { fromLink, shareList } from '@/ui/share-list';
 import { Caret, Swap } from '@/ui/motion';
 import { Page } from '@/ui/page';
@@ -80,7 +80,7 @@ export default function ShoppingList() {
           </View>
         )) : done ? null : <Empty pic={art.basket} title="Nothing on your list" text="Type what you need, or tap the heart on a special." action="See specials" onPress={() => router.navigate('/specials')} />}
         <Block><Row icon={ClipboardPaste} label="Paste or say a list" note="From WhatsApp, notes or your voice" onPress={() => router.push('/paste')} /><Row icon={ShoppingBag} label="Your next shop" note="What you’re likely to need" onPress={() => router.push('/next')} /><Row icon={Scale} label="Compare two packs" note="Which one is the better buy" onPress={() => router.push('/compare')} /><Row icon={Flame} label="Plan a braai" note="From the number of people to a list" onPress={() => router.push('/braai')} /></Block>
-        {sum.all && !hidden ? <T soft style={{ textAlign: 'center' }}>{after.left >= 0 ? `This leaves ${money(after.left)} of your ${monthName(day)} budget` : `This goes ${money(-after.left)} over your ${monthName(day)} budget`}{each ? `. ${each} is your plan.` : '.'}</T> : null}
+        {sum.all && !hidden ? <Red on={after.left < 0} soft style={{ textAlign: 'center' }}>{after.left >= 0 ? `This leaves ${money(after.left)} of your ${monthName(day)} budget` : `This goes ${money(-after.left)} over your ${monthName(day)} budget`}{each ? `. ${each} is your plan.` : '.'}</Red> : null}
       </>}
     </Page>
   );

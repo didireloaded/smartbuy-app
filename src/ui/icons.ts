@@ -32,6 +32,7 @@ export { default as Mail } from 'lucide-react-native/icons/mail';
 export { default as MapPin } from 'lucide-react-native/icons/map-pin';
 export { default as Maximize2 } from 'lucide-react-native/icons/maximize-2';
 export { default as Minus } from 'lucide-react-native/icons/minus';
+export { default as Pencil } from 'lucide-react-native/icons/pencil';
 export { default as Phone } from 'lucide-react-native/icons/phone';
 export { default as PiggyBank } from 'lucide-react-native/icons/piggy-bank';
 export { default as Plus } from 'lucide-react-native/icons/plus';

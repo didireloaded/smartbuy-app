@@ -29,7 +29,7 @@ const FOUR: [string, LucideIcon, () => void][] = [
   ['Alerts', Bell, () => router.push('/alerts')],
 ];
 export default function Home() {
-  const { width, fontScale } = useWindowDimensions(), small = width / fontScale < 360, { hello, balance, shop, preview, hidden, hide, points, me, landed, risen, sawRise, hearts, list, slips, budget, home, used, fresh, settled, full } = useStore(), { unread } = useNews(), basket = sums(itemsOf(products, hearts, list)), toGet = basket.count - basket.done, here = useIsFocused(), known = preview !== 'loading' && preview !== 'error';
+  const { width, fontScale } = useWindowDimensions(), small = width / fontScale < 360, { hello, balance, shop, preview, hidden, hide, points, me, landed, risen, sawRise, hearts, list, slips, budget, over, home, used, fresh, settled, full } = useStore(), { unread } = useNews(), basket = sums(itemsOf(products, hearts, list)), toGet = basket.count - basket.done, here = useIsFocused(), known = preview !== 'loading' && preview !== 'error';
   const mineHere = products.filter((p) => shop === null || p.at.includes(shop)), day = today(), month = pace(slips, budget, me.rhythm, day), warn = warning(month, money, hidden);
   const offer = sorted(home, used).here.find((o) => !against(o.id, me.avoid));
   const best = likedFirst(mineHere.filter((p) => p.id !== offer?.id && !against(p.id, me.avoid)).sort((a, b) => b.was - b.now - (a.was - a.now)), me.likes).slice(0, 2), Peek = hidden ? Eye : EyeOff, win = competitions()[0], n = entries(win.id, points.log);
@@ -77,7 +77,7 @@ export default function Home() {
       {preview === 'offline' ? <Note>You’re offline. Prices and points are from your last visit.</Note> : null}
       {full ? <Note>This phone has no room left, so your latest changes aren’t kept. Free some space, then come back here.</Note> : null}
       {word || !steps ? <Block>
-        {word ? <Row icon={word[0]} label={word[1]} note={word[2]} onPress={word[3]} /> : null}
+        {word ? <Row icon={word[0]} label={word[1]} note={word[2]} over={over} onPress={word[3]} /> : null}
         {steps ? null : <Row icon={ListChecks} label="Shopping list" note={toGet ? `${toGet} to get` : basket.count ? 'All in the trolley' : 'Nothing on it yet'} onPress={() => router.push('/list')} />}
       </Block> : null}
       {steps && known ? <FirstSteps /> : null}

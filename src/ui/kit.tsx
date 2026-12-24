@@ -2,19 +2,20 @@ import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, Heart, Plus, ShoppingBasket, type LucideIcon } from '@/ui/icons';
-import { createContext, use, useState, type ReactNode } from 'react';
+import { createContext, use, useState, type ComponentProps, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { cut, group, money, photos, tiles, type Product, type ProductId } from '@/data/catalogue';
 import { useStore } from '@/data/store';
 import { color, font, radius, space } from '@/theme';
-import { LARGER, Look } from '@/ui/look';
+import { LARGER, Look, useTight } from '@/ui/look';
 import { OUT, useFill } from '@/ui/motion';
 
 export const tapFeel = () => { if (Platform.OS !== 'web') Haptics.selectionAsync(); };
 export const doneFeel = () => { if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); };
 
 export const winFeel = () => { if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); };
+export const warnFeel = () => { if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); };
 
 /** True inside a dark page or panel, so text and round buttons pick the right colours. */
 export const Dark = createContext(false);
@@ -25,6 +26,19 @@ const sizes = {
 export function T({ size = 'body', strong, soft, tint, style, ...p }: TextProps & { size?: keyof typeof sizes; strong?: boolean; soft?: boolean; tint?: string }) {
   const dark = use(Dark), { large } = use(Look), big = size === 'large' || size === 'hero', grow = !large ? 1 : big ? 1.08 : LARGER, z = sizes[size];
   return <Text maxFontSizeMultiplier={big ? 1.3 : 1.6} {...p} style={[{ fontSize: z.fontSize * grow, lineHeight: Math.round(z.lineHeight * grow) }, { fontFamily: strong ? (big ? font.figure : font.strong) : font.regular, letterSpacing: big ? -0.6 : 0, color: tint ?? (dark ? (soft ? color.mist : color.white) : soft ? color.soft : color.text) }, style]} />;
+}
+
+/** How long white takes to turn red. */
+export const BLEND = 240;
+const Ink = Animated.createAnimatedComponent(T);
+/**
+ * Spending that has gone over its budget: white words turn red while `on`, and back when it ends. For this month, `on` is `over` from the store.
+ * The red can only be read on a dark page when it is large, so smaller words take rose. On `paper`, which is white, every size takes the red.
+ * Always say "over" beside it too, because not everyone sees the colour.
+ */
+export function Red({ on, paper, soft, tint, size = 'body', style, ...p }: ComponentProps<typeof T> & { on: boolean; paper?: boolean }) {
+  const dark = use(Dark), ink = on ? (paper || size === 'large' || size === 'hero' ? color.red : color.rose) : tint ?? (dark && !paper ? (soft ? color.mist : color.white) : soft ? color.soft : color.text);
+  return <Ink size={size} {...p} style={[style, { color: ink, transitionProperty: 'color', transitionDuration: BLEND, transitionTimingFunction: OUT }]} />;
 }
 
 const APress = Animated.createAnimatedComponent(Pressable);
@@ -55,11 +69,11 @@ export function Round({ icon: I, label, onPress, white, fill, on, off }: { icon:
     </Tap>
   );
 }
-/** A large amount with smaller cents. */
-export function Figure({ cents, size = 'hero', tint, dim, hidden }: { cents: number; size?: 'hero' | 'large' | 'title'; tint?: string; dim?: string; hidden?: boolean }) {
-  const [whole, part] = money(Math.abs(cents)).split('.');
+/** A large amount with smaller cents. `over` is for spending against a budget: it turns the amount red. N$10,000 and more is a size smaller on a small phone, because a browser would cut it off. */
+export function Figure({ cents, size: asked = 'hero', tint, dim, hidden, over }: { cents: number; size?: 'hero' | 'large' | 'title' | 'body'; tint?: string; dim?: string; hidden?: boolean; over?: boolean }) {
+  const [whole, part] = money(Math.abs(cents)).split('.'), long = useTight(50 + 55 * `${Math.floor(Math.abs(cents) / 100)}`.length), size = asked === 'hero' && long ? 'large' : asked, look = { size, tint, strong: true, numberOfLines: 1, adjustsFontSizeToFit: true } as const, all = <>{whole}<Text style={{ fontSize: sizes[size].fontSize * 0.62, color: over ? undefined : dim }}>.{part}</Text></>;
   return hidden ? <T size={size} strong tint={tint} accessibilityLabel="Amount hidden">N$ ••••</T>
-    : <T size={size} strong tint={tint} accessibilityLabel={money(cents)} numberOfLines={1} adjustsFontSizeToFit>{whole}<Text style={{ fontSize: sizes[size].fontSize * 0.62, color: dim }}>.{part}</Text></T>;
+    : over === undefined ? <T {...look} accessibilityLabel={money(cents)}>{all}</T> : <Red {...look} on={over} accessibilityLabel={over ? `${money(cents)}, over budget` : money(cents)}>{all}</Red>;
 }
 export const pts = (n: number) => `${group(n)} points`;
 /** Pick one of a few views, like the tabs on an invoice. The red slides to the one you pick. */
@@ -164,9 +178,9 @@ export function Face({ id, size = 60, back = color.tile }: { id: string; size?: 
 export function Dot({ icon: I, back, tint }: { icon: LucideIcon; back?: string; tint?: string }) { const dark = use(Dark); return <View style={[s.dot, { backgroundColor: back ?? (dark ? color.coal2 : color.white) }]}><I size={20} strokeWidth={1.75} color={tint ?? (dark ? color.white : color.text)} /></View>; }
 /** One round-cornered block holding rows. */
 export const Block = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => { const dark = use(Dark); return <View style={[s.block, { backgroundColor: dark ? color.coal : color.tile }, style]}>{children}</View>; };
-export function Row({ label, note, value, onPress, icon, fresh }: { label: string; note?: string; value?: string; onPress?: () => void; icon?: LucideIcon; /** Not looked at before. */ fresh?: boolean }) {
+export function Row({ label, note, value, onPress, icon, fresh, over }: { label: string; note?: string; value?: string; onPress?: () => void; icon?: LucideIcon; /** Not looked at before. */ fresh?: boolean; /** For a line about the budget: whether it is over. */ over?: boolean }) {
   const dark = use(Dark);
-  const inner = <>{icon ? <Dot icon={icon} /> : null}<View style={{ flex: 1 }}><T strong={!!icon}>{label}</T>{note ? <T size="small" soft>{note}</T> : null}</View>{value ? <T strong={!onPress} soft={!!onPress} style={s.num}>{value}</T> : null}{fresh ? <View style={s.fresh} /> : null}{onPress ? <ChevronRight size={18} strokeWidth={1.75} color={dark ? color.mist : color.soft} /> : null}</>;
+  const inner = <>{icon ? <Dot icon={icon} tint={over ? color.rose : undefined} /> : null}<View style={{ flex: 1 }}>{over === undefined ? <T strong={!!icon}>{label}</T> : <Red on={over} strong={!!icon}>{label}</Red>}{note ? <T size="small" soft>{note}</T> : null}</View>{value ? <T strong={!onPress} soft={!!onPress} style={s.num}>{value}</T> : null}{fresh ? <View style={s.fresh} /> : null}{onPress ? <ChevronRight size={18} strokeWidth={1.75} color={dark ? color.mist : color.soft} /> : null}</>;
   return onPress ? <Tap onPress={onPress} accessibilityLabel={fresh ? [`New: ${label}`, note, value].filter(Boolean).join(', ') : undefined} style={s.row}>{inner}</Tap> : <View accessible style={s.row}>{inner}</View>;
 }
 /** Nothing here yet: what belongs here, and the way to it. Alone on a page it sits in the middle of the room that is left. */

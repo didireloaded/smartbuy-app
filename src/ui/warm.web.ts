@@ -30,6 +30,7 @@ const PAGES = [
   () => import('@/app/list'),
   () => import('@/app/lost'),
   () => import('@/app/offer/[id]'),
+  () => import('@/app/over-budget'),
   () => import('@/app/points'),
   () => import('@/app/product/[id]'),
   () => import('@/app/profile'),
