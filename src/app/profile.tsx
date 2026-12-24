@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { monthName, thisMonth } from '@/data/calendar';
+import { pace, warning } from '@/data/budget';
+import { monthName, thisMonth, today } from '@/data/calendar';
 import { router } from 'expo-router';
 import { Settings, ArrowLeft, Bell, CircleHelp, Coins, CreditCard, ListChecks, Info, MapPin, ReceiptText, LogOut, ScanLine, Send, Smartphone, Store, User } from '@/ui/icons';
 import { useState } from 'react';
@@ -9,7 +10,7 @@ import { art, levelFor } from '@/data/loyalty';
 import { inMonth, spent } from '@/data/slips';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
-import { Block, Button, Figure, goBack, Meter, pts, Round, Row, s, T, Tap, tapFeel } from '@/ui/kit';
+import { Block, Button, Figure, goBack, Meter, pts, Red, Round, Row, s, T, Tap, tapFeel } from '@/ui/kit';
 import { useNews } from '@/ui/news';
 import { useInstall } from '@/ui/install';
 import { Mark } from '@/ui/logo';
@@ -18,7 +19,8 @@ import { Avatar } from '@/ui/member-card';
 import { Page } from '@/ui/page';
 import { Suri } from '@/ui/suri';
 export default function Profile() {
-  const { mine, balance, preview, lifetime, slips, hearts, list, budget, me, hidden, cash, signOut } = useStore(), { unread } = useNews(), [leaving, setLeaving] = useState(false), install = useInstall(), tight = useTight(300), lv = levelFor(lifetime), month = spent(inMonth(slips, thisMonth())), known = preview !== 'loading' && preview !== 'error';
+  const { mine, balance, preview, lifetime, slips, hearts, list, budget, over, me, hidden, cash, signOut } = useStore(), { unread } = useNews(), [leaving, setLeaving] = useState(false), install = useInstall(), tight = useTight(300), lv = levelFor(lifetime), month = spent(inMonth(slips, thisMonth())), known = preview !== 'loading' && preview !== 'error';
+  const wide = useTight(146 + 10 * `${cash(month)}${cash(budget)}`.length), gone = over ? warning(pace(slips, budget, me.rhythm, today()), money, hidden) : null;
   return (
     <Page glow gap={space.s} header={<View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.edge, paddingTop: space.s }}><Round icon={ArrowLeft} label="Back" onPress={goBack} /><Round icon={ScanLine} label="Scan a till slip or QR code" onPress={() => router.push('/scan')} /></View>}>
       <View style={{ alignItems: 'center', marginTop: -space.m, marginBottom: space.m }}>
@@ -31,9 +33,10 @@ export default function Profile() {
           {tight ? null : <View style={p.mini}><Mark height={29} /></View>}
           <View style={{ flex: 1 }}><T soft>SmartBuy card</T><T strong>{me.card}</T></View><Button plain label="Show" onPress={() => router.push('/till')} style={{ minHeight: 48, paddingHorizontal: space.m }} />
         </View>
-        <Tap onPress={() => router.navigate('/spending')} accessibilityLabel={`${monthName(thisMonth())}, ${hidden ? 'amounts hidden' : `${money(month)} spent of ${money(budget)}`}`} style={{ gap: space.m }}>
-          <View style={p.line}>{tight ? null : <View style={p.coin}><Image source={art.coins} contentFit="contain" style={{ width: 46, height: 46 }} accessible={false} /></View>}<View style={{ flex: 1 }}><T soft>{monthName(thisMonth())}</T><T size="title" strong style={s.num}>{cash(month)}</T></View><View style={{ alignItems: 'flex-end' }}><T size="small" soft>Budget</T><T strong style={s.num}>{cash(budget)}</T></View></View>
+        <Tap onPress={() => router.navigate('/spending')} accessibilityLabel={`${monthName(thisMonth())}, ${hidden ? 'amounts hidden' : `${money(month)} spent of ${money(budget)}`}${gone ? `. ${gone[0]}` : ''}`} style={{ gap: space.m }}>
+          <View style={[p.line, { flexWrap: 'wrap' }]}>{tight || wide ? null : <View style={p.coin}><Image source={art.coins} contentFit="contain" style={{ width: 46, height: 46 }} accessible={false} /></View>}<View style={{ flexGrow: 1 }}><T soft>{monthName(thisMonth())}</T><Red on={over && !hidden} size="title" strong style={s.num}>{cash(month)}</Red></View><View style={{ marginLeft: 'auto', alignItems: 'flex-end' }}><T size="small" soft>Budget</T><T strong style={s.num}>{cash(budget)}</T></View></View>
           {hidden ? null : <Meter part={month / budget} label={`${money(month)} of ${money(budget)}`} />}
+          {gone ? <T size="small" strong tint={color.rose}>{gone[0]}</T> : null}
         </Tap>
       </View>
       <View style={{ flexDirection: tight ? 'column' : 'row', gap: space.s }}><Button plain icon={Coins} label="My points" onPress={() => router.push('/points')} style={tight ? undefined : p.half} /><Button plain icon={Send} label="Send points" onPress={() => router.push('/send')} style={tight ? undefined : p.half} /></View>

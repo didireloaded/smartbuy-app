@@ -3,6 +3,19 @@ import type { Rhythm } from './member';
 import { inMonth, spent, type Slip } from './slips';
 /** From here on the member hears about it. */
 export const NEAR = 0.8;
+/** A month can be set to anything from N$50 to N$100,000. */
+export const LEAST = 5000, MOST = 10000000;
+export const inRange = (cents: number) => Math.min(MOST, Math.max(LEAST, cents));
+const here = (slips: Slip[], now: string) => inMonth(slips, monthOf(now)).filter((s) => s.date <= now);
+/** This month's spending is over the budget. Exactly on it isn't. */
+export const isOver = (slips: Slip[], budget: number, now: string) => spent(here(slips, now)) > budget;
+/** A slip that was added or mended took this month from within its budget to over it. Once it is over, more slips don't count as going over again. */
+export const wentOver = (before: Slip[], after: Slip[], budget: number, now: string) => !isOver(before, budget, now) && isOver(after, budget, now);
+/** An amount the way people type it, in cents. "10 000", "10,000" and "N$10.000" are all ten thousand; one or two digits after the last point or comma are cents. */
+export function readAmount(text: string) {
+  const t = text.replace(/[^\d.,]/g, ''), m = /^(.*?)[.,](\d{1,2})$/.exec(t), whole = (m ? m[1] : t).replace(/\D/g, ''), part = m?.[2] ?? '';
+  return whole || part ? +whole * 100 + +part.padEnd(2, '0') : null;
+}
 /** Where a slip of `add` cents leaves the budget of the month it was bought in. */
 export function budgetAfter(slips: Slip[], date: string, add: number, budget: number) {
   const before = spent(inMonth(slips, date.slice(0, 7))), after = before + add;
@@ -13,9 +26,9 @@ export function budgetAfter(slips: Slip[], date: string, add: number, budget: nu
  * It stays empty in the first week, after a single slip, and for members who do one big shop: a date would be a guess.
  */
 export function pace(slips: Slip[], budget: number, rhythm: Rhythm | '', now: string) {
-  const here = inMonth(slips, monthOf(now)).filter((s) => s.date <= now), sum = spent(here), day = +now.slice(8), end = lastDay(monthOf(now)), days = new Set(here.map((s) => s.date)).size;
+  const all = here(slips, now), sum = spent(all), day = +now.slice(8), end = lastDay(monthOf(now)), days = new Set(all.map((s) => s.date)).size;
   const out = day >= 7 && days > 1 && sum > 0 && rhythm !== 'payday' && sum <= budget ? addDays(`${monthOf(now)}-01`, Math.min(60, Math.ceil((budget * day) / sum) - 1)) : '', on = out > now && out <= end ? out : '';
-  const state = sum > budget ? 'over' : sum >= budget * NEAR ? 'near' : on ? 'pace' : 'fine';
+  const state = isOver(slips, budget, now) ? 'over' : sum >= budget * NEAR ? 'near' : on ? 'pace' : 'fine';
   return { state, sum, left: budget - sum, part: sum / budget, on, toGo: daysBetween(now, end), now } as const;
 }
 export type Pace = ReturnType<typeof pace>;

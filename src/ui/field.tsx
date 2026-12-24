@@ -17,7 +17,7 @@ export function Input({ bad, pill, flex, before, after, ref, style, ...p }: Box 
   );
 }
 /** One question with its answer under it. `secret` hides what is typed until the eye is tapped. */
-export function Field({ label, error, secret, flex, ...p }: Box & { label: string; error?: string; secret?: boolean; flex?: boolean }) {
+export function Field({ label, error, secret, flex, ...p }: Box & { label: string; error?: string; secret?: boolean; flex?: boolean; before?: ReactNode }) {
   const [open, setOpen] = useState(false), I = open ? EyeOff : Eye;
   return (
     <View style={[{ gap: space.s }, flex && { flex: 1 }]}>

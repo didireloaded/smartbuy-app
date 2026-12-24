@@ -7,6 +7,7 @@ import { fit } from './fit';
 import { load, onOther, save, wipe } from './vault';
 import { levelFor, missions } from './loyalty';
 import { MOST, NO_LIST, without, type Extra, type List } from './list';
+import { inRange, isOver, wentOver } from './budget';
 import { greeting, specialsEnd, START_DAY, thisMonth, today } from './calendar';
 import { accountOf, newCard, NOBODY, START, suggested, type Me } from './member';
 import { online, onNetwork } from './network';
@@ -88,6 +89,9 @@ function useValue() {
   // `pending` is the next amount to arrive, and `arrives` its day.
   const points = { ...kept, pending: next?.cents ?? 0, arrives: next?.date ?? '' };
   const setPoints = (f: (p: Points) => Points) => setSaved((s) => ({ ...s, points: f(s.points) }));
+  const [crossed, setCrossed] = useState(false), shown = (s: Saved) => slipsWith(s.scanned, s.own, fresh ? null : s.linked), slips = shown(saved);
+  /** Adding or mending a slip. The one that takes this month over its budget calls for the alert, unless the member turned that kind off. */
+  const setSlips = (f: (s: Saved) => Saved) => { if (!saved.prefs.mute.includes('budget') && wentOver(slips, shown(f(saved)), saved.budget, today())) setCrossed(true); setSaved(f); };
   const setDraft = (d: Draft) => { setDraftOnly(d); save(DRAFT, { me: d }); };
   const enter = (email: string, s: Saved) => { setSaved(s); setPreview('normal'); setWho(email); put(WHO, email); save(at(email), s); setDraftOnly(BLANK); wipe(DRAFT); };
   return {
@@ -123,7 +127,11 @@ function useValue() {
     landed: who !== null && saved.told !== '' && arrivedSince(kept, saved.told).length > 0, sawArrival: () => setSaved((s) => (s.told === s.points.on ? s : { ...s, told: s.points.on })),
     /** A level was reached that the member hasn't been shown. Home celebrates it once. */
     risen: who !== null && preview !== 'new' && levelOf(saved.points) > saved.seen, sawRise: () => setSaved((s) => ({ ...s, seen: levelOf(s.points) })),
-    slips: slipsWith(saved.scanned, saved.own, fresh ? null : saved.linked),
+    slips,
+    /** This month's spending is over the budget. Every page asks this, so they turn red, and white again, together. */
+    over: isOver(slips, saved.budget, day),
+    /** A slip just took the month over. ui/over.tsx opens the alert for it once. */
+    crossed, sawCrossing: () => setCrossed(false),
     /** Any password works for now. An address this phone knows opens its account, a new one starts the steps. */
     signIn: async (email: string) => {
       const id = accountOf(email), mine = await load<Saved>(at(id));
@@ -141,12 +149,12 @@ function useValue() {
     },
     update: (patch: Partial<Me>) => setSaved((s) => ({ ...s, me: { ...s.me, ...patch } })),
     setHome: (home: string | null) => setSaved((s) => ({ ...s, home, away: null })),
-    addSlip: (slip: Slip) => setSaved((s) => (s.scanned.some((x) => x.split('@')[0] === slip.id) ? s : award({ ...s, scanned: [...s.scanned, scannedKey(slip)] }))),
-    addOwn: (slip: OwnSlip) => setSaved((s) => (s.own.some((o) => o.id === slip.id) ? s : award({ ...s, own: [...s.own, slip] }))),
+    addSlip: (slip: Slip) => setSlips((s) => (s.scanned.some((x) => x.split('@')[0] === slip.id) ? s : award({ ...s, scanned: [...s.scanned, scannedKey(slip)] }))),
+    addOwn: (slip: OwnSlip) => setSlips((s) => (s.own.some((o) => o.id === slip.id) ? s : award({ ...s, own: [...s.own, slip] }))),
     /** A slip that was read wrong. Its number comes from what is on it, so a return date moves along to the new one. */
-    fixOwn: (id: string, slip: OwnSlip) => setSaved((s) => { const { [id]: by, ...keep } = s.keep; return { ...s, own: s.own.map((o) => (o.id === id ? slip : o)), keep: by ? { ...keep, [slip.id]: by } : keep }; }),
+    fixOwn: (id: string, slip: OwnSlip) => setSlips((s) => { const { [id]: by, ...keep } = s.keep; return { ...s, own: s.own.map((o) => (o.id === id ? slip : o)), keep: by ? { ...keep, [slip.id]: by } : keep }; }),
     removeOwn: (id: string) => setSaved((s) => ({ ...s, own: s.own.filter((o) => o.id !== id) })),
-    setBudget: (budget: number) => setSaved((s) => ({ ...s, budget: Math.min(1000000, Math.max(5000, budget)) })),
+    setBudget: (budget: number) => setSaved((s) => ({ ...s, budget: inRange(budget) })),
     /** Handed in at the till, or not after all. */
     markUsed: (key: string) => setSaved((s) => (s.used.some((u) => u.key === key && !key.startsWith('stamps:')) ? s : { ...s, used: [...s.used, { key, on: today() }] })),
     undoUsed: (key: string) => setSaved((s) => { const i = s.used.map((u) => u.key).lastIndexOf(key); return i < 0 ? s : { ...s, used: s.used.filter((_, k) => k !== i) }; }),

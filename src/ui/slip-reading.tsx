@@ -12,6 +12,7 @@ import { color, radius, space } from '@/theme';
 import { Check, TriangleAlert } from '@/ui/icons';
 import { Block, Dark, doneFeel, Header, Meter, s, T } from '@/ui/kit';
 import { OUT } from '@/ui/motion';
+import { Plate } from '@/ui/over';
 import { Page } from '@/ui/page';
 import { PriceCheck } from '@/ui/price-check';
 import { Torn } from '@/ui/ticket';
@@ -69,7 +70,8 @@ export function SlipReading({ slip, footer, counted, read, check }: { slip: Read
         <View style={[c.budget, { backgroundColor: b.left < 0 ? color.red : color.coal }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>{b.left < 0 || b.after >= budget * NEAR ? <TriangleAlert size={20} strokeWidth={1.75} color={color.white} /> : <Check size={20} strokeWidth={2} color={color.white} />}<T size="title" strong style={{ flex: 1 }}>{b.left < 0 ? `${money(-b.left)} over your ${month} budget` : `${money(b.left)} left for ${month}`}</T></View>
           <Meter part={b.after / budget} back={b.left < 0 ? color.redDown : color.coal2} fill={b.left < 0 ? color.white : color.red} label={`${money(b.after)} of ${money(budget)}`} />
-          <T tint={b.left < 0 ? color.white : color.mist}>{counted ? 'You’ve already added this slip. ' : b.crossed ? 'This slip takes you over. ' : b.neared ? 'This slip takes you past 80%. ' : ''}{money(b.after)} of {money(budget)} spent{counted ? '' : ', with this slip'}.</T>
+          {b.left < 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.s }}><Plate on size="title">{money(b.after)}</Plate><T strong>of {money(budget)} spent</T></View> : null}
+          {b.left < 0 ? counted || b.crossed ? <T>{counted ? 'You’ve already added this slip.' : 'This slip takes you over.'}</T> : null : <T soft>{counted ? 'You’ve already added this slip. ' : b.neared ? 'This slip takes you past 80%. ' : ''}{money(b.after)} of {money(budget)} spent{counted ? '' : ', with this slip'}.</T>}
         </View>
         <Block style={{ paddingVertical: space.s }}>{by.map(([a, n]) => <View key={a} style={[c.line, { paddingHorizontal: space.l, minHeight: 36, alignItems: 'center' }]}><T style={{ flex: 1 }}>{a}</T><T strong style={s.num}>{money(n)}</T></View>)}</Block>
       </Animated.View>

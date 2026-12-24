@@ -9,7 +9,7 @@ import { due, dueSum, isSpecial, shopDay } from '@/data/smart';
 import { useStore } from '@/data/store';
 import { color, radius, space } from '@/theme';
 import { art } from '@/data/loyalty';
-import { Block, Button, doneFeel, Empty, Face, Header, s, T, Tap, tapFeel, Tick } from '@/ui/kit';
+import { Block, Button, doneFeel, Empty, Face, Header, Red, s, T, Tap, tapFeel, Tick } from '@/ui/kit';
 import { useTight } from '@/ui/look';
 import { Page } from '@/ui/page';
 /** What the member is likely to run out of, from their own slips, with today's special beside it. */
@@ -20,7 +20,7 @@ export default function Next() {
   return (
     <Page glow gap={space.l} header={<Header title="Your next shop" sub={day ? `You usually go on a ${day}` : undefined} />} footer={<Button label={`Add ${pick.length} to my list`} disabled={!pick.length} onPress={add} />}>
       <View style={n.sum}><T tint={color.white}>About</T><T size="hero" strong tint={color.white} style={s.num}>{money(sum.cost)}</T><T tint={color.white}>{sum.off ? `${money(sum.off)} less than the normal price` : 'At the last prices you paid'}</T></View>
-      {hidden ? null : <T style={{ paddingHorizontal: space.xs }}>{left >= 0 ? `Leaves ${money(left)} of your ${monthName(now)} budget.` : `Goes ${money(-left)} over your ${monthName(now)} budget.`}</T>}
+      {hidden ? null : <Red on={left < 0} style={{ paddingHorizontal: space.xs }}>{left >= 0 ? `Leaves ${money(left)} of your ${monthName(now)} budget.` : `Goes ${money(-left)} over your ${monthName(now)} budget.`}</Red>}
       <Block>{all.map((x) => { const on = !out.includes(x.id); return (
         <Tap key={x.id} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${x.qty} ${x.name}, ${money(x.price * x.qty)}`} onPress={() => { tapFeel(); setOut(on ? [...out, x.id] : out.filter((i) => i !== x.id)); }} style={[s.row, { opacity: on ? 1 : 0.5 }]}>
           {tight ? null : <Face id={x.id} size={48} />}<View style={{ flex: 1 }}><T strong>{x.qty > 1 ? `${x.qty} × ` : ''}{x.name}</T><T size="small" soft>{x.special ? `On special, saves ${money(x.off)}` : 'Last price you paid'}</T></View><T strong style={s.num}>{money(x.price * x.qty)}</T>

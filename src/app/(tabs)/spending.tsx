@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router, useIsFocused } from 'expo-router';
-import { MessageCircleQuestion, PiggyBank, CalendarDays, CalendarClock, ChevronLeft, ChevronRight, Minus, Plus, ReceiptText, ScanLine, TriangleAlert } from '@/ui/icons';
+import { MessageCircleQuestion, PiggyBank, CalendarDays, CalendarClock, ChevronLeft, ChevronRight, Minus, Pencil, Plus, ReceiptText, ScanLine, TriangleAlert } from '@/ui/icons';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { money, product, rand, type Aisle } from '@/data/catalogue';
@@ -15,17 +15,20 @@ import { Columns, HalfRing, MonthChart, NotchSheet, StripeBar } from '@/ui/chart
 import { Block, Button, Empty, Face, Failed, Figure, Meter, Note, openProduct, Round, Row, s, T, TabTitle, Tag, Tap, tapFeel, Waiting } from '@/ui/kit';
 import { useTight } from '@/ui/look';
 import { Swap } from '@/ui/motion';
+import { Plate } from '@/ui/over';
 import { Page } from '@/ui/page';
 import { Suri } from '@/ui/suri';
 
 const PAINT: Record<Aisle, string> = { Fresh: '#e10020', Bakery: '#ffffff', Butchery: '#ff9aa6', Pantry: '#8b8b93', Household: '#ffd9dd' };
 export default function Spending() {
-  const { slips, preview, budget, setBudget, me, prefs, lifetime } = useStore(), focused = useIsFocused(), wk = week(slips, budget, prefs.payday, today()), last = addMonths(thisMonth(), -1), [m, setM] = useState(5), [aisle, setAisle] = useState<Aisle | ''>(''), narrow = useWindowDimensions().width < 360, tight = useTight(300);
+  const { slips, preview, budget, over, setBudget, me, prefs, lifetime } = useStore(), focused = useIsFocused(), wk = week(slips, budget, prefs.payday, today()), last = addMonths(thisMonth(), -1), [m, setM] = useState(5), [aisle, setAisle] = useState<Aisle | ''>(''), narrow = useWindowDimensions().width < 360, tight = useTight(300);
   const MONTHS = lastMonths(6).map((k) => [k, monthName(k)] as const), month = MONTHS[m], here = inMonth(slips, month[0]), sum = spent(here), before = m ? spent(inMonth(slips, MONTHS[m - 1][0])) : 0, off = saved(here), warn = m === 5 ? warning(pace(slips, budget, me.rhythm, today()), money) : null;
   const parts = byAisle(here), most = habits(slips), guess = forecast(slips), next = guess.cents, soonest = monthName(addMonths(thisMonth(), 1)), change = before ? Math.round((sum / before - 1) * 100) : 0;
   const soon = most.filter((x) => x.times > 2).sort((a, b) => a.next.localeCompare(b.next)).slice(0, 3);
   // Products from the member's own slips have no page, so they lead to the slips instead.
   const see = (x: Item) => { const known = product(x.id); if (known) openProduct(known.id); else router.push('/slips'); };
+  // Only this month has a budget to go over. A long amount takes the place of the coins beside it, and is smaller next to the round buttons.
+  const red = m === 5 && over, digits = `${Math.floor(sum / 100)}`.length, wide = useTight(240 + 32 * digits), snug = useTight(45 + 46 * digits);
   const scan = () => router.push('/scan'), move = (n: number) => () => { tapFeel(); setAisle(''); setM(m + n); };
   return (
     <Page tab glow gap={space.l}>
@@ -42,21 +45,24 @@ export default function Spending() {
         </View>
         <Block style={{ borderRadius: radius.card }}>
           <View style={{ flexDirection: 'row', padding: space.edge, paddingBottom: space.m }}>
-            <Swap k={m} style={{ flex: 1 }}><T soft>{m === 5 ? 'Spent so far in' : 'Spent in'} {month[1]}</T><Figure cents={sum} dim={color.mist} /></Swap>
-            <View style={p.art}><Image source={art.coins} contentFit="contain" style={{ width: 66, height: 66 }} accessible={false} /></View>
+            <Swap k={m} style={{ flex: 1 }}><T soft>{m === 5 ? 'Spent so far in' : 'Spent in'} {month[1]}</T><Figure cents={sum} dim={color.mist} over={red} />{red ? <T strong tint={color.rose}>{money(sum - budget)} over budget</T> : null}</Swap>
+            {wide ? null : <View style={p.art}><Image source={art.coins} contentFit="contain" style={{ width: 66, height: 66 }} accessible={false} /></View>}
           </View>
           <View style={p.dash} />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: space.m, paddingHorizontal: space.edge, paddingTop: space.m }}>
             <T soft>Month by month</T>{before && sum ? <T size="small" strong>{change > 0 ? `${change}% more` : change < 0 ? `${-change}% less` : 'The same'} than {MONTHS[m - 1][1]}</T> : null}
           </View>
-          <MonthChart data={MONTHS.map(([k, name]) => ({ name, cents: spent(inMonth(slips, k)) }))} on={m} pick={(i) => { setAisle(''); setM(i); }} />
+          <MonthChart data={MONTHS.map(([k, name]) => ({ name, cents: spent(inMonth(slips, k)) }))} on={m} over={over} pick={(i) => { setAisle(''); setM(i); }} />
         </Block>
 
         <NotchSheet button={<Tap onPress={scan} accessibilityLabel="Scan a till slip" style={p.scan}><Plus size={24} strokeWidth={1.75} color={color.white} /></Tap>}>
           <View style={{ gap: space.m }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: -space.s }}><T size="title" strong tint={color.white} style={{ flex: 1 }}>{month[1]} budget</T>{m === 5 && sum ? <Suri n={levelFor(lifetime).n} size={92} mood={warn ? 'worried' : 'happy'} on={focused} /> : null}</View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-              <View style={{ flex: 1 }}><T size="large" strong tint={color.white} style={s.num} numberOfLines={1} adjustsFontSizeToFit>{rand(Math.round(sum / 100) * 100)}<T size="title" strong tint={color.blush}> / {rand(budget)}</T></T></View>
+            <View style={{ flexDirection: 'row', gap: space.s }}>
+              <View style={p.spent}>
+                <Plate on={red} size={snug ? 'title' : 'large'}>{rand((red ? Math.ceil : Math.round)(sum / 100) * 100)}</Plate>
+                <Tap accessibilityRole="link" accessibilityLabel={`Change the budget, ${rand(budget)}`} onPress={() => router.push({ pathname: '/join/[step]', params: { step: '10', edit: '1' } })} style={p.of}><T size="title" strong tint={color.blush} style={s.num}>of {rand(budget)}</T><Pencil size={18} strokeWidth={1.75} color={color.blush} /></Tap>
+              </View>
               <Tap onPress={() => { tapFeel(); setBudget(budget - 5000); }} accessibilityLabel="Lower the budget by N$50" style={p.step}><Minus size={20} strokeWidth={1.75} color={color.white} /></Tap>
               <Tap onPress={() => { tapFeel(); setBudget(budget + 5000); }} accessibilityLabel="Raise the budget by N$50" style={p.step}><Plus size={20} strokeWidth={1.75} color={color.white} /></Tap>
             </View>
@@ -90,7 +96,7 @@ export default function Spending() {
 
         <Block style={{ borderRadius: radius.card, padding: space.edge, gap: space.l }}>
           <T size="title" strong accessibilityRole="header">Where it goes</T>
-          {sum ? <><HalfRing on={aisle} items={parts.map(([name, value]) => ({ name, value, paint: PAINT[name] }))}><Figure cents={aisle ? parts.find(([a]) => a === aisle)![1] : sum} size="large" dim={color.mist} /><T size="small" soft>{aisle || `All of ${month[1]}`}</T></HalfRing>
+          {sum ? <><HalfRing on={aisle} items={parts.map(([name, value]) => ({ name, value, paint: PAINT[name] }))}><Figure cents={aisle ? parts.find(([a]) => a === aisle)![1] : sum} size={snug ? 'body' : wide || narrow ? 'title' : 'large'} dim={color.mist} over={red && !aisle} /><T size="small" soft>{aisle || (red ? 'Over budget' : `All of ${month[1]}`)}</T></HalfRing>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.s }}>
             {parts.filter(([, c]) => c).map(([a]) => { const ink = a === 'Fresh' ? color.white : color.text; return <Tap key={a} onPress={() => { tapFeel(); setAisle(aisle === a ? '' : a); }} accessibilityState={{ selected: aisle === a }} style={[p.chip, { backgroundColor: PAINT[a] }]}><T strong tint={ink}>{a}</T></Tap>; })}
           </View></> : <><T soft>{m === 5 ? `Nothing from ${month[1]} yet. Your next slip starts the month.` : `No slips from ${month[1]}.`}</T>{m === 5 ? <Button plain label="Scan a till slip" onPress={scan} /> : null}</>}
@@ -116,6 +122,8 @@ const p = StyleSheet.create({
   dash: { borderTopWidth: 1, borderStyle: 'dashed', borderColor: color.dim, marginHorizontal: space.edge },
   scan: { width: 60, height: 60, borderRadius: 30, backgroundColor: color.coal2, alignItems: 'center', justifyContent: 'center' },
   warn: { flexDirection: 'row', alignItems: 'center', gap: space.m, borderRadius: radius.tile, borderCurve: 'continuous', backgroundColor: color.redDown, padding: space.m, paddingRight: space.l },
+  spent: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.s },
+  of: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 },
   step: { width: 44, height: 44, borderRadius: 22, backgroundColor: color.redDown, alignItems: 'center', justifyContent: 'center' },
   buy: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 84, borderRadius: radius.tile, borderCurve: 'continuous', backgroundColor: color.redDown, padding: space.m, paddingRight: space.l },
   chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: space.l, justifyContent: 'center' },

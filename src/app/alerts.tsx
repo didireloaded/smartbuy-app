@@ -17,7 +17,7 @@ export default function Alerts() {
     <Page header={<Header title="Alerts" sub="Your budget, favourites and what’s on" />}>
       {preview === 'loading' ? <Waiting rows /> : preview === 'error' ? <Failed what="Your alerts" /> : <>
         {preview === 'offline' ? <Note>You’re offline. These are from your last visit.</Note> : null}
-        {GROUPS.map(([when, name]) => { const rows = news.filter((n) => n.when === when); return rows.length ? <View key={when} style={{ gap: space.s }}><Title>{name}</Title><Block>{rows.map((n) => <Row key={n.id} icon={n.icon} label={n.label} note={n.note} fresh={fresh.includes(n.id)} onPress={n.go} />)}</Block></View> : null; })}
+        {GROUPS.map(([when, name]) => { const rows = news.filter((n) => n.when === when); return rows.length ? <View key={when} style={{ gap: space.s }}><Title>{name}</Title><Block>{rows.map((n) => <Row key={n.id} icon={n.icon} label={n.label} note={n.note} over={n.over} fresh={fresh.includes(n.id)} onPress={n.go} />)}</Block></View> : null; })}
         {news.length ? null : <T soft style={{ textAlign: 'center', padding: space.xl }}>Every alert is turned off.</T>}
         <View style={{ gap: space.s }}>
           <Block><Row icon={Settings} label="Choose your alerts" onPress={() => router.push('/settings')} /></Block>

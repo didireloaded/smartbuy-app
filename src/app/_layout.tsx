@@ -11,6 +11,7 @@ import { color } from '@/theme';
 import { EachDay } from '@/ui/each-day';
 import { Look } from '@/ui/look';
 import { Oops } from '@/ui/oops';
+import { OverAlert } from '@/ui/over';
 import { Reminders } from '@/ui/reminders';
 import { Root as Shell } from '@/ui/root';
 import { paper, Stack, useMoves } from '@/ui/stack';
@@ -41,8 +42,9 @@ function Screens() {
         <Stack.Screen name="till" options={{ ...paper, presentation: web ? 'card' : 'fullScreenModal', animation: still ? 'fade' : 'slide_from_bottom' }} />
         <Stack.Screen name="arrived" options={{ presentation: web ? 'card' : 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="level-up" options={{ presentation: web ? 'card' : 'fullScreenModal', animation: 'fade' }} />
+        <Stack.Screen name="over-budget" options={{ presentation: web ? 'card' : 'fullScreenModal', animation: 'fade' }} />
       </Stack.Protected>
-    </Stack><Reminders /></Look>
+    </Stack><Reminders /><OverAlert /></Look>
   );
 }
 export default function Root() {

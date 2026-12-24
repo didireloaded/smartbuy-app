@@ -4,7 +4,7 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Line, Path, Pattern, Rect } from 'react-native-svg';
 import { group, money } from '@/data/catalogue';
 import { color, radius, space } from '@/theme';
-import { T, Tap, tapFeel } from '@/ui/kit';
+import { Red, T, Tap, tapFeel } from '@/ui/kit';
 import { OUT, useFill } from '@/ui/motion';
 
 function Fit({ children, style }: { children: (w: number) => ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -14,7 +14,7 @@ function Fit({ children, style }: { children: (w: number) => ReactNode; style?: 
 const whole = (cents: number) => `N$${group(Math.round(cents / 100))}`;
 
 /** Spending month by month. Tap a month to move the whole page to it. */
-export function MonthChart({ data, on, pick }: { data: { name: string; cents: number }[]; on: number; pick: (i: number) => void }) {
+export function MonthChart({ data, on, pick, over = false }: { data: { name: string; cents: number }[]; on: number; pick: (i: number) => void; /** The last month, which is still going, is over its budget. */ over?: boolean }) {
   const H = 168, TOP = 52, FOOT = 34, still = useReducedMotion();
   return (
     <Fit style={{ height: H }}>{(w) => {
@@ -22,7 +22,8 @@ export function MonthChart({ data, on, pick }: { data: { name: string; cents: nu
       const P = data.map((d, i) => [x(i), y(d.cents)] as const), last = P[P.length - 1];
       const line = `M0 ${P[0][1]}L${P.map(([a, b], i) => (i ? `C${(P[i - 1][0] + a) / 2} ${P[i - 1][1]} ${(P[i - 1][0] + a) / 2} ${b} ${a} ${b}` : `${a} ${b}`)).join('')}L${w} ${last[1]}`;
       const level = (px: number) => { const t = Math.max(0, Math.min(P.length - 1, px / col - 0.5)), i = Math.min(P.length - 2, Math.floor(t)), k = t - i; return P[i][1] + (P[i + 1][1] - P[i][1]) * k * k * (3 - 2 * k); };
-      const tip = Math.max(38, Math.min(w - 38, P[on][0]));
+      // Room for N$10,000 and more, with the larger text too.
+      const tag = whole(most).length > 7 ? 96 : 76, tip = Math.max(tag / 2, Math.min(w - tag / 2, P[on][0]));
       return <>
         <Svg width={w} height={H - FOOT} style={{ position: 'absolute' }}>
           {Array.from({ length: Math.floor(w / 6) }, (_, i) => { const px = i * 6 + 3; return <Line key={i} x1={px} x2={px} y1={H - FOOT} y2={level(px) + 7} stroke={Math.floor(px / col) === on ? color.red : color.dim} strokeWidth={1.5} />; })}
@@ -30,9 +31,9 @@ export function MonthChart({ data, on, pick }: { data: { name: string; cents: nu
           <Line x1={P[on][0]} x2={P[on][0]} y1={34} y2={P[on][1]} stroke={color.white} strokeWidth={1} />
           <Circle cx={P[on][0]} cy={P[on][1]} r={6} fill={color.red} stroke={color.white} strokeWidth={2.5} />
         </Svg>
-        <Animated.View style={{ position: 'absolute', top: 4, left: 0, transform: [{ translateX: tip - 38 }], transitionProperty: 'transform', transitionDuration: still ? 0 : 200, transitionTimingFunction: OUT, width: 76, height: 30, borderRadius: 15, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' }}><T size="small" strong tint={color.text} maxFontSizeMultiplier={1.1}>{whole(data[on].cents)}</T></Animated.View>
+        <Animated.View style={{ position: 'absolute', top: 4, left: 0, transform: [{ translateX: tip - tag / 2 }], transitionProperty: 'transform', transitionDuration: still ? 0 : 200, transitionTimingFunction: OUT, width: tag, height: 30, borderRadius: 15, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' }}><Red on={over && on === data.length - 1} paper size="small" strong tint={color.text} maxFontSizeMultiplier={1.1}>{whole(data[on].cents)}</Red></Animated.View>
         <View style={[StyleSheet.absoluteFill, { flexDirection: 'row' }]}>
-          {data.map((d, i) => <Tap key={d.name} onPress={() => { tapFeel(); pick(i); }} accessibilityLabel={`${d.name}, ${whole(d.cents)}`} accessibilityState={{ selected: i === on }} style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center', paddingBottom: space.s }}><T size="small" strong={i === on} soft={i !== on} maxFontSizeMultiplier={1.2}>{d.name.slice(0, 3)}</T></Tap>)}
+          {data.map((d, i) => <Tap key={d.name} onPress={() => { tapFeel(); pick(i); }} accessibilityLabel={`${d.name}, ${whole(d.cents)}${over && i === data.length - 1 ? ', over budget' : ''}`} accessibilityState={{ selected: i === on }} style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center', paddingBottom: space.s }}><T size="small" strong={i === on} soft={i !== on} maxFontSizeMultiplier={1.2}>{d.name.slice(0, 3)}</T></Tap>)}
         </View>
       </>;
     }}</Fit>
