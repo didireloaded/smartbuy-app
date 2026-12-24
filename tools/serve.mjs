@@ -11,6 +11,10 @@ const pack = (file, how) => {
   if (!kept.has(key)) { const raw = readFileSync(file); kept.set(key, how === 'br' ? brotliCompressSync(raw, { params: { [constants.BROTLI_PARAM_QUALITY]: 6 } }) : how === 'gzip' ? gzipSync(raw) : raw); }
   return kept.get(key);
 };
+const say = (what) => {
+  console.log(`${what}: http://localhost:${port}`);
+  for (const n of Object.values(networkInterfaces()).flat()) if (n?.family === 'IPv4' && !n.internal) console.log(`On this Wi-Fi: http://${n.address}:${port}`);
+};
 if (!existsSync(join(dist, 'sw.js'))) { console.error('Nothing to serve yet. Run: npm run build:web'); process.exit(1); }
 createServer((req, res) => {
   let path; try { path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)); } catch { res.writeHead(400).end(); return; }
@@ -23,7 +27,10 @@ createServer((req, res) => {
   const named = /\/(_expo\/static|assets)\//.test(file.slice(dist.length));
   res.writeHead(200, { 'content-type': TYPE[ext] ?? 'application/octet-stream', 'cache-control': named ? 'public, max-age=31536000, immutable' : 'no-cache', 'x-content-type-options': 'nosniff', vary: 'accept-encoding', ...(how ? { 'content-encoding': how } : {}) });
   res.end(req.method === 'HEAD' ? undefined : pack(file, how));
-}).listen(port, '0.0.0.0', () => {
-  console.log(`SmartBuy: http://localhost:${port}`);
-  for (const n of Object.values(networkInterfaces()).flat()) if (n?.family === 'IPv4' && !n.internal) console.log(`On this Wi-Fi: http://${n.address}:${port}`);
-});
+}).on('error', async (e) => {
+  if (e.code !== 'EADDRINUSE') throw e;
+  const ours = await fetch(`http://127.0.0.1:${port}/manifest.webmanifest`, { signal: AbortSignal.timeout(3000) }).then((r) => r.json()).then((m) => m.name === 'SmartBuy').catch(() => false);
+  if (ours) { say('SmartBuy is already running'); return; }
+  console.error(`Another program is using port ${port}. Try: npm run pwa -- ${port + 1}`);
+  process.exitCode = 1;
+}).listen(port, '0.0.0.0', () => say('SmartBuy'));
