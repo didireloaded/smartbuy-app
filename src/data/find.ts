@@ -2,8 +2,8 @@
 
 /** Words that mean the same. The Afrikaans and German still have to be checked by someone who speaks them. */
 const SAME = [
-  'bread loaf loaves brood brot', 'eggs eiers', 'boerewors wors sausages wurst', 'coffee koffie kaffee', 'tomatoes tamaties tomaten', 'bananas piesangs bananen', 'apples appels apfel', 'avocados avos avokados', 'rice rys reis',
-  'peanut_butter grondboontjiebotter erdnussbutter', 'toilet_paper loo tissues toiletpapier klopapier', 'butchery meat vleis fleisch braai', 'household cleaning toiletries', 'wb woermann brock', 'windhoek windhuk whk', 'outapi uutapi', 'oshifo ruacana', 'walvis_bay walvisbaai', 'henties_bay hentiesbaai',
+  'bread loaf loaves brood brot', 'eggs eiers', 'boerewors wors sausages wurst', 'coffee koffie kaffee koffiebone kaffeebohnen', 'tomatoes tamaties tomaten', 'bananas piesangs bananen', 'apples appels apfel', 'avocados avos avokados', 'rice rys reis',
+  'peanut_butter grondboontjiebotter erdnussbutter', 'toilet_paper loo tissues toiletpapier toiletrolle klopapier', 'butchery meat vleis fleisch braai', 'household cleaning toiletries', 'wb woermann brock', 'windhoek windhuk whk', 'outapi uutapi', 'oshifo ruacana', 'walvis_bay walvisbaai', 'henties_bay hentiesbaai',
   'january januarie januar', 'february februarie februar', 'march maart marz', 'may mei mai', 'june junie juni', 'july julie juli', 'august augustus', 'october oktober', 'december desember dezember',
 ].map((g) => g.split(' '));
 /** A kind of food finds the things of that kind, and a region its towns. Not the other way round. */
@@ -13,6 +13,8 @@ const KINDS = [
   ['erongo', 'swakopmund walvis_bay henties_bay arandis karibib omaruru'], ['oshana', 'oshakati ongwediva ondangwa'], ['ohangwena', 'eenhana oshikango ondobe okongo'], ['omusati', 'outapi okahao tsandi okalongo oshifo'], ['oshikoto', 'tsumeb omuthiya oshivelo onayena onyaanya'], ['otjozondjupa', 'otjiwarongo okahandja grootfontein otavi'],
   ['omaheke', 'gobabis otjinene'], ['hardap', 'mariental rehoboth maltahohe kalkrand'], ['karas kharas', 'keetmanshoop'], ['kunene', 'opuwo outjo'], ['kavango', 'rundu nkurenkuru'],
 ].map((k) => k.map((w) => w.split(' ')));
+/** Afrikaans and German write a kind of thing as one word that ends in the thing: witbrood is bread, hoendereiers are eggs. A price (prys, Preis) isn't rice. */
+const ENDING = /.{2}(brood|brot|eiers?|wors|wurst|koffie|kaffee)$|.[^gkp](rys|reis)$/;
 /** Things people do buy that begin like, or nearly spell, something else here. They only find themselves. */
 const REAL = new Set('meal meals pap pan pans pie pies peas pear pears lard broom brooms botter peper wortel wortels plant plants grove'.split(' '));
 /** Words that say nothing about what is looked for. */
@@ -61,7 +63,7 @@ function off(w: string, v: Word) {
 
 export type Found<T> = { hits: T[]; /** Nothing in it said what to look for, so this is everything. */ any?: boolean; /** What a misspelt word was taken for. */ meant: string; /** When nothing fits: what comes near, like the farm loaf for "brown bread". */ close: T[] };
 export function find<T>(q: string, items: readonly T[], text: (x: T) => string): Found<T> {
-  const bags = items.map((x) => bagOf(text(x))), run = (words: string[]) => items.filter((_, i) => words.every((w) => fits(bags[i], w)) || (words.length > 1 && runs(bags[i], words.join(''))));
+  const bags = items.map((x) => bagOf(text(x))), run = (words: string[]) => items.filter((_, i) => words.every((w) => fits(bags[i], w)) || (words.length > 1 && (runs(bags[i], words.join('')) || bags[i].more.includes(words.join('')))));
   let known: Word[] | null = null;
   // Every word, and every two that stand together, once each and as they are written.
   const words = () => {
@@ -85,7 +87,7 @@ export function find<T>(q: string, items: readonly T[], text: (x: T) => string):
   };
   const whole = look(q), parts = q.split(/\s+(?:and|en|und|or)\s+|[&+;]|,(?!\d)/i).filter((p) => plain(p)); if (whole.hits.length) return { ...whole, close: [] };
   // "Bread and eggs" is two things. Of "brown bread" it is the bread that comes near.
-  const each = parts.map((p) => { const own = look(p), words = plain(p).split(' '), name = SAME.flat().find((x) => holds(words.slice(x.includes('_') ? -2 : -1), x)); return { p, own, near: own.hits.length || !name ? own.hits : look(name.replace('_', ' ')).hits }; }), union = (l: T[][]) => items.filter((x) => l.some((h) => h.includes(x)));
+  const each = parts.map((p) => { const own = look(p), words = plain(p).split(' '), name = SAME.flat().find((x) => holds(words.slice(x.includes('_') ? -2 : -1), x)) ?? ENDING.exec(words[words.length - 1])?.slice(1).find(Boolean); return { p, own, near: own.hits.length || !name ? own.hits : look(name.replace('_', ' ')).hits }; }), union = (l: T[][]) => items.filter((x) => l.some((h) => h.includes(x)));
   if (parts.length > 1 && each.every((e) => e.own.hits.length)) return { hits: union(each.map((e) => e.own.hits)), meant: each.some((e) => e.own.meant) ? each.map((e) => e.own.meant || e.p.trim()).join(' and ') : '', close: [] };
   return { hits: [], meant: '', close: union(each.map((e) => e.near)) };
 }

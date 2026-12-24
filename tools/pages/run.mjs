@@ -24,7 +24,7 @@ const ALL = [
   ['motion', 'normal'],
 ];
 // Two runs side by side each get their own Chrome ports.
-const pick = process.argv.slice(2), jobs = ALL.filter(([n]) => (!pick.length || pick.includes(n)) && !(dist && n === 'pwa')); let port = 9400 + (process.pid % 40) * 60, bad = 0;
+const pick = process.argv.slice(2), jobs = ALL.filter(([n]) => (!pick.length || pick.includes(n)) && !(dist && n === 'pwa')); let port = 9400 + (process.pid % 40) * 100, bad = 0;
 if (dist) { if (!existsSync(join(dist, 'index.html'))) { console.error(`There is no built app in ${dist}.`); process.exit(1); } console.log('Without a server. The installed web app (pwa) needs a real address, so it is left out.'); }
 else if (!(await fetch(base).catch(() => null))?.ok) { console.error(`Nothing is served at ${base}. Run: npm run build:web, then serve it.`); process.exit(1); }
 // Chrome leaves some 60 MB behind for every test. Only the pictures and results are worth keeping.

@@ -14,20 +14,21 @@ import { color, radius, space } from '@/theme';
 import { Input } from '@/ui/field';
 import { ClipboardPaste, Scale, ShoppingBag, Flame, Share, ShoppingCart, Minus, Plus, Trash2 } from '@/ui/icons';
 import { Block, Button, Chip, Dark, doneFeel, Empty, Face, Failed, Figure, Header, Meter, Note, openProduct, Red, Round, Row, s, T, Tap, tapFeel, Tick, Title, Waiting } from '@/ui/kit';
+import { useTight } from '@/ui/look';
 import { fromLink, shareList } from '@/ui/share-list';
 import { Caret, Swap } from '@/ui/motion';
 import { Page } from '@/ui/page';
 
 /** One thing to buy. Tapping it puts it in the trolley. The arrow opens the number and the way out. */
 function Line({ i, open, toggle, absent }: { i: Item; open: boolean; toggle: () => void; absent: string }) {
-  const { tick, setQty, drop } = useStore(), price = i.p ? money(i.p.now * i.qty) : '';
+  const { tick, setQty, drop } = useStore(), tight = useTight(300), price = i.p ? money(i.p.now * i.qty) : '';
   const note = [i.p?.size, i.qty > 1 && i.p ? `${money(i.p.now)} each` : '', absent].filter(Boolean).join(', ');
   return (
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Tap onPress={() => { if (i.got) tapFeel(); else doneFeel(); tick(i.id); }} accessibilityRole="checkbox" accessibilityState={{ checked: i.got }} accessibilityLabel={[i.qty > 1 ? `${i.qty} ${i.name}` : i.name, note, price].filter(Boolean).join(', ')} style={[s.row, { flex: 1, paddingRight: 0 }]}>
           <Tick on={i.got} />
-          {i.p ? <View style={{ opacity: i.got ? 0.45 : 1 }}><Face id={i.id} size={48} /></View> : null}
+          {i.p && !tight ? <View style={{ opacity: i.got ? 0.45 : 1 }}><Face id={i.id} size={48} /></View> : null}
           <View style={{ flex: 1 }}><T strong soft={i.got} style={i.got && l.cut}>{i.qty > 1 ? `${i.qty} × ${i.name}` : i.name}</T>{note ? <T size="small" soft>{note}</T> : null}</View>
           {price ? <T strong soft={i.got} style={s.num}>{price}</T> : null}
         </Tap>

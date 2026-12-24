@@ -355,6 +355,7 @@ Skills: heuristic-evaluation and property-based-testing for the money, search-ux
 
 **Search**
 - One matcher for specials, branches, slips and Ask (`src/data/find.ts`, and `search.ts` for what each page looks through). It takes words in any order, run together, in Afrikaans or German, or with a letter wrong. What a misspelt word was taken for is always shown.
+- Afrikaans and German write a kind of thing as one word. What it ends in decides (`ENDING`): witbrood comes near bread, but prys is a price and not a kind of rice.
 - With nothing on special, the page says so and offers to put the thing on the list. No picture there: the keyboard is open, and the words have to stay in sight.
 - Ask says when something is on no slip. It never answers with N$0.00 for a word it doesn't know. Help and Ask share one text (`src/data/help.ts`).
 
@@ -365,3 +366,18 @@ Skills: heuristic-evaluation and property-based-testing for the money, search-ux
 
 **One entrance** (`Land` in `src/ui/motion.tsx`)
 - What settles into place on a "done" page now uses a CSS animation. With `entering` and starting values, Reanimated 4.7.1 pins the thing it moved after about 1.6 seconds in a browser, and the rest of the page jumps up behind it. On the page after joining, the new member's card was gone after two seconds.
+
+## Over the budget (25 December 2026)
+Asked for by the owner: the amount is white, and it turns red when a slip takes the month over the budget. Never call it a budget tracker in the app.
+- **One answer:** `over` from the store says whether this month is over its budget (`isOver` in `src/data/budget.ts`). Home, Spending, Slips, Profile and Alerts all follow it, so they turn red and white together. The list, the end of a shop, the next shop and a slip being read look one step ahead, at what this shop would do to the budget, and use the same red.
+- **The red:** `Red` in `src/ui/kit.tsx`. Large amounts take `#e10020`. Smaller words take rose, because that red is only 3.1 to 1 on a coal card and small text needs 4.5. On a red card the amount moves to a white plate (`Plate` in `src/ui/over.tsx`). "Over" is always written beside it, since not everyone sees the colour.
+- **The alert:** opens once, about a second after the slip that crosses the budget. It says how much over, which month and how many days are left, and leads to where it went or to the budget. It stays away for older months, for more slips while already over, and when budget alerts are off.
+- **The budget** can be typed, from N$50 to N$100,000. Long amounts take a smaller size or the place of the picture beside them.
+- Months that have passed stay white. The app keeps only the budget of now, so it can't say what it was then.
+
+**Checked, 25 December 2026** (both sections above, on the version that has everything together)
+- PASS: types, lint, 114 rule tests, Expo's own check (20 of 20), web build, iPhone and Android bundles.
+- PASS: 66 of 66 page tests without a server, and the installed web app test on 8098. Headless Chrome on the Mac at 393x852 and 320x640, with normal and reduced motion, and every page with larger text.
+- Found by those tests and fixed: product names on the list split in two on a small phone with larger text. The row now leaves the picture out there (`useTight`).
+- Search, with 50 new words written after it was finished: 36 found, 5 shown as near, 9 missed. Seven of the 9 were Afrikaans words written as one, which it now knows.
+- NOT RUN: any phone, Safari, a screen reader, real till slips, a real scanner. The vibration and the spoken alert have not been felt or heard. Afrikaans and German words have not been read by someone who speaks them.

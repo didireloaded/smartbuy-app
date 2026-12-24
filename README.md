@@ -7,8 +7,9 @@
 An idea for how a Namibian supermarket loyalty app could help people spend less. You can't buy groceries in it.
 
 - **Before a shop:** a shopping list, specials on things you often buy, a braai planner and a weekly budget from payday.
-- **In the shop:** a card screen, a list by aisle with large ticks, and a way to compare two packs.
-- **After a shop:** reads a photo of a till slip (web version), checks it against the special prices, and shows where the money went.
+- **In the shop:** a list by aisle with large ticks, a way to compare two packs, and at the end what is still to get, what the specials save and what is left of the budget. Then the card screen for the till.
+- **After a shop:** reads a photo of a till slip (web version), checks it against the special prices, shows where the money went, and says so once when a slip takes the month over its budget.
+- **Search** forgives typing mistakes and knows everyday words, with some Afrikaans and German that a speaker still has to check.
 
 ## What is real and what isn't
 
@@ -48,7 +49,13 @@ npm run pwa
 npm test
 ```
 
-`npm run test:pages` uses the built web app in Google Chrome. It needs the app served at `http://127.0.0.1:8098`, or another address set in `BASE`.
+The page tests use the built web app in Google Chrome:
+
+```bash
+DIST=dist npm run test:pages
+```
+
+That tests the built folder without a server. The test of the installed web app (`pwa`) needs a real address, so it only runs without `DIST`, with the app served at `http://127.0.0.1:8098` or another address set in `BASE`.
 
 It has been checked in desktop Chrome at phone sizes. It has not been fully tested on phones, in Safari, or with real till slips.
 

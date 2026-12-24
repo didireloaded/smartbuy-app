@@ -4,20 +4,20 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { searchSlips } from '@/data/search';
 import { money } from '@/data/catalogue';
-import { dayName, monthName, today } from '@/data/calendar';
+import { dayName, monthName, thisMonth, today } from '@/data/calendar';
 import { checkSlip, fullPlace, inMonth, paid, placeOf, spent, total } from '@/data/slips';
 import { useStore } from '@/data/store';
 import { art } from '@/data/loyalty';
 import { color, space } from '@/theme';
 import { SearchBar } from '@/ui/field';
-import { Block, Button, Dot, Empty, Header, Round, s, T, Tap } from '@/ui/kit';
+import { Block, Button, Dot, Empty, Header, Red, Round, s, T, Tap } from '@/ui/kit';
 import { KeepSlip } from '@/ui/keep-slip';
 import { PriceCheck } from '@/ui/price-check';
 import { Swap } from '@/ui/motion';
 import { Page } from '@/ui/page';
 const half = { flex: 1, paddingHorizontal: space.m } as const;
 export default function Slips() {
-  const { slips, removeOwn, keep } = useStore(), { find } = useLocalSearchParams<{ find?: string }>(), [open, setOpen] = useState(''), [sure, setSure] = useState(''), [text, setText] = useState(find ?? ''), { hits, close, meant } = searchSlips(text, slips), found = hits.length ? hits : close, typedAny = !!text.trim();
+  const { slips, over, removeOwn, keep } = useStore(), { find } = useLocalSearchParams<{ find?: string }>(), [open, setOpen] = useState(''), [sure, setSure] = useState(''), [text, setText] = useState(find ?? ''), { hits, close, meant } = searchSlips(text, slips), found = hits.length ? hits : close, typedAny = !!text.trim();
   return (
     <Page header={<Header title="Till slips" sub={slips.length ? `${slips.length} in all` : undefined} right={<Round icon={ScanLine} label="Scan a till slip" onPress={() => router.push('/scan')} />} />}>
       {slips.length > 3 || typedAny ? <SearchBar value={text} onChange={(t) => { setText(t); setOpen(''); }} label="Search your slips" placeholder="Product, branch or month" meant={meant} /> : null}
@@ -27,7 +27,7 @@ export default function Slips() {
         const here = inMonth(found, k);
         return here.length ? (
           <View key={k} style={{ gap: space.s }}>
-            <View style={{ flexDirection: 'row', paddingHorizontal: space.xs }}><T size="title" strong accessibilityRole="header" style={{ flex: 1 }}>{name}</T><T soft style={s.num}>{money(spent(here))}</T></View>
+            <View style={{ flexDirection: 'row', paddingHorizontal: space.xs }}><T size="title" strong accessibilityRole="header" style={{ flex: 1 }}>{name}</T><Red on={over && !typedAny && k === thisMonth()} soft style={s.num}>{money(spent(here))}</Red></View>
             {here.map((x) => { const check = checkSlip(x); return (
               <Block key={x.id}>
                 <Tap onPress={() => { setSure(''); setOpen(open === x.id ? '' : x.id); }} accessibilityState={{ expanded: open === x.id }} style={s.row}><Dot icon={ReceiptText} /><View style={{ flex: 1 }}><T strong>{fullPlace(x)}</T><T size="small" soft>{dayName(x.date)}, {x.lines.length} {x.lines.length === 1 ? 'product' : 'products'}</T>{(keep[x.id] ?? '') >= today() ? <T size="small" strong tint={color.rose}>Return by {dayName(keep[x.id])}</T> : null}{check.over.length ? <T size="small" strong tint={color.rose}>{money(check.cents)} over the special price</T> : null}</View><T strong style={s.num}>{money(total(x))}</T></Tap>

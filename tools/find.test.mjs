@@ -51,6 +51,12 @@ test('what comes near is kept apart from what was asked for', () => {
   const close = (q) => on(q).close.map((p) => p.id).sort(); assert.deepEqual(ids('bread and eggs'), ['bread', 'eggs']); assert.deepEqual(ids('vrugte en groente'), ['apples', 'avocados', 'bananas', 'tomatoes']);
   for (const [q, near] of [['brown bread', ['bread']], ['basmati rice', ['rice']], ['milk and bread', ['bread']], ['baked beans', []], ['tomato sauce', []], ['white sugar', []], ['egg plant', []], ['wrapping paper', []], ['milk', []]]) { assert.deepEqual(ids(q), [], q); assert.deepEqual(close(q), near, q); }
 });
+test('Afrikaans and German write a kind of thing as one word', () => {
+  for (const [q, id] of [['toiletrolle', 'toilet-paper'], ['grondboontjie botter', 'peanut-butter'], ['koffiebone', 'coffee']]) assert.deepEqual(ids(q), [id], q);
+  for (const [q, id] of [['witbrood', 'bread'], ['Vollkornbrot', 'bread'], ['hoendereiers', 'eggs'], ['witrys', 'rice'], ['braaiwors', 'boerewors'], ['kitskoffie', 'coffee'], ['2 witbrood', 'bread']]) { assert.deepEqual(ids(q), [], q); assert.deepEqual(on(q).close.map((p) => p.id), [id], q); }
+  // A potato isn't a kind of apple, a toaster isn't a kind of bread, and a price isn't a kind of rice.
+  for (const q of ['aartappels', 'pynappel', 'broodrooster', 'prys', 'Preis', 'grys', 'Kreis']) assert.deepEqual([ids(q), on(q).close], [[], []], q);
+});
 test('it keeps up with typing when there are hundreds of slips', () => {
   const many = Array.from({ length: 600 }, (_, i) => ({ ...slips[i % slips.length], id: `m${i}`, date: `${2020 + (i % 6)}-0${1 + (i % 9)}-1${i % 9}` })), t = performance.now(); for (const q of ['c', 'co', 'cof', 'cofe', 'cofee', 'zzzzz']) searchSlips(q, many); assert.ok(performance.now() - t < 1500);
 });
