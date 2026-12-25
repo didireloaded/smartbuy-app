@@ -15,7 +15,7 @@ export function Behind({ back = color.night, ink = 'light' }: { back?: string; i
   return here ? <StatusBar style={ink} /> : null;
 }
 /** A night page. `tab` leaves room for the floating navigation. `glow` warms the top with the red. */
-export function Page({ children, header, footer, gap = space.xl, tab, glow, top: again }: { /** The page goes back to its top when this changes. */ top?: string | number; children: ReactNode; header?: ReactNode; footer?: ReactNode; gap?: number; tab?: boolean; glow?: boolean }) {
+export function Page({ children, header, footer, gap = space.l, tab, glow, top: again }: { /** The page goes back to its top when this changes. */ top?: string | number; children: ReactNode; header?: ReactNode; footer?: ReactNode; gap?: number; tab?: boolean; glow?: boolean }) {
   const { top, bottom } = useSafeAreaInsets();
   // The glow belongs to the top of the page, so it leaves with it.
   const ref = useAnimatedRef<Animated.ScrollView>(), y = useScrollOffset(ref), rise = useAnimatedStyle(() => ({ transform: [{ translateY: -Math.max(0, y.get()) }] }));

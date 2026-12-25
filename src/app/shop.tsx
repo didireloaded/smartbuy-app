@@ -38,7 +38,7 @@ export default function Shop() {
   return (
     <Page gap={space.s} top={title} header={<View style={{ gap: space.m }}>
       <View style={h.top}><Round icon={X} label="Close" onPress={goBack} /><View style={{ alignItems: 'flex-end' }}><T strong style={s.num}>{sum.done} of {sum.count}</T>{sum.all ? <T soft style={s.num}>{money(sum.got)} in the trolley</T> : null}</View></View>
-      <View style={{ paddingHorizontal: space.edge, gap: space.m }}><Meter part={sum.done / sum.count} label={`${sum.done} of ${sum.count} in the trolley`} /><T size="hero" strong accessibilityRole="header" accessibilityLiveRegion="polite">{title}</T></View>
+      <View style={{ paddingHorizontal: space.edge, gap: space.m }}><Meter part={sum.done / sum.count} label={`${sum.done} of ${sum.count} in the trolley`} /><T size="hero" strong accessibilityRole="header" accessibilityLiveRegion="polite" style={{ paddingLeft: space.xs }}>{title}</T></View>
     </View>} footer={<View style={{ flexDirection: 'row', gap: space.s }}>{at || left ? <Button plain label="Back" onPress={() => { tapFeel(); if (left) setStage('walk'); else setAt(at - 1); }} style={h.big} /> : null}<Button label={!left && !last ? `Next, ${walk[at + 1].aisle}` : !left && open.length ? `Next, ${open.length} still to get` : 'Finish'} onPress={on} style={[h.big, { flex: 1 }]} /></View>}>
       <Swap k={title} style={{ gap: space.s }}>{rows.map((i) => <Big key={i.id} i={i} from={left} />)}</Swap>
       {all || left ? <T soft style={{ textAlign: 'center', padding: space.m }}>{!all ? 'What you don’t tick stays on your list.' : left ? 'That’s everything.' : `That’s everything from ${here.aisle}.`}</T> : null}

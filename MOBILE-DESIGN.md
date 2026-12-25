@@ -380,4 +380,47 @@ Asked for by the owner: the amount is white, and it turns red when a slip takes 
 - PASS: 66 of 66 page tests without a server, and the installed web app test on 8098. Headless Chrome on the Mac at 393x852 and 320x640, with normal and reduced motion, and every page with larger text.
 - Found by those tests and fixed: product names on the list split in two on a small phone with larger text. The row now leaves the picture out there (`useTight`).
 - Search, with 50 new words written after it was finished: 36 found, 5 shown as near, 9 missed. Seven of the 9 were Afrikaans words written as one, which it now knows.
-- NOT RUN: any phone, Safari, a screen reader, real till slips, a real scanner. The vibration and the spoken alert have not been felt or heard. Afrikaans and German words have not been read by someone who speaks them.
+- The owner confirmed on 25 December that this version opens on their phone. Nothing else on it has been confirmed yet.
+- NOT RUN: the rest on any phone, Safari, a screen reader, real till slips, a real scanner. The vibration and the spoken alert have not been felt or heard. Afrikaans and German words have not been read by someone who speaks them.
+
+## Specials first (25 December 2026)
+Approved by the owner before it was built. `critique-visual-hierarchy`: what is seen first is what the page is for. `critique-affordance`: what can be tapped looks like it. `unslop` in polish mode: colours, type, cards and controls stay as they were.
+- **Order:** title, branch line, tabs, search, aisles, single specials, combos, nearby. It is the same after a search or in an aisle.
+- **Branch line:** pin, branch, days left, arrow. A tap opens the branch page. A branch that is only for today says so and offers "Go back". A long name takes a line of its own, and no phrase is broken in two.
+- **The tabs never move.** Offers has the same line, because offers follow the branch and end on the same day. Win says how many competitions are open, because the branch doesn't matter there.
+- **The number of specials** shows after a search or in an aisle, or when the branch has none. Nobody asks for it when the page opens.
+- **"See all"** beside Combos only shows when there are more than the one on the page.
+- **Short phones** (under 700 high) get 12 between the parts instead of 16, so the answer to a search stays above the keyboard.
+
+| Screen | First prices ended at, before | Now | The navigation starts at |
+| --- | --- | --- | --- |
+| 393x852 | 956 | 565 | 772 |
+| 320x640 | 966 | 533 | 570 |
+| 390x664, a phone's own browser | 954 | 547 | 584 |
+
+**Checked, 25 December 2026**
+- PASS: types, lint, 114 rule tests, Expo's own check (20 of 20), web build, iPhone and Android bundles.
+- PASS: 68 of 68 page tests without a server and the installed web app test on 8098 (not run for this version alone; 1 of 1 with the spacing round on top). Headless Chrome on the Mac at 393x852 and 320x640, with normal and reduced motion. The page has its own test now, `tools/pages/specials.mjs`: every tab, a search, an aisle, combos, a branch for one day, no branch, the longest names, larger text and the last day.
+- Looked at by eye: the same, plus offline, loading and a failed load.
+- NOT RUN: any phone, Safari, a screen reader.
+
+## Spacing round (25 December 2026)
+Asked for by the owner: go through the whole app for spacing and padding. `unslop` in polish mode: colours, type, pictures and page order stay as they were.
+
+| Where | Distance |
+| --- | --- |
+| Inside a card, left and right | 16 |
+| Between blocks on a page | 16 |
+| Between things that belong together: tiles, stacked buttons, rows of one kind | 8 |
+| Above a heading, and between it and what it names | 24 and 8 |
+| Words that stand on the page itself | start at 20 |
+
+- **What was wrong:** cards held their words 12 from the side on some pages and 16 on others, headings floated halfway between two groups, and the same kind of card sat 8, 12, 16 or 24 apart.
+- **Exceptions:** Specials on phones under 700 high uses 12 between parts. The budget sheet runs edge to edge, so its words start at 16. The barcode keeps its own quiet edge.
+- **It is checked now:** `tools/pages/spacing.mjs` measures these distances on every page, at 393x852 and 320x640. It failed on the version before (0 of 8) and passes on this one.
+
+**Checked, 25 December 2026**
+- PASS: types, lint, 114 rule tests, Expo's own check (20 of 20), web build, iPhone and Android bundles.
+- PASS: 76 of 76 (75 in the full run; one slip-reading test failed under load and then passed 3 of 3 alone) page tests without a server, headless Chrome on the Mac, and the installed web app test on 8098 (1 of 1).
+- Looked at by eye: every page at 393x852, nearly all of them at 320x640, larger text, a new member, loading and a failed load.
+- NOT RUN: any phone, Safari, a screen reader.

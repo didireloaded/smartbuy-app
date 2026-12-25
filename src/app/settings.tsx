@@ -23,7 +23,7 @@ export default function SettingsPage() {
         <Toggle label="Larger text" on={prefs.large} set={(large) => setPrefs({ large })} />
         <Toggle label="Use less data" note="Leaves out product photos" on={prefs.light} set={(light) => setPrefs({ light })} />
       </Block></View>
-      <View style={g.part}><Title>Payday</Title><Block style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, padding: space.m, paddingLeft: space.l }}>
+      <View style={g.part}><Title>Payday</Title><Block style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, paddingVertical: space.m, paddingHorizontal: space.l }}>
         <View style={{ flex: 1 }}><T strong accessibilityLiveRegion="polite">{day ? (day === 31 ? 'Last day of the month' : `Day ${day} of the month`) : 'Not set'}</T><T size="small" soft>{day ? 'Spending shows a plan for each week' : 'Set it to plan by the week'}</T></View>
         {day ? <Round icon={Minus} label="One day earlier" onPress={step(-1)} /> : <Button plain label="Set it" onPress={step(25)} style={{ minHeight: 48 }} />}
         {day ? <Round icon={Plus} label="One day later" off={day > 30} onPress={step(1)} /> : null}
@@ -31,10 +31,10 @@ export default function SettingsPage() {
       {canCopy ? <View style={g.part}><Title>Your data</Title>
         <Block>
           <Row icon={Download} label="Save a copy" note="Everything here is only on this phone" onPress={() => { saveCopy(copy()); setBad(false); setSaid('Saved to your downloads. It has your card number in it, so keep it private.'); }} />
-          <Row icon={Upload} label="Bring back a copy" note="On a new phone, or after clearing this one" onPress={choose} />
+          <Row icon={Upload} label="Bring back a copy" note="For a new phone, or a cleared one" onPress={choose} />
         </Block>
         {found !== null ? <Block style={g.ask}><T strong>Replace what’s in the app now?</T><T soft>Slips and lists added since the copy was saved will be gone.</T><View style={g.two}><Button label="Replace" onPress={put} style={{ flex: 1 }} /><Button plain label="Cancel" onPress={() => setFound(null)} style={{ flex: 1 }} /></View></Block> : null}
-        {said ? <T accessibilityLiveRegion="polite" size="small" tint={bad ? color.rose : color.mist} style={{ padding: space.s }}>{said}</T> : null}
+        {said ? <T accessibilityLiveRegion="polite" size="small" tint={bad ? color.rose : color.mist} style={{ paddingVertical: space.s, paddingHorizontal: space.xs }}>{said}</T> : null}
       </View> : null}
       <View style={g.part}><Title>Account</Title>
         <Block>
@@ -49,7 +49,7 @@ export default function SettingsPage() {
 }
 const g = StyleSheet.create({
   part: { gap: space.s },
-  off: { minHeight: 44, justifyContent: 'center', paddingHorizontal: space.s },
+  off: { minHeight: 44, justifyContent: 'center', paddingHorizontal: space.xs },
   ask: { padding: space.l, gap: space.m }, two: { flexDirection: 'row', gap: space.s },
   gone: { backgroundColor: color.red, borderRadius: radius.card, borderCurve: 'continuous', padding: space.edge, gap: space.m },
 });

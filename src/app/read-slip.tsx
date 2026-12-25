@@ -57,14 +57,14 @@ export default function ReadSlip() {
   const choose = () => { pickSlip().then((ok) => { if (ok) { restart(); setStage(['ready', 0]); setPhoto(takeSlip()); } }).catch(() => {}); };
   if (photo) return <PhotoReading photo={photo} stage={stage[0]} part={stage[1]} cancel={() => setPhoto(null)} />;
   if (!found && !typing) return (
-    <Page header={<Header title={failed ? 'That photo didn’t work' : 'Read a slip'} />} gap={space.l} footer={<View style={{ gap: space.s }}><Button icon={Camera} label={failed ? 'Try another photo' : 'Take or choose a photo'} onPress={choose} /><Button plain label="Paste the text instead" onPress={() => setTyping(true)} /></View>}>
+    <Page header={<Header title={failed ? 'That photo didn’t work' : 'Read a slip'} />} footer={<View style={{ gap: space.s }}><Button icon={Camera} label={failed ? 'Try another photo' : 'Take or choose a photo'} onPress={choose} /><Button plain label="Paste the text instead" onPress={() => setTyping(true)} /></View>}>
       {failed ? <T soft accessibilityLiveRegion="assertive">{failed === 'photo' ? 'The picture couldn’t be opened.' : 'No products with prices could be read in it.'}</T> : null}
       <Block style={{ padding: space.l, gap: space.m }}>{TIPS.map((t, i) => <View key={t} style={{ flexDirection: 'row', gap: space.m }}><View style={f.no}><T strong tint={color.white}>{i + 1}</T></View><T style={{ flex: 1, paddingTop: 3 }}>{t}</T></View>)}</Block>
-      <T size="small" soft>The photo is read on this phone. It isn’t kept or sent anywhere.</T>
+      <T size="small" soft style={{ paddingHorizontal: space.xs }}>The photo is read on this phone. It isn’t kept or sent anywhere.</T>
     </Page>
   );
   if (!found) return (
-    <Page header={<Header title="Read a slip" />} gap={space.l} footer={<Button label="Read slip" disabled={!text.trim()} onPress={read} />}>
+    <Page header={<Header title="Read a slip" />} footer={<Button label="Read slip" disabled={!text.trim()} onPress={read} />}>
       <Block style={{ padding: space.l, gap: space.m }}>{STEPS.map((t, i) => <View key={t} style={{ flexDirection: 'row', gap: space.m }}><View style={f.no}><T strong tint={color.white}>{i + 1}</T></View><T style={{ flex: 1, paddingTop: 3 }}>{t}</T></View>)}</Block>
       <Field label="Text from the slip" value={text} onChangeText={(t) => { setText(t); setNone(false); }} multiline placeholder="Paste here" style={{ minHeight: 200, textAlignVertical: 'top', paddingTop: space.m }} />
       {none ? <T accessibilityLiveRegion="assertive" tint={color.rose}>No products with prices in this text. Copy the whole slip, including the prices, and try again.</T> : <T size="small" soft>Everything stays on this phone.</T>}
@@ -86,7 +86,7 @@ export default function ReadSlip() {
       footer={<View style={{ gap: space.s }}>{clear ? <Button label="Add to my spending" onPress={add} /> : null}<Button plain={clear} label="Check the details" onPress={() => setChecking(true)} /></View>} />
   );
   return (
-    <Page gap={space.l} header={<Header title={was ? 'Edit slip' : 'Check your slip'} sub={was ? undefined : 'Fix anything it got wrong'} />} footer={<View style={{ gap: space.s }}>{why ? <T size="small" soft style={{ textAlign: 'center' }} accessibilityLiveRegion="polite">{why}</T> : null}<Button label={was ? 'Save' : 'Add to my spending'} disabled={!!why} onPress={add} /></View>}>
+    <Page header={<Header title={was ? 'Edit slip' : 'Check your slip'} sub={was ? undefined : 'Fix anything it got wrong'} />} footer={<View style={{ gap: space.s }}>{why ? <T size="small" soft style={{ textAlign: 'center' }} accessibilityLiveRegion="polite">{why}</T> : null}<Button label={was ? 'Save' : 'Add to my spending'} disabled={!!why} onPress={add} /></View>}>
       <View style={{ gap: space.s }}>
         <Field label={townOf(branch) ? `Branch, in ${townOf(branch)}` : branch ? 'Branch' : 'Which branch was it?'} value={found.branch} onChangeText={(b) => setFound({ ...found, branch: b })} placeholder="Type the branch or town" maxLength={40} />
         {townOf(branch) || !near.length ? null : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>{near.map((b) => <Chip key={b.name} add label={b.name} onPress={() => setFound({ ...found, branch: b.name })} />)}</View>}

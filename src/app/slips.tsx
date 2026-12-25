@@ -27,7 +27,7 @@ export default function Slips() {
         const here = inMonth(found, k);
         return here.length ? (
           <View key={k} style={{ gap: space.s }}>
-            <View style={{ flexDirection: 'row', paddingHorizontal: space.xs }}><T size="title" strong accessibilityRole="header" style={{ flex: 1 }}>{name}</T><Red on={over && !typedAny && k === thisMonth()} soft style={s.num}>{money(spent(here))}</Red></View>
+            <View style={{ flexDirection: 'row', paddingHorizontal: space.xs, paddingTop: space.s }}><T size="title" strong accessibilityRole="header" style={{ flex: 1 }}>{name}</T><Red on={over && !typedAny && k === thisMonth()} soft style={s.num}>{money(spent(here))}</Red></View>
             {here.map((x) => { const check = checkSlip(x); return (
               <Block key={x.id}>
                 <Tap onPress={() => { setSure(''); setOpen(open === x.id ? '' : x.id); }} accessibilityState={{ expanded: open === x.id }} style={s.row}><Dot icon={ReceiptText} /><View style={{ flex: 1 }}><T strong>{fullPlace(x)}</T><T size="small" soft>{dayName(x.date)}, {x.lines.length} {x.lines.length === 1 ? 'product' : 'products'}</T>{(keep[x.id] ?? '') >= today() ? <T size="small" strong tint={color.rose}>Return by {dayName(keep[x.id])}</T> : null}{check.over.length ? <T size="small" strong tint={color.rose}>{money(check.cents)} over the special price</T> : null}</View><T strong style={s.num}>{money(total(x))}</T></Tap>

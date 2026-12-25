@@ -32,7 +32,7 @@ export function ShopDone({ items, back }: { items: Item[]; back: () => void }) {
   // The page has slid away before the button changes.
   const card = () => { router.push('/till'); setTimeout(() => setPaid(true), 500); };
   return (
-    <Page glow gap={space.l} top="end" header={<View style={{ flexDirection: 'row', paddingHorizontal: space.edge, paddingTop: space.s }}><Round icon={X} label="Close" onPress={goBack} /></View>}
+    <Page glow top="end" header={<View style={{ flexDirection: 'row', paddingHorizontal: space.edge, paddingTop: space.s }}><Round icon={X} label="Close" onPress={goBack} /></View>}
       footer={<View style={{ gap: space.s }}>{paid ? <Button icon={ReceiptText} label="Scan the till slip" onPress={() => leave(() => router.replace('/scan'))} /> : <Button label="Show my card" onPress={card} />}<Button plain label="Done" onPress={() => leave(goBack)} /></View>}>
       <View style={{ gap: space.xs }}>
         <T size="large" strong accessibilityRole="header" accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>{paid ? 'That’s your shop' : names.length ? 'Ready for the till' : 'That’s everything'}</T>

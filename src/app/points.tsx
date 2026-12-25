@@ -26,14 +26,14 @@ export default function Points() {
           <View style={p.next}><T tint={color.white} style={{ flex: 1 }}>{points.pending ? `Coming ${dayName(points.arrives)}` : 'Nothing on its way. Scan your card to earn.'}</T>{points.pending ? <T strong tint={color.white} style={s.num}>+{cash(points.pending)}</T> : null}</View>
         </View>
         {any ? (
-          <View style={{ gap: space.l }}>
+          <View style={{ gap: space.s }}>
             <Title>Earned each month, in N$</Title>
             {/* Lines the outer bars up with the page edge and keeps each month 44 wide on a small phone. */}
             <View style={{ flexDirection: 'row', marginHorizontal: -10 }}>
               {earned.map((n, i) => {
                 const sel = i === on;
                 return (
-                  <Tap key={months[i]} onPress={() => { tapFeel(); setOn(months[i]); }} accessibilityLabel={`${monthName(months[i])}, ${hidden ? 'amount hidden' : money(n)}`} accessibilityState={{ selected: sel }} style={{ flex: 1, minHeight: TALL + 52, alignItems: 'center', justifyContent: 'flex-end', gap: space.xs }}>
+                  <Tap key={months[i]} onPress={() => { tapFeel(); setOn(months[i]); }} accessibilityLabel={`${monthName(months[i])}, ${hidden ? 'amount hidden' : money(n)}`} accessibilityState={{ selected: sel }} style={{ flex: 1, minHeight: TALL + 44, alignItems: 'center', justifyContent: 'flex-end', gap: space.xs }}>
                     <T size="small" strong={sel} soft={!sel} style={s.num} maxFontSizeMultiplier={1.2}>{hidden ? '' : Math.round(n / 100)}</T>
                     <View style={{ width: 28, height: n ? Math.max(28, (n / top) * TALL) : 6, borderRadius: 14, overflow: 'hidden' }}><Animated.View style={[{ flex: 1, borderRadius: 14, backgroundColor: sel ? color.red : color.dim, transitionProperty: 'backgroundColor', transitionDuration: 160 }, grow]} /></View>
                     <T size="small" strong={sel} soft={!sel} maxFontSizeMultiplier={1.2}>{monthName(months[i]).slice(0, 3)}</T>

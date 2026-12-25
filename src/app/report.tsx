@@ -17,7 +17,7 @@ export default function Report() {
   const a = cents(shelf), b = cents(till), more = b - a, ok = !!name.trim() && !!place.trim() && a > 0 && b > 0 && more !== 0;
   const send = () => leave(`mailto:feedback@woermannbrock.com?subject=${encodeURIComponent(`Wrong price at ${place.trim()}: ${name.trim()}`)}&body=${encodeURIComponent(`Hello,\n\nThe shelf price and the till price were different.\n\nProduct: ${name.trim()}\nBranch: ${place.trim()}\nShelf price: ${money(a)}\nTill price: ${money(b)}\nReported on: ${dayName(today())} ${today().slice(0, 4)}\n\nI can send a photo of the shelf label and my till slip.\n\n${me.first} ${me.last}`)}`);
   return (
-    <Page gap={space.l} header={<Header title="Report a wrong price" sub="Write it once, and send it by email" />} footer={<Button label="Write the email" disabled={!ok} onPress={send} />}>
+    <Page header={<Header title="Report a wrong price" sub="Write it once, and send it by email" />} footer={<Button label="Write the email" disabled={!ok} onPress={send} />}>
       <Field label="Product" value={name} onChangeText={setName} maxLength={60} placeholder="White rice, 2 kg" />
       <View style={{ flexDirection: 'row', gap: space.s }}><Field flex label="Shelf price" value={shelf} onChangeText={setShelf} inputMode="decimal" maxLength={8} placeholder="39.99" /><Field flex label="Till price" value={till} onChangeText={setTill} inputMode="decimal" maxLength={8} placeholder="46.99" /></View>
       <Field label="Branch" value={place} onChangeText={setPlace} maxLength={60} placeholder="Katutura" />

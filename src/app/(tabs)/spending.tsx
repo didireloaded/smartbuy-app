@@ -31,7 +31,7 @@ export default function Spending() {
   const red = m === 5 && over, digits = `${Math.floor(sum / 100)}`.length, wide = useTight(240 + 32 * digits), snug = useTight(45 + 46 * digits);
   const scan = () => router.push('/scan'), move = (n: number) => () => { tapFeel(); setAisle(''); setM(m + n); };
   return (
-    <Page tab gap={space.l}>
+    <Page tab>
       <TabTitle right={<Round icon={ScanLine} label="Scan a till slip" onPress={scan} />} sub={slips.length ? `${slips.length} ${slips.length === 1 ? 'slip' : 'slips'}, last on ${dayName(slips[0].date)}` : undefined}>Spending</TabTitle>
       {preview === 'loading' ? <Waiting rows /> : preview === 'error' ? <Failed what="Your spending" /> : !slips.length ? (
         <Empty pic={art.slip} title="See where your money goes" text="Scan a till slip and the app shows what you buy, how often, and what it costs." action="Scan a till slip" onPress={scan} />
@@ -74,7 +74,7 @@ export default function Spending() {
 
         <Block style={{ borderRadius: radius.card, padding: space.edge, gap: space.s }}>
           <T size="title" strong accessibilityRole="header">What you buy most</T>
-          <View>
+          <View style={{ marginBottom: -space.s }}>
             {most.slice(0, 4).map((x) => (
               <Tap key={x.p.id} accessibilityRole="link" accessibilityLabel={`${x.p.name}, bought ${x.times} ${x.times === 1 ? 'time' : 'times'}, ${money(x.spent)} in total`} onPress={() => see(x.p)} style={p.buy}>
                 {tight ? null : <Face id={x.p.id} />}
@@ -91,7 +91,7 @@ export default function Spending() {
           <Meter part={wk.plan ? wk.sum / wk.plan : 1} label={`${money(wk.sum)} of ${money(wk.plan)} this week`} />
           <T size="small" soft>{wk.toPayday} {wk.toPayday === 1 ? 'day' : 'days'} to payday. {wk.left < 0 ? 'The weeks after this one get a little less.' : 'What you don’t spend moves to the weeks after.'}</T>
         </Block> : null}
-        <Block style={{ borderRadius: radius.card, padding: space.xs }}>
+        <Block style={{ borderRadius: radius.card, paddingVertical: space.xs }}>
           <Row icon={MessageCircleQuestion} label="Ask about your shopping" note="What you spent, what went up, what you can afford" onPress={() => router.push('/ask')} />
           {inMonth(slips, last).length ? <Row icon={CalendarDays} label={`${monthName(last)} review`} note="What went up, and one thing to try" onPress={() => router.push('/review')} /> : null}
           {wk ? null : <Row icon={PiggyBank} label="Plan by the week" note="Set your payday" onPress={() => router.push('/settings')} />}
@@ -108,7 +108,7 @@ export default function Spending() {
         {next ? <Block style={{ borderRadius: radius.card, padding: space.edge, gap: space.l }}>
           <View><T size="title" strong accessibilityRole="header">{soonest} may cost about {rand(Math.round(next / 1000) * 1000)}</T><T soft>{guess.from.length > 1 ? 'The average of' : 'What you spent in'} {listed(guess.from.map(([k]) => monthName(k)))}</T></View>
           <Columns items={[...guess.from.map(([k, cents]) => ({ name: monthName(k).slice(0, 3), cents })), { name: soonest.slice(0, 3), cents: next, guess: true }]} />
-          <View>
+          <View style={{ marginBottom: -space.s }}>
             <T strong>You may need soon</T>
             {soon.map((x) => <Tap key={x.p.id} accessibilityRole="link" onPress={() => see(x.p)} style={[s.row, { paddingHorizontal: 0 }]}>{tight ? null : <Face id={x.p.id} size={44} />}<View style={{ flex: 1 }}><T strong>{x.p.name}</T><T size="small" soft>About every {x.every} days</T></View><CalendarClock size={18} strokeWidth={1.75} color={color.rose} /><T strong>{dayName(x.next)}</T></Tap>)}
           </View>
@@ -126,7 +126,7 @@ const p = StyleSheet.create({
   scan: { width: 60, height: 60, borderRadius: 30, backgroundColor: color.coal2, alignItems: 'center', justifyContent: 'center' },
   warn: { flexDirection: 'row', alignItems: 'center', gap: space.m, borderRadius: radius.tile, borderCurve: 'continuous', backgroundColor: color.redDown, padding: space.m, paddingRight: space.l },
   spent: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.s },
-  of: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  of: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: space.xs },
   step: { width: 44, height: 44, borderRadius: 22, backgroundColor: color.redDown, alignItems: 'center', justifyContent: 'center' },
   buy: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 76 },
   chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: space.l, justifyContent: 'center' },

@@ -61,7 +61,7 @@ export function PullPage({ greeting, panel, bar, hint, children }: { greeting: R
               <Animated.View pointerEvents={bared ? 'auto' : 'none'} aria-hidden={!bared} importantForAccessibility={bared ? 'auto' : 'no-hide-descendants'} accessibilityElementsHidden={!bared} style={[p.bar, nav, web && !bared ? ({ visibility: 'hidden' } as object) : null]}><Open value={open}>{bar}</Open></Animated.View>
               {met ? null : <Animated.View pointerEvents={out ? 'none' : 'box-none'} style={[p.cue, cue]}><Tap onPress={open} accessibilityLabel="Show your points" style={p.hint}><T soft>{hint}</T><ChevronDown size={20} strokeWidth={1.75} color={color.mist} /></Tap></Animated.View>}
             </Animated.View>
-            <View style={{ flexGrow: 1, paddingHorizontal: space.edge, gap: space.s, backgroundColor: color.night }}>{children}</View>
+            <View style={{ flexGrow: 1, paddingHorizontal: space.edge, gap: space.l, backgroundColor: color.night }}>{children}</View>
           </View>
         </Animated.ScrollView>
       </View>
@@ -69,7 +69,7 @@ export function PullPage({ greeting, panel, bar, hint, children }: { greeting: R
   );
 }
 const p = StyleSheet.create({
-  head: { paddingHorizontal: space.edge, paddingTop: space.m, paddingBottom: space.s, backgroundColor: color.night, zIndex: 2 },
+  head: { paddingHorizontal: space.edge, paddingTop: space.m, paddingBottom: space.m, backgroundColor: color.night, zIndex: 2 },
   panel: { paddingHorizontal: space.edge, paddingBottom: space.l, gap: space.l },
   sheet: { zIndex: 1 },
   slot: { height: BAR, zIndex: 3 },

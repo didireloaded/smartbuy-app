@@ -12,7 +12,7 @@ export default function Activity() {
   const { points, preview } = useStore(), sum = (way: 1 | -1) => points.log.reduce((n, e) => n + (Math.sign(e.cents) === way ? Math.abs(e.cents) : 0), 0);
   const months = [...new Set(points.log.map((e) => monthOf(e.date)))];
   return (
-    <Page header={<Header title="Activity" sub="Points in and out" />} gap={space.edge}>
+    <Page header={<Header title="Activity" sub="Points in and out" />}>
       {preview === 'loading' ? <Waiting rows /> : preview === 'error' ? <Failed what="Activity" /> : <>
         {preview === 'offline' ? <Note>You’re offline. Activity is from your last visit.</Note> : null}
         {months.length ? <>

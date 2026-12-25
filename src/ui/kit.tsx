@@ -100,14 +100,14 @@ export function Chip({ on = false, label, name, onPress, many, add, style }: { o
 }
 /** The round box on a list: empty, or ticked in red. */
 export const Tick = ({ on }: { on: boolean }) => <View style={[s.tick, on && { backgroundColor: color.red, borderColor: color.red }]}>{on ? <Check size={16} strokeWidth={3} color={color.white} /> : null}</View>;
-/** The name over a block. */
-export const Title = ({ children }: { children: ReactNode }) => <T size="title" strong accessibilityRole="header" style={{ paddingLeft: space.xs }}>{children}</T>;
+/** The name over a block. A page puts 16 between its blocks, and this adds 8 above, so a name stands nearer to what it names. */
+export const Title = ({ children }: { children: ReactNode }) => <T size="title" strong accessibilityRole="header" style={{ paddingLeft: space.xs, paddingTop: space.s }}>{children}</T>;
 export const Tag = ({ children, back, tint }: { children: string; back?: string; tint?: string }) => { const dark = use(Dark); return <View style={[s.tag, { backgroundColor: back ?? (dark ? color.coal2 : color.tile) }]}><T size="small" strong tint={tint} maxFontSizeMultiplier={1.3}>{children}</T></View>; };
 /** A section title with "See all" beside it. */
 export function Section({ title, all, onAll }: { title: string; all?: string; onAll?: () => void }) {
   const dark = use(Dark);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingLeft: space.xs }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingLeft: space.xs, marginBottom: -space.s }}>
       <T size="title" strong accessibilityRole="header" style={{ flex: 1 }}>{title}</T>
       {onAll ? <Tap onPress={onAll} accessibilityLabel={`${all ?? 'See all'}, ${title}`} style={{ minHeight: 44, minWidth: 44, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingLeft: space.s }}><T>{all ?? 'See all'}</T><ChevronRight size={18} strokeWidth={1.75} color={dark ? color.white : color.text} /></Tap> : null}
     </View>
@@ -206,7 +206,7 @@ export const s = StyleSheet.create({
   pill: { flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.s },
   tag: { minHeight: 26, borderRadius: 13, paddingHorizontal: 10, justifyContent: 'center', alignSelf: 'flex-start' },
   tile: { aspectRatio: 1, borderRadius: radius.tile, borderCurve: 'continuous', backgroundColor: color.tile, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.m },
+  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m, paddingHorizontal: space.l },
   empty: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space.s, paddingTop: space.l, paddingBottom: 40 },
   chip: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s, borderRadius: 24, borderWidth: 2, paddingHorizontal: space.l },
   tick: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: color.control, alignItems: 'center', justifyContent: 'center' },

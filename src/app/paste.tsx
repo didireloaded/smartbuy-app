@@ -14,13 +14,13 @@ export default function Paste() {
   const known = (name: string) => products.find((p) => p.name.toLowerCase() === name.toLowerCase()), own = pick.filter((x) => !known(x.name)).length;
   const add = () => { doneFeel(); addMany(pick.map((x) => ({ id: known(x.name)?.id, ...x, aisle: known(x.name)?.aisle ?? guessAisle(x.name) }))); router.replace('/list'); };
   return (
-    <Page gap={space.l} header={<Header title="Paste or say a list" />} footer={<Button label={pick.length ? `Add ${pick.length} to my list` : 'Add to my list'} disabled={!pick.length || own > room} onPress={add} />}>
+    <Page header={<Header title="Paste or say a list" />} footer={<Button label={pick.length ? `Add ${pick.length} to my list` : 'Add to my list'} disabled={!pick.length || own > room} onPress={add} />}>
       <Field label="Your list" value={text} onChangeText={(t) => { setText(t); setOut([]); }} multiline maxLength={4000} placeholder={'2 milk\nBread\nEggs'} textAlignVertical="top" style={{ minHeight: 148, paddingTop: space.m, paddingBottom: space.m }} />
       {all.length ? <Block>{all.map((x) => { const on = !out.includes(x.name); return (
-        <Tap key={x.name} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${x.qty} ${x.name}`} onPress={() => { tapFeel(); setOut(on ? [...out, x.name] : out.filter((n) => n !== x.name)); }} style={[s.row, { paddingHorizontal: space.l, opacity: on ? 1 : 0.5 }]}>
+        <Tap key={x.name} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${x.qty} ${x.name}`} onPress={() => { tapFeel(); setOut(on ? [...out, x.name] : out.filter((n) => n !== x.name)); }} style={[s.row, { opacity: on ? 1 : 0.5 }]}>
           <Tick on={on} /><T strong style={{ flex: 1 }}>{x.name}</T>{x.qty > 1 ? <T style={s.num}>× {x.qty}</T> : null}
         </Tap>
-      ); })}</Block> : text.trim() ? <T soft>Nothing to buy in there yet.</T> : <T soft style={{ paddingHorizontal: space.xs }}>Paste a WhatsApp message, or tap the microphone on your keyboard and say it: two loaves of bread, milk and eggs.</T>}
+      ); })}</Block> : text.trim() ? <T soft style={{ paddingHorizontal: space.xs }}>Nothing to buy in there yet.</T> : <T soft style={{ paddingHorizontal: space.xs }}>Paste a WhatsApp message, or tap the microphone on your keyboard and say it: two loaves of bread, milk and eggs.</T>}
       {own > room ? <T accessibilityLiveRegion="polite" tint={color.rose}>Your list has room for {room} more. Untick some first.</T> : null}
     </Page>
   );

@@ -15,7 +15,7 @@ import { Suri } from '@/ui/suri';
 export default function Levels() {
   const { lifetime } = useStore(), lv = levelFor(lifetime), [on, setOn] = useState(lv.n - 1), got = on < lv.n, show = LEVELS[on];
   return (
-    <Page header={<Header title="Levels" sub={`Level ${lv.n} of ${LEVELS.length}`} />} gap={space.edge}>
+    <Page header={<Header title="Levels" sub={`Level ${lv.n} of ${LEVELS.length}`} />}>
       <Dark value={!got}><Animated.View style={[l.stage, { backgroundColor: got ? color.blush : color.coal, transitionProperty: 'backgroundColor', transitionDuration: 180 }]}><Swap k={on} style={l.show}>
         {got ? <>
           <Suri key={on} n={on + 1} size={208} style={{ marginTop: space.l, marginBottom: space.s }} />
@@ -34,7 +34,7 @@ export default function Levels() {
           </Tap>
         ); })}</View>)}
       </View>
-      <T size="small" soft>Points you earn by shopping raise your level. Spending or sending them never lowers it.</T>
+      <T size="small" soft style={{ paddingHorizontal: space.xs }}>Points you earn by shopping raise your level. Spending or sending them never lowers it.</T>
     </Page>
   );
 }

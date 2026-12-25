@@ -24,7 +24,7 @@ export default function Help() {
       {groups.map(([name, qa]) => <View key={name} style={{ gap: space.s }}>
         <Title>{name}</Title>
         {qa.map(([id, ask, answer]) => { const on = open === id; return (
-          <Block key={id}><Tap onPress={() => setOpen(on ? '' : id)} accessibilityState={{ expanded: on }} style={s.row}><Dot icon={ICONS[id]} /><T strong style={{ flex: 1 }}>{ask}</T><Caret open={on} tint={color.mist} /></Tap><Swap k={on ? 1 : 0}>{on ? <T soft style={{ paddingLeft: 68, paddingRight: space.l, paddingBottom: space.l }}>{answer}</T> : null}</Swap></Block>
+          <Block key={id}><Tap onPress={() => setOpen(on ? '' : id)} accessibilityState={{ expanded: on }} style={s.row}><Dot icon={ICONS[id]} /><T strong style={{ flex: 1 }}>{ask}</T><Caret open={on} tint={color.mist} /></Tap><Swap k={on ? 1 : 0}>{on ? <T soft style={{ paddingLeft: 44 + space.l + space.m, paddingRight: space.l, paddingBottom: space.l }}>{answer}</T> : null}</Swap></Block>
         ); })}
       </View>)}
       <Contact />

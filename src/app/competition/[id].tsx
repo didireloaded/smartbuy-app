@@ -11,11 +11,11 @@ export default function Competition() {
   if (!c) return <Page header={<Header title="Competition" />}><Empty pic={art.trophy} title="This competition has closed" text="Look for new ones under Specials." action="See competitions" onPress={() => router.navigate({ pathname: '/specials', params: { view: 'win' } })} /></Page>;
   const n = entries(c.id, points.log);
   return (
-    <Page header={<Header title={c.name} sub={`Closes ${c.ends}`} />} gap={space.s} footer={<Button label="Use my card" onPress={() => router.push('/till')} />}>
+    <Page header={<Header title={c.name} sub={`Closes ${c.ends}`} />} footer={<Button label="Use my card" onPress={() => router.push('/till')} />}>
       <Dark value={false}><View style={{ backgroundColor: color.blush, borderRadius: radius.card, borderCurve: 'continuous', alignItems: 'center', padding: space.xl }}><Image source={c.art} contentFit="contain" style={{ width: 220, height: 220 }} accessible={false} /><T size="title" strong style={{ marginTop: space.m }}>{c.prize}</T></View></Dark>
       <View style={{ flexDirection: 'row', gap: space.s }}><Block style={{ flex: 1, padding: space.l }}><T soft>Your entries</T><T size="large" strong>{n}</T></Block><Block style={{ flex: 1, padding: space.l }}><T soft>Draw</T><T size="title" strong style={{ lineHeight: 38 }}>{c.draw}</T></Block></View>
       <Block style={{ padding: space.l, gap: space.xs }}><T strong>How to enter</T><T soft>{c.how} Adding a till slip doesn’t give you an entry.</T></Block>
-      <T size="small" soft style={{ padding: space.xs }}>Members are entered automatically. Each competition has its own rules.</T>
+      <T size="small" soft style={{ paddingHorizontal: space.xs }}>Members are entered automatically. Each competition has its own rules.</T>
     </Page>
   );
 }

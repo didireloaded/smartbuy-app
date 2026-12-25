@@ -20,7 +20,7 @@ export default function Rewards() {
   const lv = levelFor(lifetime), all = missions(slips, savedNow), open = all.filter((m) => m.have < m.need), now = open[0], rest = all.filter((m) => m !== now), got = badges(slips, savedMost, budget, lifetime).flatMap((g) => g.items).sort((a, b) => +(b.have >= b.need) - +(a.have >= a.need));
   const off = saved(inMonth(slips, thisMonth()));
   return (
-    <Page tab gap={space.edge}>
+    <Page tab>
       <TabTitle right={<Round icon={CircleHelp} label="How points work" onPress={() => router.push('/help')} />}>Rewards</TabTitle>
       {preview === 'loading' ? <Waiting rows /> : preview === 'error' ? <Failed what="Your rewards" /> : <>
         {preview === 'offline' ? <Note>You’re offline. Points are from your last visit.</Note> : null}
@@ -30,7 +30,7 @@ export default function Rewards() {
           </LevelRing>
         </Tap><Suri n={lv.n} on={here} size={size * 0.52} style={{ position: 'absolute', top: size * 0.19, alignSelf: 'center' }} /></View>
         <Tap onPress={() => router.push('/levels')} accessibilityLabel={lv.next ? `${pts(lv.left)} to level ${lv.next}` : 'Top level reached'}>
-          <Block style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.m, borderRadius: radius.card }}>
+          <Block style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.l, borderRadius: radius.card }}>
             <View style={[b.next, lv.next ? { backgroundColor: color.coal2 } : null]}>{lv.next ? <Lock size={26} strokeWidth={1.75} color={color.white} /> : <Image source={lv.suri} contentFit="contain" style={{ width: 66, height: 66 }} accessible={false} />}</View>
             <View style={{ flex: 1, gap: space.s }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}><T strong style={{ flex: 1 }}>{lv.next ? `${pts(lv.left)} to go` : 'Top level reached'}</T><T soft style={s.num}>{group(lifetime)}</T></View>
@@ -43,7 +43,7 @@ export default function Rewards() {
 
         <View style={{ gap: space.s }}>
           <Section title={`${month} medal`} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.xs, marginTop: -space.s, marginBottom: space.xs }}><View style={{ flexDirection: 'row', gap: space.xs }}>{all.map((m) => <Tick key={m.id} on={m.have >= m.need} />)}</View><T soft style={{ flex: 1 }}>{medals.includes(thisMonth()) ? 'Yours to keep' : `Finish all three by ${dayName(lastDay(thisMonth()))}`}</T></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.xs, marginBottom: space.xs }}><View style={{ flexDirection: 'row', gap: space.xs }}>{all.map((m) => <Tick key={m.id} on={m.have >= m.need} />)}</View><T soft style={{ flex: 1 }}>{medals.includes(thisMonth()) ? 'Yours to keep' : `Finish all three by ${dayName(lastDay(thisMonth()))}`}</T></View>
           {now ? (
             <View style={b.mission}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><View style={{ flex: 1 }}><T size="title" strong tint={color.white}>{now.name}</T><T tint={color.white}>{now.what}</T></View><Image source={now.art} contentFit="contain" style={{ width: 92, height: 92 }} accessible={false} /></View>
@@ -52,14 +52,14 @@ export default function Rewards() {
             </View>
           ) : null}
           {rest.map((m) => { const done = m.have >= m.need; return (
-            <Tap key={m.id} disabled={done} onPress={() => go(m)} accessibilityLabel={`${m.name}, ${done ? 'complete' : `${m.have} of ${m.need}`}`}><Block style={s.row}><Image source={m.art} contentFit="contain" style={{ width: 48, height: 48 }} accessible={false} /><View style={{ flex: 1 }}><T strong>{m.name}</T><T size="small" soft>{m.what}</T></View><Tag back={done ? color.white : color.coal2} tint={done ? color.text : color.white}>{done ? 'Done' : `${m.have} of ${m.need}`}</Tag></Block></Tap>
+            <Tap key={m.id} disabled={done} onPress={() => go(m)} accessibilityLabel={`${m.name}, ${done ? 'complete' : `${m.have} of ${m.need}`}`}><Block style={s.row}><Image source={m.art} contentFit="contain" style={{ width: 48, height: 48 }} accessible={false} /><View style={{ flex: 1 }}><T strong>{m.name}</T><T size="small" soft>{m.what}</T></View><View><Tag back={done ? color.white : color.coal2} tint={done ? color.text : color.white}>{done ? 'Done' : `${m.have} of ${m.need}`}</Tag></View></Block></Tap>
           ); })}
         </View>
 
         <View style={{ gap: space.s }}><Section title="Your badges" all={`All ${got.length}`} onAll={() => router.push('/badges')} /><View style={{ flexDirection: 'row', gap: space.s }}>{got.slice(0, 3).map((g) => <Badge key={g.id} g={g} />)}</View></View>
 
         <View style={{ flexDirection: 'row', gap: space.s }}>
-          <Tap onPress={() => router.push('/badges')} accessibilityLabel={`${medals.length} month medals`} style={[b.half, { backgroundColor: color.coal }]}><Image source={art.star} contentFit="contain" style={{ width: 84, height: 84 }} accessible={false} /><View><T size="title" strong tint={color.white}>{medals.length ? `${medals.length} ${medals.length === 1 ? 'medal' : 'medals'}` : 'No medals yet'}</T><T tint={color.mist}>One for each full month</T></View></Tap>
+          <Tap onPress={() => router.push('/badges')} accessibilityLabel={`${medals.length} month medals`} style={[b.half, { backgroundColor: color.coal }]}><Image source={art.star} contentFit="contain" style={{ width: 84, height: 84, marginLeft: -space.l }} accessible={false} /><View><T size="title" strong tint={color.white}>{medals.length ? `${medals.length} ${medals.length === 1 ? 'medal' : 'medals'}` : 'No medals yet'}</T><T tint={color.mist}>One for each full month</T></View></Tap>
           <Tap onPress={() => router.navigate('/spending')} accessibilityLabel={`Saved on specials in ${month}, ${money(off)}`} style={[b.half, { backgroundColor: color.blush }]}><Image source={art.trophy} contentFit="contain" style={{ width: 84, height: 84 }} accessible={false} /><View><Figure cents={off} size="title" tint={color.text} /><T tint={color.text}>saved in {month}</T></View></Tap>
         </View>
       </>}

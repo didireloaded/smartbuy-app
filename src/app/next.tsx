@@ -18,7 +18,7 @@ export default function Next() {
   if (!all.length) return <Page header={<Header title="Your next shop" />}><Empty pic={slips.length < 3 ? art.slip : art.basket} title={slips.length < 3 ? 'Not enough slips yet' : 'You have what you need'} text={slips.length < 3 ? 'Buy something three times and it shows up here when it’s nearly time again.' : 'Your usual things are on your list, or you bought them not long ago.'} action={slips.length < 3 ? 'Scan a till slip' : 'Open my list'} onPress={() => router.push(slips.length < 3 ? '/scan' : '/list')} /></Page>;
   const add = () => { doneFeel(); addMany(pick.map((x) => ({ id: isSpecial(x.id) ? x.id : undefined, name: x.name, aisle: x.aisle, qty: x.qty }))); router.replace('/list'); };
   return (
-    <Page glow gap={space.l} header={<Header title="Your next shop" sub={day ? `You usually go on a ${day}` : undefined} />} footer={<Button label={`Add ${pick.length} to my list`} disabled={!pick.length} onPress={add} />}>
+    <Page glow header={<Header title="Your next shop" sub={day ? `You usually go on a ${day}` : undefined} />} footer={<Button label={`Add ${pick.length} to my list`} disabled={!pick.length} onPress={add} />}>
       <View style={n.sum}><T tint={color.white}>About</T><T size="hero" strong tint={color.white} style={s.num}>{money(sum.cost)}</T><T tint={color.white}>{sum.off ? `${money(sum.off)} less than the normal price` : 'At the last prices you paid'}</T></View>
       {hidden ? null : <Red on={left < 0} style={{ paddingHorizontal: space.xs }}>{left >= 0 ? `Leaves ${money(left)} of your ${monthName(now)} budget.` : `Goes ${money(-left)} over your ${monthName(now)} budget.`}</Red>}
       <Block>{all.map((x) => { const on = !out.includes(x.id); return (

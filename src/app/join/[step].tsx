@@ -40,7 +40,7 @@ const money5 = (c: number, by: number) => Math.min(MOST, Math.max(10000, c + by)
 function Choice({ on, label, note, onPress, many, pic, tile }: { on: boolean; label: string; note?: string; onPress: () => void; many?: boolean; pic?: ReactNode; tile?: boolean }) {
   return (
     <Dark value={!on}><Tap accessibilityRole={many ? 'checkbox' : 'radio'} accessibilityState={{ checked: on }} accessibilityLabel={note ? `${label}. ${note}` : label} onPress={() => { tapFeel(); onPress(); }} style={[tile ? g.tile : g.choice, { backgroundColor: on ? color.blush : color.coal, borderColor: on ? color.red : color.coal }]}>
-      {tile ? <><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch' }}>{pic}<Tick on={on} /></View><T strong>{label}</T></>
+      {tile ? <><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch' }}><View style={{ flex: 1 }}>{pic}</View><Tick on={on} /></View><T strong>{label}</T></>
         : <>{pic}<View style={{ flex: 1 }}><T strong>{label}</T>{note ? <T size="small" soft={!on}>{note}</T> : null}</View><Tick on={on} /></>}
     </Tap></Dark>
   );
@@ -113,7 +113,7 @@ export default function Join() {
   const go = () => { onward().catch(() => setEnding(false)); };
 
   return (
-    <Page gap={space.l} header={
+    <Page header={
       <View style={g.head}>
         <Round icon={ArrowLeft} label="Back" onPress={() => { const back = () => (router.canGoBack() ? router.back() : router.replace(n > 1 && !edit ? { pathname: '/join/[step]', params: { step: `${n - 1}` } } : '/')); if (plain) back(); else leave(-1, back); }} />
         {edit ? <View style={{ flex: 1 }} /> : <View style={{ flex: 1 }}><Meter held part={part} label={`Step ${n} of ${STEPS}`} /></View>}
@@ -147,14 +147,14 @@ export default function Join() {
           {error ? <T size="small" tint={color.rose} accessibilityLiveRegion="assertive" style={{ paddingLeft: space.xs }}>{error}</T> : null}
         </View> : null}
 
-        {n === 4 ? <View style={{ gap: space.xl }}>
+        {n === 4 ? <View style={{ gap: space.l }}>
           <View accessibilityRole="radiogroup"><Two>{AGES.map(([k, name]) => <View key={k} style={{ flex: 1 }}><Choice on={d.age === k} label={name} onPress={() => put({ age: k })} /></View>)}</Two></View>
-          <View style={{ gap: space.m }}><Title>Which month is your birthday?</Title><View accessibilityRole="radiogroup" style={g.wrap}>{MONTHS.map((m) => { const name = monthName(`2000-${`${m}`.padStart(2, '0')}`); return <Chip key={m} style={QUARTER} on={d.birth === m} label={name.slice(0, 3)} name={name} onPress={() => put({ birth: d.birth === m ? 0 : m })} />; })}</View></View>
+          <View style={{ gap: space.s }}><Title>Which month is your birthday?</Title><View accessibilityRole="radiogroup" style={g.wrap}>{MONTHS.map((m) => { const name = monthName(`2000-${`${m}`.padStart(2, '0')}`); return <Chip key={m} style={QUARTER} on={d.birth === m} label={name.slice(0, 3)} name={name} onPress={() => put({ birth: d.birth === m ? 0 : m })} />; })}</View></View>
         </View> : null}
 
-        {n === 5 ? <View style={{ gap: space.xl }}>
+        {n === 5 ? <View style={{ gap: space.l }}>
           <View accessibilityRole="radiogroup"><Two>{HOUSES.map(([k, name]) => <Choice key={k} tile on={d.house === k} label={name} onPress={() => put({ house: k, ...(edit ? {} : { budget: null }) })} pic={<Image source={HOUSE_ART[k]} contentFit="contain" style={g.pic} accessible={false} />} />)}</Two></View>
-          <View style={{ gap: space.m }}><Title>Who else is at home?</Title><View style={g.wrap}>{ALSO.map(([k, name]) => <Chip key={k} many on={d.also.includes(k)} label={name} onPress={() => put({ also: flip(d.also, k) })} />)}</View></View>
+          <View style={{ gap: space.s }}><Title>Who else is at home?</Title><View style={g.wrap}>{ALSO.map(([k, name]) => <Chip key={k} many on={d.also.includes(k)} label={name} onPress={() => put({ also: flip(d.also, k) })} />)}</View></View>
         </View> : null}
 
         {n === 6 ? <View accessibilityRole="radiogroup" style={{ gap: space.s }}>{GOALS.map(([k, name, note]) => <Choice key={k} on={d.goal === k} label={name} note={note} onPress={() => put({ goal: k })} pic={<Image source={GOAL_ART[k]} contentFit="contain" style={g.art} accessible={false} />} />)}</View> : null}
@@ -172,14 +172,14 @@ export default function Join() {
           <SearchBar value={find} onChange={setFind} label="Search branches" placeholder="Town, branch or street" meant={meant} />
           {find ? null : <Choice on={d.home === null} label="I use different branches" note="See every special" onPress={() => put({ home: null })} />}
           {groups.map(({ town, here }) => <View key={town} style={{ gap: space.s }}><Title>{town}</Title><Block>{here.map((b) => { const on = d.home === b.name; return (
-            <Dark key={b.name} value={!on}><Tap accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${b.name}, ${b.note}`} onPress={() => { tapFeel(); put({ home: b.name }); }} style={[s.row, { paddingHorizontal: space.l }, on && { backgroundColor: color.blush }]}><View style={{ flex: 1 }}><T strong>{b.name}</T><T size="small" soft={!on}>{b.note}</T></View><Tick on={on} /></Tap></Dark>
+            <Dark key={b.name} value={!on}><Tap accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${b.name}, ${b.note}`} onPress={() => { tapFeel(); put({ home: b.name }); }} style={[s.row, on && { backgroundColor: color.blush }]}><View style={{ flex: 1 }}><T strong>{b.name}</T><T size="small" soft={!on}>{b.note}</T></View><Tick on={on} /></Tap></Dark>
           ); })}</Block></View>)}
           {groups.length ? null : <Empty title="No branch found" text="Try the town or a shorter word." action="Show all branches" onPress={() => setFind('')} />}
         </> : null}
 
         {n === 10 ? <View style={{ gap: space.s }}>
           <Title>How often do you shop?</Title>
-          <View accessibilityRole="radiogroup" style={[g.wrap, { marginBottom: space.l }]}>{RHYTHMS.map(([k, name]) => <Chip key={k} style={cramped ? { flexBasis: '100%' } : HALF} on={d.rhythm === k} label={name} onPress={() => put({ rhythm: k })} />)}</View>
+          <View accessibilityRole="radiogroup" style={[g.wrap, { marginBottom: space.s }]}>{RHYTHMS.map(([k, name]) => <Chip key={k} style={cramped ? { flexBasis: '100%' } : HALF} on={d.rhythm === k} label={name} onPress={() => put({ rhythm: k })} />)}</View>
           <Title>How much a month?</Title>
           <View style={g.panel}>
             {tight ? null : <Image source={art.piggy} contentFit="contain" style={{ width: 112, height: 112 }} accessible={false} />}
@@ -191,7 +191,7 @@ export default function Join() {
             <T tint={color.white} style={{ textAlign: 'center' }}>{d.rhythm ? eachShop(budget, d.rhythm, rand) : d.house && budget === suggested(d.house) ? `A place to start for “${houseName(d.house)!.toLowerCase()}”` : 'You can change it any time'}</T>
           </View>
           <View style={g.wrap}>{HOUSES.map(([k, , c]) => <Chip key={k} style={tight ? HALF : QUARTER} on={budget === c} label={rand(c)} onPress={() => pick(c)} />)}</View>
-          <Field label="Or type an amount" value={typed} onChangeText={(t) => { setTyped(t); setError(''); }} onBlur={() => { if (fits) { pick(amount); setTyped(rand(amount).slice(2)); } }} error={error || (amount > MOST ? problem() : '')} keyboardType="number-pad" maxLength={10} placeholder="10,000" autoComplete="off" returnKeyType="go" onSubmitEditing={go} before={<T strong style={{ paddingLeft: space.l, marginRight: -space.s }}>N$</T>} style={s.num} />
+          <View style={{ marginTop: space.s }}><Field label="Or type an amount" value={typed} onChangeText={(t) => { setTyped(t); setError(''); }} onBlur={() => { if (fits) { pick(amount); setTyped(rand(amount).slice(2)); } }} error={error || (amount > MOST ? problem() : '')} keyboardType="number-pad" maxLength={10} placeholder="10,000" autoComplete="off" returnKeyType="go" onSubmitEditing={go} before={<T strong style={{ paddingLeft: space.l, marginRight: -space.s }}>N$</T>} style={s.num} /></View>
         </View> : null}
         </Animated.View>
       </View>
@@ -204,8 +204,8 @@ const g = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 64, paddingHorizontal: space.edge, paddingTop: space.s },
   skip: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   link: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  choice: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: space.m, borderRadius: radius.tile, borderCurve: 'continuous', borderWidth: 2, paddingHorizontal: space.l, paddingVertical: space.m },
-  tile: { flex: 1, minHeight: 148, justifyContent: 'space-between', gap: space.m, borderRadius: radius.card, borderCurve: 'continuous', borderWidth: 2, padding: space.m, paddingBottom: space.l },
+  choice: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: space.m, borderRadius: radius.tile, borderCurve: 'continuous', borderWidth: 2, paddingHorizontal: space.l - 2, paddingVertical: space.m },
+  tile: { flex: 1, minHeight: 148, justifyContent: 'space-between', gap: space.m, borderRadius: radius.card, borderCurve: 'continuous', borderWidth: 2, padding: space.l - 2 },
   photo: { width: 92, height: 92 },
   // The drawings have empty space around them, so they may reach past the padding.
   pic: { width: 124, height: 124, margin: -space.l, marginBottom: -space.xl },

@@ -15,11 +15,11 @@ export default function YourBranch() {
   const choose = (name: string | null) => { tapFeel(); setHome(name); goBack(); };
   const more = (name: string) => router.push({ pathname: '/branch/[name]', params: { name } });
   const row = (name: string | null, title: string, note: string) => { const on = home === name; return look && name ? (
-    <Tap key={title} accessibilityLabel={`${title}, ${note}`} onPress={() => more(name)} style={[s.row, { paddingHorizontal: space.l }]}><View style={{ flex: 1 }}><T strong>{title}</T><T size="small" soft>{note}</T></View><ChevronRight size={18} strokeWidth={1.75} color={color.mist} /></Tap>
+    <Tap key={title} accessibilityLabel={`${title}, ${note}`} onPress={() => more(name)} style={s.row}><View style={{ flex: 1 }}><T strong>{title}</T><T size="small" soft>{note}</T></View><ChevronRight size={18} strokeWidth={1.75} color={color.mist} /></Tap>
   ) : (
     <Dark key={title} value={!on}><View style={[{ flexDirection: 'row', alignItems: 'center' }, on && { backgroundColor: color.blush }]}><Tap accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${title}, ${note}`} onPress={() => choose(name)} style={[s.row, { flex: 1, paddingLeft: space.l }]}>
       <View style={{ flex: 1 }}><T strong>{title}</T><T size="small" soft={!on}>{note}</T></View>{on ? <Check size={20} strokeWidth={2} color={color.redDown} /> : null}
-    </Tap>{name ? <Tap onPress={() => more(name)} accessibilityLabel={`About ${title}`} style={[b.clear, { marginRight: space.s }]}><Info size={20} strokeWidth={1.75} color={on ? color.soft : color.mist} /></Tap> : null}</View></Dark>
+    </Tap>{name ? <Tap onPress={() => more(name)} accessibilityLabel={`About ${title}`} style={[b.clear, { marginRight: space.xs }]}><Info size={20} strokeWidth={1.75} color={on ? color.soft : color.mist} /></Tap> : null}</View></Dark>
   ); };
   return (
     <Page header={<Header title={look?.name ?? 'Your branch'} sub={look?.about ?? 'It decides which specials you see'} />}>

@@ -22,11 +22,11 @@ export default function CardScreen() {
   const { balance, points, preview, lifetime, me, fresh, used, aim, hidden, cash } = useStore(), [view, setView] = useState<(typeof VIEWS)[number][0]>('card'), known = preview !== 'loading' && preview !== 'error', lv = levelFor(lifetime);
   const have = stampsOn(stampCards[0], used, fresh), R = 42, LEN = 2 * Math.PI * R;
   return (
-    <Page tab gap={space.s}>
+    <Page tab>
       <TabTitle right={<Round icon={History} label="Points history" onPress={() => router.push('/points')} />} sub={me.card}>My card</TabTitle>
       <Pills items={VIEWS} on={view} pick={setView} />
-      <Swap k={view} style={{ gap: space.s }}>{view === 'offers' ? <View style={{ marginTop: space.s }}>{known ? <OfferList /> : <Waiting rows />}</View> : view === 'log' ? (
-        <View style={{ gap: space.s, marginTop: space.s }}>{!known ? <Waiting rows /> : points.log.length ? <>{points.log.slice(0, 6).map((e, i) => <Block key={i}><EntryRow e={e} /></Block>)}<Block><Row icon={History} label="All activity" note="By month, with points in and out" onPress={() => router.push('/activity')} /></Block></> : <Empty pic={art.coins} title="No activity yet" text="Scan your card when you pay. Your first shop shows here within 24 hours." />}</View>
+      <Swap k={view} style={{ gap: space.l }}>{view === 'offers' ? (known ? <OfferList /> : <Waiting rows />) : view === 'log' ? (
+        <View style={{ gap: space.s }}>{!known ? <Waiting rows /> : points.log.length ? <>{points.log.slice(0, 6).map((e, i) => <Block key={i}><EntryRow e={e} /></Block>)}<Block><Row icon={History} label="All activity" note="By month, with points in and out" onPress={() => router.push('/activity')} /></Block></> : <Empty pic={art.coins} title="No activity yet" text="Scan your card when you pay. Your first shop shows here within 24 hours." />}</View>
       ) : <>
         <Tap onPress={() => router.push('/till')} accessibilityLabel={`SmartBuy card${known && !hidden ? `, ${money(balance)} to spend` : ''}. Open large barcode`} style={c.card}>
           <CardBack />
@@ -58,15 +58,15 @@ export default function CardScreen() {
           </View>
           {hidden ? null : <T size="small" soft style={{ paddingHorizontal: space.xs }}>{pts(balance)} are worth {money(balance)}.</T>}
         </>}
-        <Button label="Show at the till" onPress={() => router.push('/till')} style={{ marginTop: space.s }} />
+        <Button label="Show at the till" onPress={() => router.push('/till')} />
       </>}</Swap>
     </Page>
   );
 }
 const Three = ({ name, value, note, hot }: { name: string; value: string; note: string; hot?: boolean }) => <View accessible style={[c.three, { backgroundColor: hot ? color.blush : color.coal }]}><T size="small" soft={!hot} tint={hot ? color.text : undefined}>{name}</T><T strong tint={hot ? color.text : undefined} style={s.num} numberOfLines={1} adjustsFontSizeToFit>{value}</T><T size="small" soft={!hot} tint={hot ? color.text : undefined}>{note}</T></View>;
 const c = StyleSheet.create({
-  card: { overflow: 'hidden', backgroundColor: color.redDown, borderRadius: 34, borderCurve: 'continuous', padding: space.edge, gap: space.l, marginTop: space.s },
+  card: { overflow: 'hidden', backgroundColor: color.redDown, borderRadius: 34, borderCurve: 'continuous', padding: space.edge, gap: space.l },
   mark: { width: 56, height: 56, borderRadius: 28, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
   code: { backgroundColor: color.white, borderRadius: radius.tile, borderCurve: 'continuous', paddingHorizontal: space.s, paddingTop: space.l, paddingBottom: space.m, gap: space.s },
-  three: { flexGrow: 1, flexBasis: '40%', borderRadius: radius.tile, borderCurve: 'continuous', padding: space.m, gap: 2 },
+  three: { flexGrow: 1, flexBasis: '40%', borderRadius: radius.tile, borderCurve: 'continuous', padding: space.l, gap: 2 },
 });

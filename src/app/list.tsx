@@ -56,7 +56,7 @@ export default function ShoppingList() {
   // What they buy again and again, and don't have on the list yet.
   const often = done || sum.done ? [] : habits(slips).filter((h) => h.times > 2 && !items.some((i) => i.name.toLowerCase() === h.p.name.toLowerCase())).slice(0, 8), known = preview !== 'loading' && preview !== 'error';
   return (
-    <Page gap={space.edge} header={<Header title="Shopping list" sub={!sum.count ? undefined : left ? `${left} to get` : 'All in the trolley'} right={left ? <Round icon={Share} label="Send this list to someone" onPress={() => shareList(items)} /> : undefined} />} footer={known && sum.count ? <View style={{ flexDirection: 'row', gap: space.s }}>{left ? <Button icon={ShoppingCart} plain={!!sum.done} label={sum.done ? 'Shop' : 'Start shopping'} onPress={() => router.push('/shop')} style={{ flex: 1 }} /> : null}{sum.done ? <Button label="Finish" onPress={finish} style={{ flex: 1 }} /> : null}</View> : undefined}>
+    <Page header={<Header title="Shopping list" sub={!sum.count ? undefined : left ? `${left} to get` : 'All in the trolley'} right={left ? <Round icon={Share} label="Send this list to someone" onPress={() => shareList(items)} /> : undefined} />} footer={known && sum.count ? <View style={{ flexDirection: 'row', gap: space.s }}>{left ? <Button icon={ShoppingCart} plain={!!sum.done} label={sum.done ? 'Shop' : 'Start shopping'} onPress={() => router.push('/shop')} style={{ flex: 1 }} /> : null}{sum.done ? <Button label="Finish" onPress={finish} style={{ flex: 1 }} /> : null}</View> : undefined}>
       {preview === 'loading' ? <Waiting rows /> : preview === 'error' ? <Failed what="Your list" /> : <>
         {preview === 'offline' ? <Note>You’re offline. The list still works, with prices from your last visit.</Note> : null}
         {gift.length ? <Dark value={false}><View style={l.sent}><T size="title" strong>Someone sent you a list</T><T>{gift.map((x) => (x.qty > 1 ? `${x.qty} × ${x.name}` : x.name)).join(', ')}</T><View style={{ flexDirection: 'row', gap: space.s }}><Button label="Add all" onPress={() => { doneFeel(); addMany(gift.map((x) => ({ ...x, id: products.find((p) => p.name.toLowerCase() === x.name.toLowerCase())?.id, aisle: guessAisle(x.name) }))); router.setParams({ add: undefined }); }} style={{ flex: 1 }} /><Button plain label="No thanks" onPress={() => router.setParams({ add: undefined })} style={{ flex: 1, backgroundColor: color.white }} /></View></View></Dark> : null}
@@ -91,7 +91,7 @@ const l = StyleSheet.create({
   money: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: space.s },
   cut: { textDecorationLine: 'line-through' },
   more: { width: 48, minHeight: 64, alignItems: 'center', justifyContent: 'center' },
-  tools: { flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: space.m, paddingBottom: space.m },
+  tools: { flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: space.l, paddingBottom: space.m },
   see: { minHeight: 48, minWidth: 64, alignItems: 'center', justifyContent: 'center' },
   sent: { backgroundColor: color.blush, borderRadius: radius.card, borderCurve: 'continuous', padding: space.edge, gap: space.m },
   often: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 64, borderRadius: radius.tile, borderCurve: 'continuous', backgroundColor: color.coal, padding: space.m, paddingHorizontal: space.l },

@@ -45,7 +45,7 @@ export default function Stamps() {
     : <View style={[k.slot, k.empty]} />;
   return (
     // The web version has no wrapper of its own around the app, so the page that drags brings one.
-    <GestureHandlerRootView style={{ flex: 1 }}><Page header={<Header title="Stamp cards" sub="Seven stamps, one free item" />} gap={space.xl} footer={full && shown ? <Button label={online ? (pick ? `Get free ${product(pick)!.name.toLowerCase()}` : 'Choose a free item') : 'Needs a connection'} disabled={!pick || !online} onPress={claim} /> : undefined}>
+    <GestureHandlerRootView style={{ flex: 1 }}><Page header={<Header title="Stamp cards" sub="Seven stamps, one free item" />} footer={full && shown ? <Button label={online ? (pick ? `Get free ${product(pick)!.name.toLowerCase()}` : 'Choose a free item') : 'Needs a connection'} disabled={!pick || !online} onPress={claim} /> : undefined}>
       {preview === 'loading' ? <Waiting rows /> : preview === 'error' ? <Failed what="Stamp cards" /> : <>
         {online ? null : <Note>You’re offline. Your stamps are safe, but a free item needs a connection.</Note>}
         <View style={{ flexDirection: 'row', gap: space.l }}>
@@ -69,8 +69,8 @@ export default function Stamps() {
           </View>
         </Swap></View>
         {full ? (
-          <View style={{ gap: space.l }}>
-            <View style={{ paddingLeft: space.xs }}><T size="title" strong accessibilityRole="header">Choose a free item</T><T soft>Tap one, or hold and drag it to the gift</T></View>
+          <View style={{ gap: space.m }}>
+            <View style={{ paddingLeft: space.xs, paddingTop: space.s }}><T size="title" strong accessibilityRole="header">Choose a free item</T><T soft>Tap one, or hold and drag it to the gift</T></View>
             <View style={{ flexDirection: 'row', gap: space.m }}>
               {treats.map((t) => <Loose key={t} id={t} on={pick === t} onPick={choose} />)}
             </View>

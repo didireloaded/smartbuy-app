@@ -18,7 +18,7 @@ export default function Year() {
   const share = () => { const message = `My ${r.year} at the shops: ${r.shops} trips, mostly to ${r.branch}. I bought ${r.top.map((x) => `${x.name.toLowerCase()} ${x.units} times`).join(', ')}.`; if (Platform.OS === 'web' && !('share' in navigator)) { window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener'); return; } Share.share({ message }).catch(() => {}); };
   const rise = r.now - r.then;
   return (
-    <Page glow gap={space.l} header={<Header title={`Your ${r.year}`} sub={`${r.shops} ${r.shops === 1 ? 'shop' : 'shops'}, mostly at ${r.branch}`} right={<Round icon={show ? EyeOff : Eye} label={show ? 'Hide amounts' : 'Show amounts'} onPress={() => { tapFeel(); setShow(!show); }} />} />} footer={<Button icon={Send} label="Share without amounts" onPress={share} />}>
+    <Page glow header={<Header title={`Your ${r.year}`} sub={`${r.shops} ${r.shops === 1 ? 'shop' : 'shops'}, mostly at ${r.branch}`} right={<Round icon={show ? EyeOff : Eye} label={show ? 'Hide amounts' : 'Show amounts'} onPress={() => { tapFeel(); setShow(!show); }} />} />} footer={<Button icon={Send} label="Share without amounts" onPress={share} />}>
       <Suri n={levelFor(lifetime).n} size={190} mood="happy" on={here} style={{ alignSelf: 'center' }} />
       <View style={v.red}><T tint={color.white}>What you bought most</T>{r.top.map((x) => <View key={x.id} accessible style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}><Face id={x.id} size={52} /><T size="title" strong tint={color.white} style={{ flex: 1 }}>{x.name}</T><T size="title" tint={color.white} style={s.num}>{x.units}</T></View>)}</View>
       <View style={{ flexDirection: 'row', gap: space.s }}>

@@ -13,7 +13,7 @@ export function FirstSteps() {
     { label: 'Add your first till slip', note: 'See what you spend, and what goes up', done: slips.length > 0, go: () => router.push('/scan') },
   ], n = steps.filter((x) => x.done).length, all = n === steps.length;
   return (
-    <Block style={{ borderRadius: radius.card, padding: space.xs }}>
+    <Block style={{ borderRadius: radius.card, paddingVertical: space.xs }}>
       <View style={f.top}><T size="title" strong accessibilityRole="header" style={{ flex: 1 }}>{all ? 'You’re set up' : 'First steps'}</T><T soft style={s.num} accessibilityLiveRegion="polite">{n} of {steps.length}</T></View>
       {steps.map((x) => (
         <Tap key={x.label} disabled={x.done} onPress={x.go} accessibilityLabel={`${x.label}, ${x.done ? 'done' : x.note}`} style={s.row}>
@@ -21,8 +21,8 @@ export function FirstSteps() {
           {x.done ? null : <ChevronRight size={18} strokeWidth={1.75} color={color.mist} />}
         </Tap>
       ))}
-      {all ? <Button label="Done" onPress={() => { doneFeel(); putAway(); }} style={{ margin: space.s }} /> : <Tap onPress={() => { tapFeel(); putAway(); }} accessibilityLabel="Hide the first steps" style={f.no}><T soft>Not now</T></Tap>}
+      {all ? <Button label="Done" onPress={() => { doneFeel(); putAway(); }} style={{ marginVertical: space.s, marginHorizontal: space.l }} /> : <Tap onPress={() => { tapFeel(); putAway(); }} accessibilityLabel="Hide the first steps" style={f.no}><T soft>Not now</T></Tap>}
     </Block>
   );
 }
-const f = StyleSheet.create({ top: { flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: space.m }, no: { minHeight: 48, alignItems: 'center', justifyContent: 'center' } });
+const f = StyleSheet.create({ top: { flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: space.l }, no: { minHeight: 48, alignItems: 'center', justifyContent: 'center' } });

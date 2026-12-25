@@ -17,17 +17,17 @@ export default function MonthReview() {
   const good = r.left >= 0, diff = r.total - r.before, before = monthName(addMonths(month, -1)), moves = [r.up ? ['More on', r.up] as const : null, r.down ? ['Less on', r.down] as const : null].filter((x) => x !== null);
   const act = () => { if (r.tip.id) openProduct(r.tip.id); else router.push(r.left < 0 ? '/settings' : '/scan'); };
   return (
-    <Page glow gap={space.l} header={<Header title={`${name} review`} />}>
-      <View><Figure cents={r.total} dim={color.mist} /><View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <Page glow header={<Header title={`${name} review`} />}>
+      <View style={{ paddingLeft: space.xs }}><Figure cents={r.total} dim={color.mist} /><View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ flex: 1, gap: space.xs }}><T>{good ? `${money(r.left)} under your budget` : `${money(-r.left)} over your budget`}</T>{r.before ? <T soft>{diff === 0 ? `The same as ${before}` : `${money(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than ${before}`}</T> : null}</View>
         <Suri n={levelFor(lifetime).n} size={132} mood={good ? 'happy' : 'worried'} on={here} />
       </View></View>
       {r.off ? <View style={v.saved}><T tint={color.text}>Saved on specials</T><T size="large" strong tint={color.text} style={s.num}>{money(r.off)}</T></View> : null}
       {moves.length ? <View style={{ flexDirection: 'row', gap: space.s }}>{moves.map(([word, [aisle, n]]) => <Block key={word} style={{ flex: 1, padding: space.l, borderRadius: radius.card }}><T soft>{word}</T><T size="title" strong>{aisle}</T><T style={s.num}>{money(Math.abs(n))}</T></Block>)}</View> : null}
-      {r.dearer.length ? <View style={{ gap: space.s }}><Title>What went up</Title><Block>{r.dearer.map((x) => <View key={x.name} accessible style={[s.row, { paddingHorizontal: space.l }]}><T strong style={{ flex: 1 }}>{x.name}</T><T soft style={[s.num, { textDecorationLine: 'line-through' }]} accessibilityLabel={`was ${money(x.was)}`}>{money(x.was)}</T><T strong style={s.num}>{money(x.now)}</T></View>)}</Block></View> : null}
+      {r.dearer.length ? <View style={{ gap: space.s }}><Title>What went up</Title><Block>{r.dearer.map((x) => <View key={x.name} accessible style={s.row}><T strong style={{ flex: 1 }}>{x.name}</T><T soft style={[s.num, { textDecorationLine: 'line-through' }]} accessibilityLabel={`was ${money(x.was)}`}>{money(x.was)}</T><T strong style={s.num}>{money(x.now)}</T></View>)}</Block></View> : null}
       <Tap onPress={act} accessibilityLabel={`One thing to try. ${r.tip.title}. ${r.tip.text}`} style={v.tip}><View style={{ flex: 1, gap: space.xs }}><T tint={color.white}>One thing to try</T><T size="title" strong tint={color.white}>{r.tip.title}</T><T tint={color.white}>{r.tip.text}</T></View><ChevronRight size={20} strokeWidth={1.75} color={color.white} /></Tap>
-      <Button plain label={`Your ${month.slice(0, 4)} so far`} onPress={() => router.push('/year')} />
-      <Button plain label={`See ${name} slips`} onPress={() => router.push('/slips')} />
+      <View style={{ gap: space.s }}><Button plain label={`Your ${month.slice(0, 4)} so far`} onPress={() => router.push('/year')} />
+      <Button plain label={`See ${name} slips`} onPress={() => router.push('/slips')} /></View>
     </Page>
   );
 }

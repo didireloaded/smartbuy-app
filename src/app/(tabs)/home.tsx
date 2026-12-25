@@ -82,24 +82,25 @@ export default function Home() {
       </Block> : null}
       {steps && known ? <FirstSteps /> : null}
       {preview === 'loading' ? <Waiting rows /> : preview === 'error' ? <Failed what="Home" /> : <>
-        <Section title="Latest deals" onAll={() => router.navigate({ pathname: '/specials', params: { view: 'all' } })} />
-        {best.map((p, i) => <SpecialRow key={p.id} p={p} first={!i} />)}
-        {offer ? <><Section title="Offer for you" onAll={() => router.navigate({ pathname: '/specials', params: { view: 'offers' } })} /><Voucher o={offer} /></> : null}
-        <Section title="Competition" onAll={() => router.navigate({ pathname: '/specials', params: { view: 'win' } })} />
+        <View style={h.part}><Section title="Latest deals" onAll={() => router.navigate({ pathname: '/specials', params: { view: 'all' } })} />
+        {best.map((p, i) => <SpecialRow key={p.id} p={p} first={!i} />)}</View>
+        {offer ? <View style={h.part}><Section title="Offer for you" onAll={() => router.navigate({ pathname: '/specials', params: { view: 'offers' } })} /><Voucher o={offer} /></View> : null}
+        <View style={h.part}><Section title="Competition" onAll={() => router.navigate({ pathname: '/specials', params: { view: 'win' } })} />
         <Tap onPress={() => router.push({ pathname: '/competition/[id]', params: { id: win.id } })} accessibilityLabel={`${win.name}, closes ${win.ends}`} style={h.win}>
           <View style={{ flex: 1, gap: space.xs }}><T size="title" strong>{win.name}</T><T soft>{win.prize}</T><T size="small" strong tint={color.rose} style={{ marginTop: space.s }}>{n ? `You have ${n} ${n === 1 ? 'entry' : 'entries'}` : `Closes ${win.ends}`}</T></View>
           <Image source={win.art} contentFit="contain" style={{ width: 128, height: 128, marginVertical: -space.s, marginRight: -space.s }} accessible={false} />
-        </Tap>
+        </Tap></View>
       </>}
     </PullPage>
   );
 }
 const h = StyleSheet.create({
+  part: { gap: space.s },
   top: { flexDirection: 'row', alignItems: 'center', paddingLeft: space.xs },
   four: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.xs },
   one: { alignItems: 'center', gap: space.xs, minWidth: 64 },
   disc: { width: 60, height: 60, borderRadius: 30, backgroundColor: color.coal2, alignItems: 'center', justifyContent: 'center' },
-  duo: { flexDirection: 'row', gap: space.s, padding: 5, borderRadius: 34, backgroundColor: color.edge },
+  duo: { flexDirection: 'row', gap: space.s, padding: space.xs, borderRadius: 32, backgroundColor: color.edge },
   plus: { width: 56, height: 56, borderRadius: 28, backgroundColor: color.night, alignItems: 'center', justifyContent: 'center' },
   new: { position: 'absolute', top: -2, right: -2, width: 18, height: 18, borderRadius: 9, borderWidth: 3, borderColor: color.edge, backgroundColor: color.red },
   bar: { flex: 1, flexDirection: 'row', alignItems: 'center', borderRadius: 30, backgroundColor: color.red, paddingLeft: space.edge + space.xs, paddingRight: 6 },

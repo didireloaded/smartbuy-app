@@ -19,7 +19,7 @@ export default function Braai() {
   const all = braai(adults, children, me.avoid, (p) => shop === null || p.at.includes(shop)), need = all.filter((x) => !out.includes(x.name)), cost = need.reduce((n, x) => n + (x.id ? product(x.id)!.now * x.qty : 0), 0), loose = need.filter((x) => !x.id).length, left = named(AVOIDS, me.avoid);
   const add = () => { doneFeel(); addMany(need); router.replace('/list'); };
   return (
-    <Page glow gap={space.l} header={<Header title="Plan a braai" />} footer={<Button label={`Add ${need.length} to my list`} disabled={!need.length} onPress={add} />}>
+    <Page glow header={<Header title="Plan a braai" />} footer={<Button label={`Add ${need.length} to my list`} disabled={!need.length} onPress={add} />}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ flex: 1 }}><Count label="Adults" n={adults} least={1} set={setAdults} /><Count label="Children" n={children} least={0} set={setChildren} /></View><Image source={art.grill} contentFit="contain" style={{ width: 96, height: 96 }} accessible={false} /></View>
       {cost ? <View style={b.sum}><T tint={color.white}>Specials on this list</T><T size="large" strong tint={color.white} style={s.num}>{money(cost)}</T>{loose ? <T size="small" tint={color.white}>{loose} more without a price</T> : null}</View> : null}
       <Block>{all.map((x) => { const on = !out.includes(x.name); return (

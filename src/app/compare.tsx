@@ -13,7 +13,7 @@ export default function Compare() {
   const set = (i: number, x: Partial<Pack>) => setPacks((p) => [i ? p[0] : { ...p[0], ...x }, i ? { ...p[1], ...x } : p[1]]);
   const says = !r ? 'Type both prices and sizes from the shelf.' : r.mixed ? 'Use the same kind of size for both, weight or volume.' : r.better === null ? 'They cost the same for what you get.' : `Pack ${r.better + 1} is ${r.less < 1 ? 'slightly' : `${r.less}%`} cheaper`;
   return (
-    <Page gap={space.l} header={<Header title="Compare two packs" />} footer={<View style={{ gap: space.s }}><View accessibilityLiveRegion="polite" style={[c.says, { backgroundColor: better === null ? color.coal : color.red }]}><T size="title" strong tint={color.white}>{says}</T></View>{packs.some((p) => p.price || p.size) ? <Button plain label="Start again" onPress={() => { tapFeel(); setPacks([NONE, NONE]); }} /> : null}</View>}>
+    <Page header={<Header title="Compare two packs" />} footer={<View style={{ gap: space.s }}><View accessibilityLiveRegion="polite" style={[c.says, { backgroundColor: better === null ? color.coal : color.red }]}><T size="title" strong tint={color.white}>{says}</T></View>{packs.some((p) => p.price || p.size) ? <Button plain label="Start again" onPress={() => { tapFeel(); setPacks([NONE, NONE]); }} /> : null}</View>}>
       {packs.map((p, i) => { const each = per(p); return (
         <View key={i} style={[c.pack, better === i && { borderColor: color.red }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 32 }}><T size="title" strong style={{ flex: 1 }}>Pack {i + 1}</T>{better === i ? <Tag back={color.red} tint={color.white}>Better buy</Tag> : null}</View>
@@ -27,6 +27,6 @@ export default function Compare() {
 }
 const c = StyleSheet.create({
   says: { borderRadius: radius.card, borderCurve: 'continuous', paddingHorizontal: space.edge, paddingVertical: space.m, minHeight: 60, justifyContent: 'center' },
-  pack: { backgroundColor: color.coal, borderRadius: radius.card, borderCurve: 'continuous', borderWidth: 2, borderColor: color.coal, padding: space.l, gap: space.m },
+  pack: { backgroundColor: color.coal, borderRadius: radius.card, borderCurve: 'continuous', borderWidth: 2, borderColor: color.coal, padding: space.l - 2, gap: space.m },
   unit: { flexGrow: 1, minWidth: 44, paddingHorizontal: space.xs },
 });

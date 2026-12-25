@@ -71,6 +71,6 @@ export default function ProductScreen() {
   );
 }
 const d = StyleSheet.create({
-  sheet: { flexGrow: 1, marginTop: -radius.sheet, backgroundColor: color.night, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: 'continuous', padding: space.edge, paddingTop: space.edge, gap: space.m },
+  sheet: { flexGrow: 1, marginTop: -radius.sheet, backgroundColor: color.night, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: 'continuous', padding: space.edge, paddingTop: space.edge, gap: space.l },
   price: { backgroundColor: color.red, borderRadius: radius.card, borderCurve: 'continuous', padding: space.edge, gap: space.xs },
 });

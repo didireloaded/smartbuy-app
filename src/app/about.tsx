@@ -26,7 +26,7 @@ export default function About() {
       </View>
       <View style={{ gap: space.s }}>
         <Title>What members get</Title>
-        <Block style={{ borderRadius: radius.card, padding: space.xs }}>{GETS.map(([name, note, icon, go]) => {
+        <Block style={{ borderRadius: radius.card, paddingVertical: space.xs }}>{GETS.map(([name, note, icon, go]) => {
           const inner = <><Dot icon={icon} /><View style={{ flex: 1 }}><T strong>{name}</T><T size="small" soft>{note}</T></View>{go && member ? <ChevronRight size={18} strokeWidth={1.75} color={color.mist} /> : null}</>;
           return go && member ? <Tap key={name} onPress={go} style={s.row}>{inner}</Tap> : <View key={name} accessible style={s.row}>{inner}</View>;
         })}</Block>
